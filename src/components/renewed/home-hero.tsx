@@ -7,9 +7,11 @@ import { DEFAULT_HOME, type HomeContent } from "@/lib/home-content";
 export function HomeHero({
   children,
   content = DEFAULT_HOME,
+  heading: Heading = "h1",
 }: {
   children?: ReactNode;
   content?: HomeContent;
+  heading?: "h1" | "h2";
 }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -112,7 +114,7 @@ export function HomeHero({
       <div className="p-wrap p-hero-content">
         <div className="p-hero-copy">
           {content.kicker && <p className="p-kicker">{content.kicker}</p>}
-          <h1 className="p-h1 mt-4">
+          <Heading className="p-h1 mt-4">
             {content.titleStart}
             {content.titleAccent && (
               <>
@@ -121,7 +123,7 @@ export function HomeHero({
               </>
             )}
             {content.titleEnd && <> {content.titleEnd}</>}
-          </h1>
+          </Heading>
           <p className="p-hero-intro">{content.intro}</p>
           <div className="p-hero-ctas">{children ?? <ContactCtas />}</div>
         </div>

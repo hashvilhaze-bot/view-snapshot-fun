@@ -139,24 +139,34 @@ function RootComponent() {
   // The /pilot design preview renders its own chrome.
   const isPilot = useRouterState({ select: (st) => st.location.pathname.startsWith("/pilot") });
   const pathname = useRouterState({ select: (st) => st.location.pathname });
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   useEffect(() => {
     observePage(pathname);
   }, [pathname]);
-  useSiteMotion(isPilot ? "" : pathname);
+  useSiteMotion(isPilot || isAdmin ? "" : pathname);
   const [, section, slug] = pathname.split("/");
   const footerTrek = section === "treks" && slug !== "compare" ? slug : undefined;
 
   return (
     <QueryClientProvider client={queryClient}>
       <div
-        className={`${isPilot ? "" : "pilot site-public"} flex min-h-screen flex-col bg-background text-foreground antialiased`}
+        className={`${isPilot ? "" : "pilot site-public"} ${isAdmin ? "admin-surface" : ""} flex min-h-screen flex-col bg-background text-foreground antialiased`}
       >
         {!isPilot && (
           <>
             <a href="#main-content" className="site-skip">
               דילוג לתוכן העמוד
             </a>
-            <SiteHeader />
+            {isAdmin ? (
+              <header className="admin-bar">
+                <div className="site-frame">
+                  <Link to="/admin">השביל הזה · מערכת הניהול</Link>
+                  <Link to="/">לצפייה באתר</Link>
+                </div>
+              </header>
+            ) : (
+              <SiteHeader />
+            )}
           </>
         )}
         {isPilot ? (
@@ -169,7 +179,7 @@ function RootComponent() {
           </main>
         )}
         {!isPilot && <Measurement path={pathname} />}
-        {!isPilot && <SiteFooter {...(footerTrek ? { trek: footerTrek } : {})} />}
+        {!isPilot && !isAdmin && <SiteFooter {...(footerTrek ? { trek: footerTrek } : {})} />}
       </div>
     </QueryClientProvider>
   );

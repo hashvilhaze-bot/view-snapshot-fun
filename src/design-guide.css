@@ -1,0 +1,112 @@
+.design-guide .inner-hero-grid {
+  padding-block: clamp(1.25rem, 3.2vw, 3rem);
+}
+.design-guide .inner-hero-photo {
+  max-block-size: clamp(12rem, 24vw, 21rem);
+}
+.guide-nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--site-gap);
+  border-block-end: 1px solid var(--site-line);
+  padding-block-start: 0.45rem;
+}
+.guide-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--site-touch-size);
+  padding: 0.55rem 0.15rem;
+  border-block-end: 0.15rem solid transparent;
+  color: var(--site-muted);
+  font-weight: var(--site-semibold);
+}
+.guide-nav a:is([data-selected="true"], :hover, :focus-visible) {
+  border-color: currentColor;
+  color: var(--site-cta);
+}
+.guide-content {
+  min-width: 0;
+  display: grid;
+  gap: var(--site-section);
+  padding-block: clamp(1.5rem, 3vw, 3rem) var(--site-section);
+}
+.guide-content > section {
+  min-width: 0;
+}
+.guide-content > section > h2 + *,
+.guide-content > section > .match-prompt {
+  margin-block-start: var(--site-gap);
+}
+.guide-palette,
+.guide-pair {
+  display: grid;
+  gap: var(--site-gap);
+}
+.guide-palette {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  list-style: none;
+  padding: 0;
+}
+.guide-palette li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  border-block-end: 1px solid var(--site-line);
+  padding-block: 0.6rem;
+}
+.guide-swatch {
+  flex: none;
+  inline-size: 3.2rem;
+  block-size: 3.2rem;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-control-radius);
+}
+.guide-palette li div {
+  display: grid;
+  justify-items: start;
+}
+.guide-palette li div span {
+  font-size: 0.85rem;
+  color: var(--site-muted);
+}
+.design-guide code {
+  font:
+    0.75rem/1.45 ui-monospace,
+    monospace;
+  color: var(--site-muted);
+}
+.guide-pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+.guide-type,
+.guide-space {
+  padding: clamp(1rem, 2.4vw, 2.3rem);
+}
+.guide-type > * + * {
+  margin-block-start: 0.7rem;
+}
+.guide-space > div + div {
+  margin-block-start: var(--site-gap);
+}
+.guide-space dd {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.guide-space dd span {
+  block-size: 0.5rem;
+  border-inline: 1px solid var(--site-cta);
+  background: var(--site-mist);
+}
+@media (max-width: 767px) {
+  .guide-nav {
+    column-gap: 1rem;
+  }
+  .guide-palette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guide-swatch {
+    inline-size: 2.15rem;
+    block-size: 2.8rem;
+  }
+}

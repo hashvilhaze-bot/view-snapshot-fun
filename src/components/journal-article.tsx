@@ -19,7 +19,7 @@ function linkedText(text: string): ReactNode {
     );
   });
 }
-function RichParagraph({ text }: { text: string }) {
+export function RichParagraph({ text }: { text: string }) {
   return (
     <p>
       {text
@@ -76,6 +76,20 @@ function ChapterLinks({ chapters }: { chapters: ArticleChapter[] }) {
     </ol>
   );
 }
+export function ArticleContents({ chapters }: { chapters: ArticleChapter[] }) {
+  return (
+    <nav className="jr-contents" aria-label="תוכן העניינים">
+      <div className="jr-side">
+        <p>במאמר הזה</p>
+        <ChapterLinks chapters={chapters} />
+      </div>
+      <details className="jr-mobile">
+        <summary>תוכן העניינים</summary>
+        <ChapterLinks chapters={chapters} />
+      </details>
+    </nav>
+  );
+}
 export function JournalArticle({
   article,
   meta,
@@ -99,16 +113,7 @@ export function JournalArticle({
         <Photo id={meta.cover} cover />
       </div>
       <div className="site-frame jr-layout">
-        <nav className="jr-contents" aria-label="תוכן העניינים">
-          <div className="jr-side">
-            <p>במאמר הזה</p>
-            <ChapterLinks chapters={body.sections} />
-          </div>
-          <details className="jr-mobile">
-            <summary>תוכן העניינים</summary>
-            <ChapterLinks chapters={body.sections} />
-          </details>
-        </nav>
+        <ArticleContents chapters={body.sections} />
         <div className="jr-body">
           {body.intro.map((text, i) => (
             <RichParagraph key={i} text={text} />

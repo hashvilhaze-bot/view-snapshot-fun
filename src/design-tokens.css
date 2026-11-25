@@ -1,0 +1,60 @@
+/* Shared values for the public templates and their component guide.
+   Root sizes respect the reader's font preference as the viewport changes. */
+:root {
+  --site-paper: #f8f8f3;
+  --site-ink: #1d3447;
+  --site-band: #172e46;
+  --site-mist: #eaf0f3;
+  --site-accent: #c36428;
+  --site-cta: #a54d1b;
+  --site-cta-hover: #8e4116;
+  --site-muted: #5a6974;
+  --site-line: rgba(29, 52, 71, 0.14);
+  --site-card: #fff;
+  --site-warm: #e9a877;
+  --site-font: "Pompei Block FS", "Heebo", system-ui, sans-serif;
+  --site-display: "Pompei Block FS", "Heebo", sans-serif;
+  --site-root-size: clamp(100%, 1.25vw, 125%);
+  --site-body-size: clamp(1.0625rem, 2vw, 1.125rem);
+  --site-body-leading: 1.6;
+  --site-title-size: clamp(2.375rem, 6vw, 3.875rem);
+  --site-title-leading: 1.1;
+  --site-heading-size: clamp(1.75rem, 4vw, 2.5rem);
+  --site-heading-leading: 1.2;
+  --site-subheading-size: 1.25rem;
+  --site-subheading-leading: 1.3;
+  --site-lead-size: 1.1875rem;
+  --site-lead-leading: 1.55;
+  --site-label-size: 0.875rem;
+  --site-light: 300;
+  --site-regular: 400;
+  --site-semibold: 600;
+  --site-black: 900;
+  --site-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --site-width: min(100%, 84rem);
+  --site-section: clamp(2.75rem, 5.5vw, 5rem);
+  --site-gap: clamp(0.85rem, 1.6vw, 1.5rem);
+  --site-measure: 68ch;
+  --site-card-radius: 0.625rem;
+  --site-control-radius: 0.5rem;
+  --site-button-height: 3.25rem;
+  --site-touch-size: 2.75rem;
+  --site-menu-shadow: 0 0.55rem 1.8rem rgb(29 52 71 / 0.12);
+  --admin-font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --admin-canvas: #f5f6f7;
+  --admin-panel: #fff;
+  --admin-text: #20252b;
+  --admin-muted: #525961;
+  --admin-line: #d5d9dd;
+  --admin-accent: #305c66;
+  --admin-selected: #e6eff0;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  :root { --site-root-size: clamp(100%, 1.9vw, 112.5%); }
+}
+@media (max-width: 639px) {
+  :root { --site-root-size: clamp(100%, 4.1vw, 110%); }
+}
+@media (min-width: 768px) {
+  :root { --site-lead-size: 1.375rem; }
+}

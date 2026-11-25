@@ -29,7 +29,7 @@
   height: auto;
   aspect-ratio: 16/10;
   object-fit: cover;
-  border-radius: 0.625rem;
+  border-radius: var(--site-card-radius);
 }
 .hero-actions {
   margin-block-start: 1.4rem;
@@ -79,7 +79,7 @@
 }
 .site-public .site-faq summary {
   align-items: center;
-  min-height: 2.75rem;
+  min-height: var(--site-touch-size);
   font-size: clamp(1rem, 1.35vw, 1.2rem);
   padding-block: 1rem;
 }
@@ -102,7 +102,7 @@
   gap: 1rem;
   padding: clamp(1.15rem, 2.5vw, 2.2rem);
   background: var(--p-mist);
-  border-radius: 0.625rem;
+  border-radius: var(--site-card-radius);
 }
 .fact-term,
 .fact-note {
@@ -133,7 +133,7 @@
   background: var(--p-card);
   color: var(--p-ink);
   border: 1px solid var(--p-line);
-  border-radius: 0.625rem;
+  border-radius: var(--site-card-radius);
   text-decoration: none;
   transition: border-color 0.18s ease;
 }
@@ -200,7 +200,7 @@
 .hub-filters button {
   border: 1px solid var(--p-line);
   border-radius: 2rem;
-  min-height: 2.75rem;
+  min-height: var(--site-touch-size);
   padding: 0.45rem 1rem;
   color: var(--p-ink);
   cursor: pointer;
@@ -222,7 +222,7 @@
   align-items: center;
   justify-content: space-between;
   padding: clamp(1.3rem, 3.4vw, 3rem);
-  border-radius: 0.625rem;
+  border-radius: var(--site-card-radius);
   background: var(--p-mist);
   color: var(--p-ink);
 }
@@ -277,7 +277,7 @@
   align-content: start;
   gap: 0.7rem;
   background: var(--p-mist);
-  border-radius: 0.625rem;
+  border-radius: var(--site-card-radius);
   padding: clamp(1.1rem, 2.4vw, 2rem);
 }
 .contact-direct img {

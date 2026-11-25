@@ -1,3 +1,4 @@
+import { ContactFields } from "@/components/contact-fields";
 import { FormVerification } from "@/components/form-verification";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -124,28 +125,7 @@ function Contact() {
                 אפשר לפנות לאוהד בטלפון, בדוא״ל או בוואטסאפ באמצעות הקישורים בעמוד.
               </noscript>
               <fieldset disabled={!ready || state === "sending"}>
-                <label>
-                  שם
-                  <input name="name" required autoComplete="name" maxLength={120} />
-                </label>
-                <label>
-                  טלפון לחזרה
-                  <input
-                    name="phone"
-                    required
-                    type="tel"
-                    autoComplete="tel"
-                    dir="ltr"
-                    minLength={7}
-                    maxLength={24}
-                  />
-                </label>
-                <label>
-                  דוא״ל (רשות)
-                  <input name="email" type="email" autoComplete="email" dir="ltr" maxLength={254} />
-                </label>
-                <label htmlFor="contact-note">מה תרצו לשאול?</label>
-                <textarea id="contact-note" name="note" required maxLength={3000} rows={4} />
+                <ContactFields />
                 <p className="contact-policy">
                   הפרטים ישמשו למענה לפנייה. <Link to="/privacy">פרטיות ופרטי הפנייה</Link>
                 </p>

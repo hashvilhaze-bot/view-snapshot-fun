@@ -9,7 +9,11 @@ function read(): Visit | undefined {
   }
 }
 export function observePage(path: string) {
-  if (!/^\/[a-z0-9/-]*$/.test(path) || /^\/(admin|profile|auth|pilot)(\/|$)/.test(path)) return;
+  if (
+    !/^\/[a-z0-9/-]*$/.test(path) ||
+    /^\/(admin|profile|auth|pilot|design-guide)(\/|$)/.test(path)
+  )
+    return;
   const old = read();
   const utm = new URLSearchParams(location.search).get("utm_source");
   const source = utm?.match(/^[a-zA-Z0-9_.-]{1,60}$/)?.[0];
@@ -37,7 +41,7 @@ export function formAttribution() {
   return {
     origin_path:
       /^\/[a-z0-9/-]{0,155}$/.test(memory?.previous ?? "") &&
-      !/^\/(admin|profile|auth|pilot)(\/|$)/.test(memory!.previous)
+      !/^\/(admin|profile|auth|pilot|design-guide)(\/|$)/.test(memory!.previous)
         ? memory!.previous
         : location.pathname,
     source_channel: memory?.channel?.slice(0, 120).replace(/[^a-zA-Z0-9_.:/-]/g, "") || "direct",

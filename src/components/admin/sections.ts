@@ -1,6 +1,12 @@
 export const adminSections = [
   { to: "/admin", name: "סקירה", section: "מערכת" },
   {
+    to: "/design-guide",
+    name: "שפת העיצוב",
+    section: "תוכן",
+    description: "צבעים, מרווחים ודוגמאות של הרכיבים באתר.",
+  },
+  {
     to: "/admin/leads",
     name: "ניהול לידים",
     section: "פניות",

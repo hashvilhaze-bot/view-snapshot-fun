@@ -154,7 +154,7 @@ export function RevisionEditor<T extends Json>({
         </a>
       </div>
       {preview ? (
-        <div className="admin-preview p-card">{renderPreview(form)}</div>
+        <div className="admin-preview pilot p-card">{renderPreview(form)}</div>
       ) : (
         <fieldset disabled={state === "saving"} className="admin-fields">
           {renderFields(form, change)}

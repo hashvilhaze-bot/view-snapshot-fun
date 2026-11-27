@@ -1,3 +1,7 @@
+import { lazy, Suspense } from "react";
+const VisualEditor = lazy(() =>
+  import("./visual-editor").then((m) => ({ default: m.VisualEditor })),
+);
 import { SitePreview } from "./site-preview";
 import { useState } from "react";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
@@ -102,11 +106,13 @@ export function ContentLibrary({ search, base }: { search: LibrarySearch; base: 
       <EntryEditor
         key={id + (search.copy ?? "")}
         initialTab={
-          search.panel === "seo"
-            ? "קידום ושיתוף"
-            : search.panel === "preview"
-              ? "תצוגה מקדימה"
-              : "תוכן"
+          search.panel === "visual"
+            ? "עורך ויזואלי"
+            : search.panel === "seo"
+              ? "קידום ושיתוף"
+              : search.panel === "preview"
+                ? "תצוגה מקדימה"
+                : "תוכן"
         }
         id={id}
         kind={item.data?.kind ?? kind ?? kinds[0] ?? "article"}
@@ -265,6 +271,8 @@ function EntryEditor({
   duplicate: (id: string, k: Kind) => void;
   initialTab: string;
 }) {
+  const access = usePermissions();
+  const [visualPending, setVisualPending] = useState(false);
   const [recordId] = useState(() => (id === "new" ? crypto.randomUUID() : id)),
     [form, setForm] = useState<LibraryDoc>(() =>
       copy && entry
@@ -281,19 +289,31 @@ function EntryEditor({
     [busy, setBusy] = useState(false),
     [note, setNote] = useState(""),
     [failed, setFailed] = useState(false),
-    [tab, setTab] = useState(initialTab);
+    [tab, setTab] = useState(
+      initialTab === "עורך ויזואלי" && (id === "new" || access.role === "content_editor")
+        ? "תצוגה מקדימה"
+        : initialTab,
+    );
   const isNew = id === "new",
     trashed = !isNew && !!entry?.trashed;
   useBlocker({
-    enableBeforeUnload: dirty || busy,
-    disabled: !dirty && !busy,
-    shouldBlockFn: () => busy || !window.confirm("לעזוב את העורך ולוותר על השינויים שטרם נשמרו?"),
+    enableBeforeUnload: dirty || busy || visualPending,
+    disabled: !dirty && !busy && !visualPending,
+    shouldBlockFn: () =>
+      busy || visualPending || !window.confirm("לעזוב את העורך ולוותר על השינויים שטרם נשמרו?"),
   });
   const change = (d: LibraryDoc) => {
     setForm(d);
     setDirty(true);
     setNote("");
   };
+  async function saveBoundContent(next: LibraryDoc, publish: boolean) {
+    const rev = await writeEntry(recordId, kind, revision, publish ? "publish" : "draft", next);
+    setRevision(rev);
+    setForm(next);
+    setDirty(false);
+    await saved(recordId);
+  }
   async function act(op: string, version?: number) {
     if (busy) return;
     if (
@@ -400,13 +420,36 @@ function EntryEditor({
       ) : (
         <>
           <div className="library-tabs" aria-label="תצוגת העורך">
-            {["תוכן", "קידום ושיתוף", "תצוגה מקדימה", "גרסאות"].map((t) => (
-              <button key={t} disabled={busy} aria-pressed={t === tab} onClick={() => setTab(t)}>
+            {[
+              "תוכן",
+              "קידום ושיתוף",
+              "תצוגה מקדימה",
+              ...(!isNew && access.role !== "content_editor" ? ["עורך ויזואלי"] : []),
+              "גרסאות",
+            ].map((t) => (
+              <button
+                key={t}
+                disabled={busy || visualPending || (t === "עורך ויזואלי" && dirty)}
+                aria-pressed={t === tab}
+                onClick={() => setTab(t)}
+              >
                 {t}
               </button>
             ))}
           </div>
           <fieldset disabled={busy} className="library-panels">
+            {tab === "עורך ויזואלי" && !isNew && access.role !== "content_editor" && (
+              <Suspense fallback={<p role="status">טוענים את העורך…</p>}>
+                <VisualEditor
+                  id={recordId}
+                  kind={kind}
+                  doc={form}
+                  pendingChange={setVisualPending}
+                  leave={setTab}
+                  saveContent={saveBoundContent}
+                />
+              </Suspense>
+            )}
             {tab === "תוכן" && <ContentFields kind={kind} doc={form} change={change} />}
             {tab === "קידום ושיתוף" && (
               <SeoFields

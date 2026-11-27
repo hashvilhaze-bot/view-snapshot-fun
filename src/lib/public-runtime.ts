@@ -1,68 +1,10 @@
+import { navigation } from "./public-navigation";
 import { mountSiteMotion } from "./site-motion";
 import { observePage } from "./form-attribution";
 import { saveTripContext } from "./trip-context";
 import { choiceKey, measure } from "./site-measurement";
 const all = <T extends Element = HTMLElement>(root: ParentNode, selector: string) =>
   Array.from(root.querySelectorAll<T>(selector));
-function navigation() {
-  const header = document.querySelector<HTMLElement>(".site-header");
-  if (!header) return;
-  const nav = header.querySelector<HTMLElement>("#site-navigation")!,
-    toggle = header.querySelector<HTMLButtonElement>(".site-menu-toggle")!;
-  const group = header.querySelector<HTMLElement>(".dest-nav")!,
-    dest = group.querySelector<HTMLButtonElement>("button")!,
-    panel = group.querySelector<HTMLElement>(".dest-popover")!;
-  let pinned = false,
-    closeTimer = 0;
-  function submenu(open: boolean) {
-    clearTimeout(closeTimer);
-    panel.hidden = !open;
-    dest.setAttribute("aria-expanded", String(open));
-    if (!open) pinned = false;
-  }
-  function mobile(open: boolean) {
-    nav.dataset["mobileOpen"] = String(open);
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.textContent = open ? "סגירה" : "תפריט";
-    submenu(false);
-    if (open) nav.querySelector("a")?.focus({ preventScroll: true });
-  }
-  toggle.onclick = () => mobile(nav.dataset["mobileOpen"] !== "true");
-  dest.onclick = () => {
-    pinned = !pinned;
-    submenu(pinned);
-  };
-  const desktop = matchMedia("(min-width: 64rem)");
-  group.onpointerenter = (e) => {
-    if (e.pointerType === "mouse" && desktop.matches) submenu(true);
-  };
-  group.onpointerleave = () => {
-    closeTimer = window.setTimeout(() => {
-      if (!pinned && !group.contains(document.activeElement)) submenu(false);
-    }, 300);
-  };
-  group.addEventListener("focusout", (e) => {
-    if (!group.contains(e.relatedTarget as Node)) submenu(false);
-  });
-  header.addEventListener("focusout", (e) => {
-    if (e.relatedTarget && !header.contains(e.relatedTarget as Node)) mobile(false);
-  });
-  document.addEventListener("pointerdown", (e) => {
-    if (!header.contains(e.target as Node)) mobile(false);
-    else if (!group.contains(e.target as Node)) submenu(false);
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (!panel.hidden) {
-      submenu(false);
-      dest.focus();
-    } else if (nav.dataset["mobileOpen"] === "true") {
-      mobile(false);
-      toggle.focus();
-    }
-  });
-  desktop.addEventListener("change", () => mobile(false));
-}
 function slides(root: HTMLElement) {
   const photos = all<HTMLImageElement>(root, ".p-hero-image"),
     picks = all<HTMLButtonElement>(root, ".p-slide-pick"),

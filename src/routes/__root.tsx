@@ -1,3 +1,6 @@
+import { loadManagedChrome } from "@/lib/visual-chrome";
+import { appPages } from "@/lib/public-address";
+import { ManagedHeader } from "@/components/managed-header";
 import { usesPublicDocument } from "@/lib/public-address";
 import { currentPreview } from "@/lib/current-preview";
 import runtimeUrl from "@/lib/public-runtime.ts?worker&url";
@@ -95,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     });
     const path = location.pathname.replace(/\/$/, "") || "/";
     const draft = await currentPreview();
-    if (draft && draft.path === path) return { cms, item: draft.item };
+    if (draft && draft.path === path) return { cms, item: draft.item, chrome: null };
     const entry = cms.library?.[path];
     if (entry?.state === "hidden") throw notFound();
     if (entry?.state === "redirect" && entry.to)
@@ -111,7 +114,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     if (published?.state === "hidden") throw notFound();
     if (published?.state === "redirect")
       throw redirect({ href: published.path + location.searchStr, statusCode: 301 });
-    return { cms, item: published?.state === "published" ? published : null };
+    return {
+      cms,
+      item: published?.state === "published" ? published : null,
+      chrome: appPages.has(path) ? await loadManagedChrome(path) : null,
+    };
   },
   head: ({ match }) => ({
     meta: [
@@ -161,7 +168,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient, cms } = Route.useRouteContext();
+  const { queryClient, cms, chrome } = Route.useRouteContext();
   // The /pilot design preview renders its own chrome.
   const isPilot = useRouterState({ select: (st) => st.location.pathname.startsWith("/pilot") });
   const pathname = useRouterState({ select: (st) => st.location.pathname });
@@ -215,6 +222,8 @@ function RootComponent() {
                   </Link>
                 </div>
               </header>
+            ) : chrome ? (
+              <ManagedHeader chrome={chrome} />
             ) : (
               <SiteHeader />
             )}
@@ -237,7 +246,16 @@ function RootComponent() {
           />
         )}
         {!isPilot && cms && <Measurement path={pathname} />}
-        {!isPilot && !isAdmin && <SiteFooter {...(footerTrek ? { trek: footerTrek } : {})} />}
+        {!isPilot &&
+          !isAdmin &&
+          (chrome ? (
+            <div
+              style={{ display: "contents" }}
+              dangerouslySetInnerHTML={{ __html: chrome.footer }}
+            />
+          ) : (
+            <SiteFooter {...(footerTrek ? { trek: footerTrek } : {})} />
+          ))}
       </div>
     </QueryClientProvider>
   );

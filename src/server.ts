@@ -1,3 +1,4 @@
+import { appPages } from "./lib/public-address";
 import { usesPublicDocument } from "./lib/public-address";
 import "./lib/error-capture";
 import { sitePages } from "./lib/site-pages";
@@ -51,6 +52,14 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const path = new URL(request.url).pathname;
+    if (path === "/api/admin/visual" || path === "/api/admin/visual-read") {
+      const { visualWrite } = await import("./lib/visual-api.server");
+      return visualWrite(request);
+    }
+    if (path === "/api/admin/visual-impact") {
+      const { visualImpact } = await import("./lib/visual-impact.server");
+      return visualImpact(request, async (r) => (await getServerEntry()).fetch(r, env, ctx));
+    }
     if (path === "/api/admin/site-doc") {
       const { previewRequest } = await import("./lib/site-preview.server");
       return previewRequest(request, async (internal) =>
@@ -60,6 +69,21 @@ export default {
     if (path.startsWith("/api/admin/")) {
       const { teamApi } = await import("./lib/team-api.server");
       return teamApi(request, path.slice("/api/admin/".length));
+    }
+    if (path === "/api/public/visual-chrome") {
+      const address = new URL(request.url).searchParams.get("path") ?? "";
+      if (request.method !== "GET" || !appPages.has(address))
+        return new Response(null, { status: 404 });
+      const { makeChrome } = await import("./lib/visual-chrome.server"),
+        handler = await getServerEntry();
+      return Response.json(
+        await makeChrome(
+          address,
+          async (r) => handler.fetch(r, env, ctx),
+          new URL(request.url).origin,
+        ),
+        { headers: { "Cache-Control": "no-store" } },
+      );
     }
     if (new URL(request.url).pathname === "/sitemap.xml") {
       const { pages, library = {} } = await fetchPublicConfig();
@@ -81,7 +105,16 @@ export default {
     }
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      const route = path.replace(/\/$/, "");
+      let response: Response;
+      if (appPages.has(route)) {
+        const { chromeContext, makeChrome } = await import("./lib/visual-chrome.server");
+        response = await chromeContext.run(
+          (p) =>
+            makeChrome(p, async (r) => handler.fetch(r, env, ctx), new URL(request.url).origin),
+          () => handler.fetch(request, env, ctx),
+        );
+      } else response = await handler.fetch(request, env, ctx);
       if (path === "/admin" || path.startsWith("/admin/")) {
         const result = new Response(response.body, response);
         result.headers.set("Cache-Control", "private, no-store");
@@ -96,18 +129,31 @@ export default {
       ) {
         const { importSiteDocument, renderSiteDocument } =
           await import("./lib/site-document.server");
-        const source = await response.text(),
-          doc = importSiteDocument(source, path);
+        const { publishedVisual } = await import("./lib/visual-api.server");
+        const [source, visual] = await Promise.all([response.text(), publishedVisual(path)]);
+        const doc = importSiteDocument(source, path, visual?.source || visual?.id || path);
         const runtime = doc.runtime;
         if (runtime && doc.parts.page) {
           const headers = new Headers(response.headers);
           headers.delete("content-length");
           headers.delete("link");
           headers.delete("etag");
-          return new Response(renderSiteDocument(doc, { runtime }), {
-            status: response.status,
-            headers,
-          });
+          const scene =
+            visual && Object.keys(visual.layers).length
+              ? (await import("./lib/visual-scene")).visualScene(
+                  doc,
+                  visual.id,
+                  visual.kind,
+                  visual.layers,
+                )
+              : null;
+          return new Response(
+            renderSiteDocument(scene?.doc ?? doc, { runtime, css: scene?.css ?? "" }),
+            {
+              status: response.status,
+              headers,
+            },
+          );
         }
         return new Response(source, response);
       }

@@ -1,0 +1,172 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { SiteDocument } from "@/lib/site-document";
+import { renderSiteDocument } from "@/lib/site-html";
+import type { Scene } from "@/lib/visual-scene";
+
+function key(n: Node) {
+  return n.nodeType === 1 ? (n as Element).getAttribute("data-site-node") : null;
+}
+function sync(old: Node, next: Node) {
+  if (old.isEqualNode(next)) return;
+  if (old.nodeType !== next.nodeType || old.nodeName !== next.nodeName) {
+    old.parentNode?.replaceChild(old.ownerDocument!.importNode(next, true), old);
+    return;
+  }
+  if (old.nodeType !== 1) {
+    old.nodeValue = next.nodeValue;
+    return;
+  }
+  const a = old as Element,
+    b = next as Element;
+  for (const attr of Array.from(a.attributes))
+    if (!b.hasAttribute(attr.name)) a.removeAttribute(attr.name);
+  for (const attr of Array.from(b.attributes))
+    if (a.getAttribute(attr.name) !== attr.value) a.setAttribute(attr.name, attr.value);
+  const keyed = new Map(Array.from(a.childNodes).map((n) => [key(n), n]));
+  let cursor = a.firstChild;
+  for (const child of Array.from(b.childNodes)) {
+    const id = key(child);
+    const node = id ? keyed.get(id) : cursor && !key(cursor) ? cursor : null;
+    if (node) {
+      if (node !== cursor) a.insertBefore(node, cursor);
+      sync(node, child);
+      cursor = node.nextSibling;
+    } else {
+      a.insertBefore(a.ownerDocument.importNode(child, true), cursor);
+    }
+  }
+  while (cursor) {
+    const following = cursor.nextSibling;
+    a.removeChild(cursor);
+    cursor = following;
+  }
+}
+export function VisualFrame({
+  base,
+  scene,
+  selected,
+  device,
+  select,
+  frameRef,
+}: {
+  base: SiteDocument;
+  scene: Scene;
+  selected: string | null;
+  device: number;
+  select: (id: string) => void;
+  frameRef: React.RefObject<HTMLIFrameElement | null>;
+}) {
+  const host = useRef<HTMLDivElement>(null),
+    [available, width] = useState(0),
+    [loaded, setLoaded] = useState(0),
+    [windowHeight, setWindowHeight] = useState(() => window.innerHeight);
+  const [initial] = useState(() => renderSiteDocument(base, { preview: true }));
+  const current = useMemo(() => renderSiteDocument(scene.doc, { preview: true }), [scene]);
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const r = new ResizeObserver((v) => width(v[0]!.contentRect.width));
+    r.observe(el);
+    return () => r.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    const d = frameRef.current?.contentDocument;
+    if (!d?.body || !loaded) return;
+    const next = new DOMParser().parseFromString(current, "text/html");
+    next.body.removeAttribute("inert");
+    sync(d.body, next.body);
+    let style = d.getElementById("ve-rules");
+    if (!style) {
+      style = d.createElement("style");
+      style.id = "ve-rules";
+      d.head.append(style);
+    }
+    style.textContent = scene.css;
+  }, [current, scene.css, loaded, frameRef]);
+  useLayoutEffect(() => {
+    const d = frameRef.current?.contentDocument;
+    if (!d?.head || !loaded) return;
+    let style = d.getElementById("ve-cursor");
+    if (!style) {
+      style = d.createElement("style");
+      style.id = "ve-cursor";
+      d.head.append(style);
+    }
+    style.textContent =
+      "[data-ve-id]{cursor:crosshair} [data-ve-id]:hover:not(:has([data-ve-id]:hover)){outline:2px dashed #b66336;outline-offset:-2px}" +
+      (selected
+        ? '[data-ve-id="' +
+          selected +
+          '"]{outline:3px solid #ac5429!important;outline-offset:-3px!important}'
+        : "");
+  }, [selected, loaded, frameRef]);
+  useEffect(() => {
+    const d = frameRef.current?.contentDocument;
+    if (!d || !loaded) return;
+    const stop = (e: Event) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    const click = (e: Event) => {
+      stop(e);
+      const target = e.target as HTMLElement | null;
+      const id = target?.closest?.("[data-ve-id]")?.getAttribute("data-ve-id");
+      if (id) select(id);
+    };
+    const keydown = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        click(e);
+      }
+    };
+    for (const event of ["submit", "auxclick", "dragstart", "contextmenu"])
+      d.addEventListener(event, stop, true);
+    d.addEventListener("click", click, true);
+    d.addEventListener("keydown", keydown, true);
+    return () => {
+      for (const event of ["submit", "auxclick", "dragstart", "contextmenu"])
+        d.removeEventListener(event, stop, true);
+      d.removeEventListener("click", click, true);
+      d.removeEventListener("keydown", keydown, true);
+    };
+  }, [select, loaded, frameRef]);
+  useEffect(() => {
+    const resize = () => setWindowHeight(window.innerHeight);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+  const screenHeight =
+    window.innerWidth <= 740
+      ? Math.min(windowHeight * 0.43, 400)
+      : Math.min(700, Math.max(390, device === 390 ? 650 : available * 0.68));
+  const scale = Math.min(1, (available || device) / device);
+  useLayoutEffect(() => {
+    const win = frameRef.current?.contentWindow;
+    if (!win || !selected) return;
+    const id = requestAnimationFrame(() => {
+      const pick = win.document.querySelector('[data-ve-id="' + selected + '"]');
+      if (!pick) return;
+      const box = pick.getBoundingClientRect();
+      if (
+        box.height &&
+        box.height < win.innerHeight &&
+        (box.top < 0 || box.bottom > win.innerHeight)
+      )
+        win.scrollBy({ top: box.top - (win.innerHeight - box.height) / 2, behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [device, screenHeight, selected, frameRef]);
+  return (
+    <div className="ve-canvas" ref={host}>
+      <div className="ve-screen" style={{ width: device * scale, height: screenHeight }}>
+        <iframe
+          ref={frameRef}
+          title="משטח העריכה החזותית"
+          sandbox="allow-same-origin"
+          srcDoc={initial}
+          onLoad={() => setLoaded((n) => n + 1)}
+          style={{ width: device, height: screenHeight / scale, transform: "scale(" + scale + ")" }}
+        />
+      </div>
+    </div>
+  );
+}

@@ -11,19 +11,12 @@ import type {
 
 type HtmlNode = DefaultTreeAdapterMap["node"];
 type HtmlElement = DefaultTreeAdapterMap["element"];
-const voids = new Set(
-  "area base br col embed hr img input link meta param source track wbr".split(" "),
-);
-const rawTags = new Set(["script", "style", "noscript"]);
 const partNames: Partial<Record<DocumentPart, string>> = {
   page: "תוכן העמוד",
   header: "ראש האתר",
   menu: "תפריט ראשי",
   footer: "תחתית האתר",
 };
-function esc(s: string) {
-  return s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-}
 function hash(s: string) {
   let n = 2166136261;
   for (let i = 0; i < s.length; i++) n = Math.imul(n ^ s.charCodeAt(i), 16777619);
@@ -40,7 +33,7 @@ function partOf(tag: string, a: Record<string, string>): DocumentPart | undefine
   if (tag === "main" && a["id"] === "main-content") return "page";
   return undefined;
 }
-export function importSiteDocument(html: string, path: string): SiteDocument {
+export function importSiteDocument(html: string, path: string, stablePage = path): SiteDocument {
   const parsed = parse(html),
     parts: SiteDocument["parts"] = {},
     cards: SiteDocument["cards"] = {};
@@ -75,7 +68,7 @@ export function importSiteDocument(html: string, path: string): SiteDocument {
     if (a["data-site-runtime"]?.startsWith("/") && !a["data-site-runtime"].startsWith("//"))
       runtime = a["data-site-runtime"];
     const part = partOf(tag, a);
-    const scope = part ? (part === "page" ? path : part) : key;
+    const scope = part ? (part === "page" ? stablePage : part) : key;
     const children: SiteChild[] = [],
       counters = new Map<string, number>();
     for (const c of n.childNodes) {
@@ -119,47 +112,7 @@ export function importSiteDocument(html: string, path: string): SiteDocument {
   const converted = convert(root, "document") as SiteElement;
   return { path, template, parts, cards, root: converted, ...(runtime ? { runtime } : {}) };
 }
-export function renderSiteDocument(
-  doc: SiteDocument,
-  options: { runtime?: string; preview?: boolean } = {},
-) {
-  function render(n: SiteChild): string {
-    if (typeof n === "string") return esc(n);
-    if ("reference" in n) {
-      const part = doc.parts[n.reference];
-      return part ? render(part) : "";
-    }
-    if ("instance" in n) return render(expandCard(doc.cards[n.instance]!, n));
-    const { tag, attributes: a } = n;
-    if (
-      options.preview &&
-      (tag === "script" || tag === "base" || (tag === "meta" && a["http-equiv"] === "refresh"))
-    )
-      return "";
-    const attrs = Object.entries(a)
-      .map(([k, v]) => " " + k + '="' + esc(v).replaceAll('"', "&quot;") + '"')
-      .join("");
-    const inert = options.preview && tag === "body" ? " inert" : "";
-    const open =
-      "<" + tag + attrs + inert + (options.preview ? ' data-site-node="' + n.id + '"' : "") + ">";
-    if (voids.has(tag)) return open;
-    const inside = rawTags.has(tag)
-      ? n.children.map((x) => (typeof x === "string" ? x : render(x))).join("")
-      : n.children.map(render).join("");
-    const extra =
-      tag === "body" && options.runtime
-        ? '<script type="module" src="' +
-          esc(options.runtime).replaceAll('"', "&quot;") +
-          '"></script>'
-        : "";
-    const previewHead =
-      options.preview && tag === "head"
-        ? '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src &apos;self&apos; https: data:; style-src &apos;self&apos; &apos;unsafe-inline&apos;; font-src &apos;self&apos; data:; form-action &apos;none&apos;; base-uri &apos;none&apos;"><meta name="robots" content="noindex,nofollow">'
-        : "";
-    return open + previewHead + inside + extra + "</" + tag + ">";
-  }
-  return "<!doctype html>" + render(doc.root);
-}
+export { renderSiteDocument } from "./site-html";
 export function outlineOf(doc: SiteDocument): OutlineItem[] {
   function words(n: SiteChild): string {
     if (typeof n === "string") return n;

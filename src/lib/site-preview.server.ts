@@ -1,3 +1,6 @@
+import { visualScene } from "./visual-scene";
+import { normalizeLayers, type LayerRecord } from "./visual-rules";
+import { publishedVisual } from "./visual-api.server";
 import { isContentAddress } from "./public-address";
 import { z } from "zod";
 import { docSchema, kindSchema, prefixes } from "./library";
@@ -6,7 +9,12 @@ import { draftContext } from "./draft-context.server";
 import { importSiteDocument, renderSiteDocument, outlineOf } from "./site-document.server";
 
 const payload = z
-  .object({ id: z.string().uuid().nullable(), kind: kindSchema, doc: docSchema })
+  .object({
+    id: z.string().uuid().nullable(),
+    kind: kindSchema,
+    doc: docSchema,
+    visual: z.boolean().optional(),
+  })
   .strict();
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 export async function previewRequest(req: Request, render: (req: Request) => Promise<Response>) {
@@ -20,7 +28,7 @@ export async function previewRequest(req: Request, render: (req: Request) => Pro
   try {
     const parsed = payload.safeParse(await smallJson(req, 500000));
     if (!parsed.success) return fail(400);
-    const { kind, id, doc } = parsed.data;
+    const { kind, id, doc, visual } = parsed.data;
     const check = await teamRpc(auth, "cms_access", {});
     if (!check.ok) return fail(check.status);
     const access = await check.json();
@@ -30,6 +38,7 @@ export async function previewRequest(req: Request, render: (req: Request) => Pro
       (access.role === "content_editor" && (!access.types?.includes(kind) || kind === "page"))
     )
       return fail(403);
+    if (visual && (!id || access.role === "content_editor")) return fail(403);
     let source: string | null = null;
     if (id) {
       const entry = await teamRpc(auth, "library_read", { item_id: id });
@@ -58,10 +67,22 @@ export async function previewRequest(req: Request, render: (req: Request) => Pro
         new Request(new URL(path, req.url), { headers: { Accept: "text/html" } }),
       );
       if (res.status !== 200) return fail(422);
-      const document = importSiteDocument(await res.text(), path);
+      const document = importSiteDocument(await res.text(), path, source || id || path);
       if (!document.parts.page) return fail(422);
-      const html = renderSiteDocument(document, { preview: true });
-      const outline = outlineOf(document);
+      let draftLayers;
+      if (id && access.role !== "content_editor") {
+        const reply = await teamRpc(auth, "visual_read", { item_id: id });
+        if (!reply.ok) return fail(reply.status);
+        const records = (await reply.json()) as Record<string, LayerRecord>;
+        if (visual) return Response.json({ document, records }, { headers });
+        draftLayers = normalizeLayers(
+          Object.fromEntries(Object.entries(records).map(([key, value]) => [key, value.draft])),
+        );
+      }
+      const effective = draftLayers ?? (await publishedVisual(path))?.layers ?? {};
+      const scene = visualScene(document, id || path, kind, effective);
+      const html = renderSiteDocument(scene.doc, { preview: true, css: scene.css });
+      const outline = outlineOf(scene.doc);
       return Response.json(
         {
           html,

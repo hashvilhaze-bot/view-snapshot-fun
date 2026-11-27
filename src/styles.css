@@ -180,3 +180,7 @@
 }
 
 .hub-grid [hidden]{display:none}
+
+.p-hero-image.p-hero-top{object-position:top}.p-hero-image.p-hero-bottom{object-position:bottom}.p-hero-image.p-hero-left{object-position:left}.p-hero-image.p-hero-right{object-position:right}.p-hero-image.p-hero-center{object-position:center}
+.site-nav .ve-submenu{position:relative}.ve-submenu summary{cursor:pointer;padding:.4em .65em}.ve-sub-links{display:grid;gap:.3em;min-width:10em;border-radius:var(--site-card-radius);background:var(--site-paper);padding:.8em;box-shadow:0 .4em 1.5em #17334720}
+@media(min-width:64rem){.ve-sub-links{position:absolute;inset-inline-start:0}}

@@ -161,6 +161,9 @@ function LeadEditor({
               באחריות
               <select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
                 <option value="">טרם שויך</option>
+                {assignee && !staff.includes(assignee) && (
+                  <option value={assignee}>{assignee} (טיפול קודם)</option>
+                )}
                 {staff.map((email) => (
                   <option key={email}>{email}</option>
                 ))}

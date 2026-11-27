@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { settingsSchema } from "@/lib/cms";
+import { usePermissions } from "@/lib/team";
+import { integrationsSchema } from "@/lib/cms";
 import { useSection } from "@/hooks/use-operations";
 import { FetchState } from "./operations";
 type OAuthReply = { access_token?: string; error?: string };
@@ -43,8 +44,9 @@ export function GooglePerformance({
   days: number;
   children: (traffic: Traffic | null) => ReactNode;
 }) {
-  const q = useSection("settings", settingsSchema),
-    cfg = q.data?.config;
+  const access = usePermissions();
+  const q = useSection("analytics", integrationsSchema),
+    cfg = q.data;
   const [sdk, setSdk] = useState<"waiting" | "ready" | "error">("waiting"),
     [token, setToken] = useState("");
   const [traffic, setTraffic] = useState<Traffic | null>(null),
@@ -186,7 +188,7 @@ export function GooglePerformance({
           ) : (
             <p>
               כדי להציג צפיות ומיקומים בחיפוש, הגדירו את נכסי Google ואת מזהה ההתחברות.{" "}
-              <Link to="/admin/integrations">להגדרות החיבור</Link>
+              {access.role === "admin" && <Link to="/admin/integrations">להגדרות החיבור</Link>}
             </p>
           )}
           {busy && <p role="status">טוענים נתונים מ־Google…</p>}

@@ -6,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search): { next?: "admin" } => search["next"] === "admin" ? { next: "admin" } : {},
+  validateSearch: (search): { next?: "admin" } =>
+    search["next"] === "admin" ? { next: "admin" } : {},
   head: () => ({
     meta: [
       { name: "robots", content: "noindex, nofollow" },
@@ -55,7 +56,8 @@ function AuthPage() {
     setError(null);
     setNotice(null);
     const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: next === "admin" ? new URL("/admin", window.location.origin).href : window.location.origin,
+      redirect_uri:
+        next === "admin" ? new URL("/admin", window.location.origin).href : window.location.origin,
     });
     if (result.error) {
       setBusy(false);
@@ -102,8 +104,9 @@ function AuthPage() {
             {mode === "signup" ? "פתיחת חשבון" : "התחברות"}
           </h1>
           <p className="mt-2 text-[0.875rem] leading-relaxed text-ink/70">
-            ההתחברות אופציונלית — אפשר לשלוח פנייה גם בלעדיה. מי שמתחבר יכול לשמור את העדפות
-            הטיול שלו ולחזור אליהן.
+            {next === "admin"
+              ? "לכניסה לצוות השתמשו בחשבון Google שהוגדר בהזמנה או במערכת הניהול."
+              : "ההתחברות אופציונלית — אפשר לשלוח פנייה גם בלעדיה. מי שמתחבר יכול לשמור את העדפות הטיול שלו ולחזור אליהן."}
           </p>
 
           {loading ? (
@@ -139,70 +142,77 @@ function AuthPage() {
                 התחברות עם Google
               </button>
 
-              <div className="my-5 flex items-center gap-3 text-[0.75rem] text-ink/60">
-                <span className="h-px flex-1 bg-ink/10" />
-                או עם אימייל
-                <span className="h-px flex-1 bg-ink/10" />
-              </div>
+              {next === "admin" && error && <p role="alert">{error}</p>}
+              {next !== "admin" && (
+                <>
+                  <div className="my-5 flex items-center gap-3 text-[0.75rem] text-ink/60">
+                    <span className="h-px flex-1 bg-ink/10" />
+                    או עם אימייל
+                    <span className="h-px flex-1 bg-ink/10" />
+                  </div>
 
-              <form onSubmit={onEmailSubmit} className="space-y-4">
-                <div>
-                  <label className={label} htmlFor="email">
-                    אימייל
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    dir="ltr"
-                    className={input}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className={label} htmlFor="password">
-                    סיסמה
-                  </label>
-                  <input
-                    id="password"
-                    type="password"
-                    required
-                    minLength={8}
-                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                    dir="ltr"
-                    className={input}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  {mode === "signup" && (
-                    <p className="mt-1.5 text-[0.75rem] text-ink/60">לפחות 8 תווים.</p>
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="w-full rounded-xl bg-saffron px-5 py-3.5 text-[0.9375rem] font-semibold text-parchment disabled:opacity-60"
-                >
-                  {busy ? "רק רגע…" : mode === "signup" ? "פתיחת חשבון" : "התחברות"}
-                </button>
-              </form>
+                  <form onSubmit={onEmailSubmit} className="space-y-4">
+                    <div>
+                      <label className={label} htmlFor="email">
+                        אימייל
+                      </label>
+                      <input
+                        id="email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        dir="ltr"
+                        className={input}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className={label} htmlFor="password">
+                        סיסמה
+                      </label>
+                      <input
+                        id="password"
+                        type="password"
+                        required
+                        minLength={8}
+                        autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                        dir="ltr"
+                        className={input}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                      {mode === "signup" && (
+                        <p className="mt-1.5 text-[0.75rem] text-ink/60">לפחות 8 תווים.</p>
+                      )}
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="w-full rounded-xl bg-saffron px-5 py-3.5 text-[0.9375rem] font-semibold text-parchment disabled:opacity-60"
+                    >
+                      {busy ? "רק רגע…" : mode === "signup" ? "פתיחת חשבון" : "התחברות"}
+                    </button>
+                  </form>
 
-              {error && <p className="mt-3 text-[0.8125rem] text-saffron">{error}</p>}
-              {notice && <p className="mt-3 text-[0.8125rem] text-ink/75">{notice}</p>}
+                  {error && <p className="mt-3 text-[0.8125rem] text-saffron">{error}</p>}
+                  {notice && <p className="mt-3 text-[0.8125rem] text-ink/75">{notice}</p>}
 
-              <button
-                type="button"
-                onClick={() => {
-                  setMode(mode === "signup" ? "signin" : "signup");
-                  setError(null);
-                  setNotice(null);
-                }}
-                className="mt-4 text-[0.8125rem] text-ink/65 underline decoration-saffron/60 underline-offset-4"
-              >
-                {mode === "signup" ? "יש לי כבר חשבון — להתחברות" : "אין לי חשבון — פתיחת חשבון"}
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode(mode === "signup" ? "signin" : "signup");
+                      setError(null);
+                      setNotice(null);
+                    }}
+                    className="mt-4 text-[0.8125rem] text-ink/65 underline decoration-saffron/60 underline-offset-4"
+                  >
+                    {mode === "signup"
+                      ? "יש לי כבר חשבון — להתחברות"
+                      : "אין לי חשבון — פתיחת חשבון"}
+                  </button>
+                </>
+              )}
             </div>
           )}
 

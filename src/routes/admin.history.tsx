@@ -5,6 +5,11 @@ import { pageName } from "@/lib/site-pages";
 import { useSection } from "@/hooks/use-operations";
 import { FetchState, Module, Pager } from "@/components/admin/operations";
 const actions: Record<string, string> = {
+  team_invite: "יצירת הזמנה",
+  team_accept: "הצטרפות לצוות",
+  team_renew: "חידוש הזמנה",
+  team_update: "שינוי הרשאות",
+  team_disable: "השבתת גישה",
   publish: "פרסום תוכן",
   draft: "שמירת טיוטה",
   calendar: "עריכת תאריך פרסום",
@@ -15,7 +20,7 @@ const actions: Record<string, string> = {
 };
 export const Route = createFileRoute("/admin/history")({ component: History });
 function History() {
-  const team = useSection("staff", staffSchema);
+  const team = useSection("actors", staffSchema);
   const [page, setPage] = useState(0),
     [actor, setActor] = useState(""),
     q = useSection("history", historySchema, { offset: page * 50, actor });

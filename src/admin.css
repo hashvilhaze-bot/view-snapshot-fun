@@ -318,3 +318,32 @@
     max-width: 100%;
   }
 }
+.team-nav svg { width: 1.15rem; height: 1.15rem; flex: none; }
+.team-nav-bar, .team-nav a, .team-mobile-toggle, .team-identity { display: flex; gap: .65rem; align-items: center; }
+.team-nav-bar { padding: .1rem .5rem .45rem; justify-content: space-between; border-block-end: 1px solid var(--admin-line); }
+.team-nav-bar > span, .team-group > span { font-size: .82rem; color: var(--admin-muted); }
+.team-group > span { display: block; padding: .6rem .65rem .1rem; }
+.team-nav .team-mobile-toggle { display: none; }
+.team-member p, .team-share p { color: var(--admin-muted); }
+.team-list, .team-fields, .team-types { display: grid; gap: .8rem; }
+.team-list { list-style: none; padding: 0; }
+.team-identity { flex-wrap: wrap; justify-content: space-between; overflow-wrap: anywhere; }
+.team-member .admin-actions { gap: .4rem 1.25rem; }
+.team-member .admin-actions button { text-decoration: underline; text-underline-offset: .18em; }
+.team-invite, .team-share { max-inline-size: 43rem; }
+.team-invite { display:grid; justify-items:start; gap:var(--site-gap); }
+@media (min-width:821px) {
+  .ops-shell:has(.team-nav[data-compact="true"]) { grid-template-columns: 4rem minmax(0,1fr); }
+  .team-nav[data-compact="true"] :is(.team-nav-bar,.team-group,a) > span { display:none; }
+  .team-nav[data-compact="true"] a, .team-nav[data-compact="true"] .team-nav-bar { justify-content:center; padding-inline:0; }
+  .team-nav { max-height: calc(100dvh - 2rem); overflow:auto; }
+}
+@media (max-width:820px) {
+  .ops-nav.team-nav { display:block; }
+  .team-nav .team-mobile-toggle { display:inline-flex; }
+  .team-nav .team-collapse { display:none; }
+  .team-nav[data-open="false"] .team-groups { display:none; }
+  .team-nav-bar { border:0; padding-block:0; }
+}
+.content-admin > .team-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--site-gap); max-inline-size:none; }
+.team-heading .admin-actions { font-size:.9rem; color:var(--admin-muted); }

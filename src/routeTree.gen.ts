@@ -33,6 +33,7 @@ import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminStatisticsRouteImport } from './routes/admin.statistics'
 import { Route as AdminTreksRouteImport } from './routes/admin.treks'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as DestinationsIndexRouteImport } from './routes/destinations.index'
 import { Route as DestinationsBhutanRouteImport } from './routes/destinations.bhutan'
 import { Route as DestinationsTibetRouteImport } from './routes/destinations.tibet'
@@ -168,6 +169,11 @@ const AdminTreksRoute = AdminTreksRouteImport.update({
   path: '/treks',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
 const DestinationsIndexRoute = DestinationsIndexRouteImport.update({
   id: '/destinations/',
   path: '/destinations/',
@@ -263,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/statistics': typeof AdminStatisticsRoute
   '/admin/treks': typeof AdminTreksRoute
+  '/admin/users': typeof AdminUsersRoute
   '/destinations/bhutan': typeof DestinationsBhutanRoute
   '/destinations/tibet': typeof DestinationsTibetRoute
   '/experiences/$slug': typeof ExperiencesSlugRoute
@@ -299,6 +306,7 @@ export interface FileRoutesByTo {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/statistics': typeof AdminStatisticsRoute
   '/admin/treks': typeof AdminTreksRoute
+  '/admin/users': typeof AdminUsersRoute
   '/destinations/bhutan': typeof DestinationsBhutanRoute
   '/destinations/tibet': typeof DestinationsTibetRoute
   '/experiences/$slug': typeof ExperiencesSlugRoute
@@ -340,6 +348,7 @@ export interface FileRoutesById {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/statistics': typeof AdminStatisticsRoute
   '/admin/treks': typeof AdminTreksRoute
+  '/admin/users': typeof AdminUsersRoute
   '/destinations/bhutan': typeof DestinationsBhutanRoute
   '/destinations/tibet': typeof DestinationsTibetRoute
   '/experiences/$slug': typeof ExperiencesSlugRoute
@@ -382,6 +391,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/statistics'
     | '/admin/treks'
+    | '/admin/users'
     | '/destinations/bhutan'
     | '/destinations/tibet'
     | '/experiences/$slug'
@@ -418,6 +428,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/statistics'
     | '/admin/treks'
+    | '/admin/users'
     | '/destinations/bhutan'
     | '/destinations/tibet'
     | '/experiences/$slug'
@@ -458,6 +469,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/statistics'
     | '/admin/treks'
+    | '/admin/users'
     | '/destinations/bhutan'
     | '/destinations/tibet'
     | '/experiences/$slug'
@@ -667,6 +679,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminTreksRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/destinations/': {
       id: '/destinations/'
       path: '/destinations'
@@ -778,6 +797,7 @@ interface AdminRouteChildren {
   AdminSeoRoute: typeof AdminSeoRoute
   AdminStatisticsRoute: typeof AdminStatisticsRoute
   AdminTreksRoute: typeof AdminTreksRoute
+  AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -791,6 +811,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSeoRoute: AdminSeoRoute,
   AdminStatisticsRoute: AdminStatisticsRoute,
   AdminTreksRoute: AdminTreksRoute,
+  AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

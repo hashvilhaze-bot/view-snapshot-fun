@@ -1,21 +1,27 @@
 export const adminSections = [
   { to: "/admin", name: "סקירה", section: "מערכת" },
   {
+    to: "/admin/users",
+    name: "משתמשים והרשאות",
+    section: "ניהול",
+    description: "הזמנת חברי צוות, שינוי תפקידים וניהול הגישה לפניות.",
+  },
+  {
     to: "/design-guide",
     name: "שפת העיצוב",
-    section: "תוכן",
+    section: "תוכן האתר",
     description: "צבעים, מרווחים ודוגמאות של הרכיבים באתר.",
   },
   {
     to: "/admin/leads",
     name: "ניהול לידים",
-    section: "פניות",
+    section: "ניהול",
     description: "פניות שהתקבלו, שיוך למטפל ותאריכי מעקב.",
   },
   {
     to: "/admin/reports",
     name: "דוח המרות",
-    section: "פניות",
+    section: "ניהול",
     description: "פניות ואחוזי סגירה לפי טופס, עמוד ומקור הגעה.",
   },
   {
@@ -27,7 +33,7 @@ export const adminSections = [
   {
     to: "/admin/home",
     name: "עריכת דף הבית",
-    section: "תוכן",
+    section: "תוכן האתר",
     description: "עריכת הכותרת ופסקת הפתיחה, טיוטה ותצוגה מקדימה.",
   },
   {
@@ -39,7 +45,7 @@ export const adminSections = [
   {
     to: "/admin/seo",
     name: "ניהול SEO",
-    section: "תוכן",
+    section: "תוכן האתר",
     description: "המלצות ותצוגה מקדימה לחיפוש ולשיתוף.",
   },
   {

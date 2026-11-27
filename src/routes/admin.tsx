@@ -1,65 +1,105 @@
-import { adminSections } from "@/components/admin/sections";
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { canOpen, TeamContext, teamRequest, permissionsSchema } from "@/lib/team";
+import { TeamNav } from "@/components/admin/team-nav";
+import { TeamInvite } from "@/components/admin/team-invite";
+import { readInvite, forgetInvite } from "@/lib/team-invite-storage";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [{ title: "ניהול האתר | השביל הזה" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: Admin,
 });
+
 function Admin() {
-  const { user, loading } = useAuth();
-  const userId = user?.id;
-  const [access, setAccess] = useState<{ id: string; allowed: boolean; error: boolean } | null>(
-    null,
-  );
-  const [attempt, setAttempt] = useState(0);
+  const { user, loading, signOut } = useAuth(),
+    [token, setToken] = useState<string | null>(null),
+    [ready, setReady] = useState(false);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const hash = useRouterState({ select: (s) => s.location.hash });
   useEffect(() => {
-    let live = true;
-    if (userId)
-      void supabase.rpc("can_edit_treks").then(({ data, error }) => {
-        if (live) setAccess({ id: userId, allowed: data === true, error: Boolean(error) });
-      });
-    return () => {
-      live = false;
-    };
-  }, [userId, attempt]);
+    setToken(readInvite());
+    setReady(true);
+  }, [hash]);
+  const q = useQuery({
+    queryKey: ["team-access", user?.id],
+    queryFn: () => teamRequest("access", permissionsSchema.nullable()),
+    enabled: !!user && ready && !token,
+    retry: false,
+    refetchOnWindowFocus: "always",
+    refetchInterval: 30000,
+  });
+  const access = q.data;
+  const queryClient = useQueryClient();
+  async function leave() {
+    await signOut();
+    queryClient.removeQueries({
+      predicate: ({ queryKey }) =>
+        queryKey[1] === user?.id &&
+        ["team-access", "team-users", "operations"].includes(String(queryKey[0])),
+    });
+  }
+  function finish() {
+    forgetInvite();
+    setToken(null);
+    if (user) void q.refetch();
+  }
   return (
     <section className="site-frame p-section content-admin">
-      <h1 className="p-h1">ניהול האתר</h1>
-      {loading || (user && access?.id !== user.id) ? (
-        <p role="status">בודקים הרשאת עריכה…</p>
+      <div className="team-heading">
+        <h1 className="p-h1">ניהול האתר</h1>
+        {user && access && !token && (
+          <div className="admin-actions">
+            <bdi>{user.email}</bdi>
+            <button type="button" onClick={() => void leave()}>
+              התנתקות
+            </button>
+          </div>
+        )}
+      </div>
+      {!ready || loading ? (
+        <p role="status">בודקים הרשאת כניסה…</p>
+      ) : token ? (
+        <TeamInvite token={token} email={user?.email} signOut={leave} finish={finish} />
       ) : !user ? (
         <>
-          <p>כדי להיכנס לניהול האתר, נכנסים עם חשבון Google שהוגדר לעריכה.</p>
+          <p>כדי להיכנס למערכת, התחברו עם חשבון Google שלכם.</p>
           <Link className="p-btn p-btn-primary" to="/auth" search={{ next: "admin" }}>
-            כניסה לאתר
+            כניסה עם Google
           </Link>
         </>
-      ) : access?.error ? (
+      ) : q.isError ? (
         <>
           <p role="alert">לא הצלחנו לבדוק את ההרשאה כרגע.</p>
-          <button onClick={() => setAttempt(attempt + 1)}>בדיקה חוזרת</button>
+          <button onClick={() => void q.refetch()}>בדיקה חוזרת</button>
         </>
-      ) : !access?.allowed ? (
-        <p>החשבון המחובר אינו מורשה לערוך את האתר.</p>
-      ) : (
+      ) : q.isPending ? (
+        <p role="status">בודקים הרשאת כניסה…</p>
+      ) : !access ? (
         <>
+          <p>לחשבון המחובר אין כרגע גישה לניהול האתר.</p>
+          <button onClick={() => void signOut()}>החלפת חשבון</button>
+        </>
+      ) : (
+        <TeamContext.Provider value={access}>
           <div className="ops-shell">
-            <nav className="ops-nav" aria-label="ניווט מערכת הניהול">
-              {adminSections.map((s) => (
-                <Link key={s.to} to={s.to} activeOptions={{ exact: true }}>
-                  {s.name}
-                </Link>
-              ))}
-            </nav>
-            <div className="ops-work">
-              <Outlet />
+            <TeamNav />
+            <div className="ops-work" key={user.id + JSON.stringify(access)}>
+              {canOpen(path, access) ? (
+                <Outlet />
+              ) : (
+                <>
+                  <p role="alert">ההרשאות של החשבון אינן כוללות את המסך הזה.</p>
+                  <Link className="p-link" to="/admin">
+                    חזרה לסקירה
+                  </Link>
+                </>
+              )}
             </div>
           </div>
-        </>
+        </TeamContext.Provider>
       )}
     </section>
   );

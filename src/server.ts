@@ -49,6 +49,11 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const path = new URL(request.url).pathname;
+    if (path.startsWith("/api/admin/")) {
+      const { teamApi } = await import("./lib/team-api.server");
+      return teamApi(request, path.slice("/api/admin/".length));
+    }
     if (new URL(request.url).pathname === "/sitemap.xml") {
       const { pages } = await fetchPublicConfig();
       const paths = sitePages.map((p) => p.path).filter((path) => !pages[path]?.noindex);

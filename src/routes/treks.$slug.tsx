@@ -11,17 +11,58 @@ import { breadcrumbData, structuredData } from "@/lib/navigation-meta";
 import { ArticleCard } from "@/components/archive-cards";
 import { managedMeta, PUBLIC_ORIGIN } from "@/lib/public-meta";
 import { publishedExample } from "@/lib/treks/editor-content";
-import { trekCopy } from "@/lib/treks/trek-copy";
+import { LibrarySections } from "@/components/library-sections";
 
 export const Route = createFileRoute("/treks/$slug")({
-  loader: async ({ params }) => {
+  loader: async ({ params, context }) => {
     if (params.slug === "pokhara-hills")
       throw redirect({ to: "/experiences/$slug", params: { slug: "pokhara" }, statusCode: 301 });
+    if (context.item?.kind === "trek") {
+      const { doc, source } = context.item,
+        f = doc.fields;
+      const lines = (key: string) =>
+        (f[key] ?? "")
+          .split("\n")
+          .map((v) => v.trim())
+          .filter(Boolean);
+      const trek = {
+        slug: params.slug,
+        name: doc.title,
+        fit: f["fit"] ?? "",
+        notFor: f["notFor"] ?? "",
+        effortLabel: f["effortLabel"] ?? "",
+        character: f["character"] ?? "",
+        combine: lines("combine"),
+        highlights: lines("highlights"),
+        details: lines("preparation"),
+        surprise: f["insight"] ?? "",
+      };
+      const example = {
+        description: doc.summary,
+        altitude: f["altitude"] ?? "",
+        difference: f["difference"] ?? "",
+        stages: doc.stages,
+        extensions: doc.extensions.map((x) => ({ ...x, stages: x.stages ?? [] })),
+      };
+      return {
+        trek,
+        example,
+        faq: trekFaq(trek.name, example, trek.fit, trek.combine),
+        originalSlug: source?.split("/").pop() ?? params.slug,
+        sections: doc.sections,
+      };
+    }
     const trek = treks.find((t) => t.slug === params.slug);
     const defaults = examples[params.slug];
     if (!trek || !defaults) throw notFound();
     const example = await publishedExample(params.slug, defaults);
-    return { trek, example, faq: trekFaq(trek.name, example, trek.fit, trek.combine) };
+    return {
+      trek,
+      example,
+      faq: trekFaq(trek.name, example, trek.fit, trek.combine),
+      originalSlug: params.slug,
+      sections: null,
+    };
   },
   head: ({ loaderData, match }) => ({
     ...(loaderData
@@ -64,10 +105,9 @@ export const Route = createFileRoute("/treks/$slug")({
 });
 
 function TrekPage() {
-  const { trek, example, faq } = Route.useLoaderData();
-  const copy = trekCopy[trek.slug];
-  const reading = journalArticles.filter((a) => a.journal?.treks.includes(trek.slug));
-  const photos = galleries[trek.slug] ?? [];
+  const { trek, example, faq, originalSlug, sections } = Route.useLoaderData();
+  const reading = journalArticles.filter((a) => a.journal?.treks.includes(originalSlug));
+  const photos = galleries[originalSlug] ?? [];
   const hero = photos[0];
   const facts: [string, string][] = [
     ["ימי הליכה במסלול המוצע", String(example.stages.filter((s) => s.kind === "walk").length)],
@@ -143,13 +183,13 @@ function TrekPage() {
           <div className="p-read">
             <h2 className="p-h2">רגעים בולטים</h2>
             <ul className="p-aligned-list mt-4 space-y-3">
-              {(copy?.highlights ?? trek.highlights).map((h) => (
+              {trek.highlights.map((h) => (
                 <li key={h}>{h}</li>
               ))}
             </ul>
             <div className="p-card mt-6 p-5">
               <p className="p-kicker">שווה לדעת</p>
-              <p className="mt-2">{copy?.insight ?? trek.surprise}</p>
+              <p className="mt-2">{trek.surprise}</p>
             </div>
           </div>
         </div>
@@ -160,7 +200,7 @@ function TrekPage() {
           <div className="p-read">
             <h2 className="p-h2">מה דורש היערכות</h2>
             <ul className="p-aligned-list mt-4 space-y-3">
-              {(copy?.preparation ?? trek.details).map((d) => (
+              {trek.details.map((d) => (
                 <li key={d}>{d}</li>
               ))}
             </ul>
@@ -240,6 +280,7 @@ function TrekPage() {
           <h2 className="p-h2">שאלות על {trek.name}</h2>
           <FaqList items={faq} />
         </div>
+        {sections && <LibrarySections sections={sections} />}
         {reading.length > 0 && (
           <aside className="p-wrap jr-trek-reading">
             <h2 className="p-h3">לקריאה לפני הטרק</h2>

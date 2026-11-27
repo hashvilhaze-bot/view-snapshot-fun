@@ -52,6 +52,7 @@ export const calendarSchema = z.object({
   leads: z.record(z.string(), z.number()),
 });
 export const seoSchema = z.object({
+  canonical: z.string().optional(),
   focus: z.string().optional(),
   title: z.string().optional(),
   description: z.string().optional(),
@@ -76,6 +77,22 @@ export const settingsSchema = z.object({
 });
 export const pageSettingsSchema = z.object({ config: seoSchema, version: z.number() });
 export const publicSchema = z.object({
+  library: z
+    .record(
+      z.string(),
+      z.object({
+        state: z.enum(["hidden", "redirect", "published"]),
+        to: z.string().optional(),
+        revision: z.number().optional(),
+        source: z.string().nullable().optional(),
+        category: z.string().nullish(),
+        answer: z.string().nullish(),
+        title: z.string().optional(),
+        summary: z.string().optional(),
+        kind: z.string().optional(),
+      }),
+    )
+    .optional(),
   pages: z.record(z.string(), seoSchema),
   integrations: integrationsSchema,
 });

@@ -1,6 +1,12 @@
 export const adminSections = [
   { to: "/admin", name: "סקירה", section: "מערכת" },
   {
+    to: "/admin/content",
+    name: "ספריית התוכן",
+    section: "תוכן",
+    description: "טרקים, מאמרים, חוויות, יעדים ועמודים. כאן עורכים, שומרים טיוטה ומפרסמים.",
+  },
+  {
     to: "/admin/users",
     name: "משתמשים והרשאות",
     section: "ניהול",

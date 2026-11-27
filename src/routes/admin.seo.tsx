@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { editCms, pageSettingsSchema, type Seo } from "@/lib/cms";
@@ -6,6 +6,8 @@ import { sitePages } from "@/lib/site-pages";
 import { PUBLIC_ORIGIN } from "@/lib/public-meta";
 import { useSave, useSection } from "@/hooks/use-operations";
 import { FetchState, Module } from "@/components/admin/operations";
+import { libraryRows } from "@/lib/library";
+import { useAuth } from "@/hooks/use-auth";
 export const Route = createFileRoute("/admin/seo")({ component: SeoPage });
 async function getDefaults(path: string) {
   const response = await fetch(path, {
@@ -26,12 +28,18 @@ async function getDefaults(path: string) {
   };
 }
 function SeoPage() {
+  const { user } = useAuth();
+  const catalog = useQuery({ queryKey: ["library", user?.id], queryFn: libraryRows, retry: false });
   const [path, setPath] = useState("/"),
     [dirty, setDirty] = useState(false);
+  const libraryItem = catalog.data?.find((item) => item.path === path && !item.trashed);
+  const choices = new Map(sitePages.map((p) => [p.path, p.name]));
+  for (const row of catalog.data ?? []) if (!row.trashed) choices.set(row.path, row.title);
   const q = useSection("seo", pageSettingsSchema, { path }),
     defaults = useQuery({
       queryKey: ["page-defaults", path],
       queryFn: () => getDefaults(path),
+      enabled: !catalog.isPending && !libraryItem,
       staleTime: 60000,
     });
   return (
@@ -47,16 +55,26 @@ function SeoPage() {
             }
           }}
         >
-          {sitePages.map((p) => (
-            <option key={p.path} value={p.path}>
-              {p.name}
+          {[...choices].map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
             </option>
           ))}
         </select>
       </label>
       <FetchState query={q} />
-      <FetchState query={defaults} />
-      {q.data && defaults.data && (
+      {libraryItem ? (
+        <div className="ops-panel">
+          <h3>{libraryItem.title}</h3>
+          <p>אפשר לערוך את הכותרת והתיאור ולבדוק איך העמוד ייראה בחיפוש ובשיתוף לפני הפרסום.</p>
+          <Link to="/admin/content" search={{ id: libraryItem.id, panel: "seo" }}>
+            עריכת קידום ושיתוף
+          </Link>
+        </div>
+      ) : (
+        <FetchState query={defaults} />
+      )}
+      {!libraryItem && q.data && defaults.data && (
         <SeoEditor
           key={path + q.data.version}
           path={path}

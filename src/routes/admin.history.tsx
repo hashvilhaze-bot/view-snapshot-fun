@@ -5,6 +5,12 @@ import { pageName } from "@/lib/site-pages";
 import { useSection } from "@/hooks/use-operations";
 import { FetchState, Module, Pager } from "@/components/admin/operations";
 const actions: Record<string, string> = {
+  library_draft: "שמירת טיוטה",
+  library_publish: "פרסום תוכן",
+  library_trash: "העברה לסל המיחזור",
+  library_recover: "החזרה מסל המיחזור",
+  library_restore: "שחזור גרסה",
+  library_unpublish: "הסרה מפרסום",
   team_invite: "יצירת הזמנה",
   team_accept: "הצטרפות לצוות",
   team_renew: "חידוש הזמנה",

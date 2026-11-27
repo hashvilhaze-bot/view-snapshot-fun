@@ -201,7 +201,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
     return (
       <>
         <PageHero
-          kicker="קיבלנו"
+          managed={false} kicker="קיבלנו"
           title="הבקשה נשלחה אלינו"
           lead="נחזור אליכם עם כיוון ראשוני והצעה."
           size="wide"

@@ -9,14 +9,8 @@ const homeSchema = z.object({
   intro: z.string().trim().min(1).max(1500),
 });
 export type HomeContent = z.infer<typeof homeSchema>;
-export const DEFAULT_HOME: HomeContent = {
-  kicker: "השביל הזה · טיולים בהתאמה אישית בנפאל",
-  titleStart: "הטיול שלכם לנפאל",
-  titleAccent: "מתחיל בהיכרות",
-  titleEnd: "איתכם.",
-  intro:
-    "אני אוהד. יחד נתכנן טיול שמתאים לאנשים שנוסעים, לזמן ולתקציב שלכם. אלווה אתכם מההכנות בארץ ועד החזרה, ואסייע בתיאום מול החברה המקומית בנפאל לאורך הדרך.",
-};
+export { DEFAULT_HOME } from "./home-defaults";
+import { DEFAULT_HOME } from "./home-defaults";
 export function parseHomeContent(value: unknown): HomeContent | null {
   const result = homeSchema.safeParse(value);
   return result.success ? result.data : null;

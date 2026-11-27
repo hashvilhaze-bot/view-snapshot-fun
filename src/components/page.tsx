@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { useRouteContext } from "@tanstack/react-router";
+import { LibrarySections } from "./library-sections";
 
 import { FaqList } from "./renewed/faq";
 import { cn } from "@/lib/utils";
@@ -26,6 +28,7 @@ export function PageHero({
   imageAlt,
   size = "default",
   actions,
+  managed = true,
 }: {
   kicker?: string;
   title: string;
@@ -34,28 +37,37 @@ export function PageHero({
   imageAlt?: string | undefined;
   size?: SectionSize;
   actions?: ReactNode;
+  managed?: boolean;
 }) {
+  const { item } = useRouteContext({ from: "__root__" });
+  const doc =
+    managed && (item?.kind === "page" || item?.kind === "destination") ? item.doc : undefined;
   return (
-    <section className="inner-hero">
-      <div className={WIDTH[size] + " inner-hero-grid" + (image ? " has-image" : "")}>
-        <div className="inner-hero-copy">
-          {kicker && <p className="p-kicker">{kicker}</p>}
-          <h1 className="p-h1">{title}</h1>
-          {lead && <p className="p-lead">{lead}</p>}
-          {actions && <div className="hero-actions">{actions}</div>}
+    <>
+      <section className="inner-hero">
+        <div className={WIDTH[size] + " inner-hero-grid" + (image ? " has-image" : "")}>
+          <div className="inner-hero-copy">
+            {(doc?.fields["kicker"] ?? kicker) && (
+              <p className="p-kicker">{doc?.fields["kicker"] ?? kicker}</p>
+            )}
+            <h1 className="p-h1">{doc?.title ?? title}</h1>
+            {(doc?.summary ?? lead) && <p className="p-lead">{doc?.summary ?? lead}</p>}
+            {actions && <div className="hero-actions">{actions}</div>}
+          </div>
+          {image && (
+            <img
+              src={image}
+              alt={imageAlt ?? ""}
+              width={1000}
+              height={700}
+              fetchPriority="high"
+              className="inner-hero-photo"
+            />
+          )}
         </div>
-        {image && (
-          <img
-            src={image}
-            alt={imageAlt ?? ""}
-            width={1000}
-            height={700}
-            fetchPriority="high"
-            className="inner-hero-photo"
-          />
-        )}
-      </div>
-    </section>
+      </section>
+      {doc && <LibrarySections sections={doc.sections} />}
+    </>
   );
 }
 

@@ -59,6 +59,8 @@ export function canOpen(path: string, access: Permissions) {
   switch (path.replace(/\/$/, "")) {
     case "/admin":
       return true;
+    case "/admin/content":
+      return access.role !== "content_editor" || access.types.length > 0;
     case "/admin/treks":
       return access.role !== "content_editor" || access.types.includes("trek");
     case "/admin/leads":

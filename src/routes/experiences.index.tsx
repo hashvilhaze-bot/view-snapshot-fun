@@ -6,6 +6,7 @@ import { Card, PageHero, Section } from "@/components/page";
 import { experiencesByCategory } from "@/lib/catalog";
 import { experiences } from "@/lib/content";
 import { galleries } from "@/lib/galleries";
+import { LibraryArchive } from "@/components/library-archive";
 
 export const Route = createFileRoute("/experiences/")({
   component: ExperiencesPage,
@@ -27,7 +28,10 @@ export const Route = createFileRoute("/experiences/")({
 });
 
 function ExperiencesPage() {
-  const groups = experiencesByCategory();
+  const library = Route.useRouteContext().cms.library;
+  const groups = experiencesByCategory()
+    .map((g) => ({ ...g, items: g.items.filter((i) => !library?.["/experiences/" + i.slug]) }))
+    .filter((g) => g.items.length);
   const bySlug = new Map(experiences.map((e) => [e.slug, e]));
 
   return (
@@ -82,6 +86,7 @@ function ExperiencesPage() {
         </Section>
       ))}
 
+      <LibraryArchive kind="experience" />
       <Section className="pt-2 pb-12">
         <Card className="text-center">
           <p className="font-display text-[1.125rem] font-bold">לא בטוחים מה מתאים לכם?</p>

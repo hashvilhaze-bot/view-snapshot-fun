@@ -32,7 +32,12 @@ export function managedMeta(
   cms: import("./cms").PublicConfig | undefined,
   ...args: Parameters<typeof publicMeta>
 ) {
-  const [originalTitle, originalDescription, path, type, originalImage, share] = args;
+  const [baseTitle, baseDescription, path, type, originalImage, share] = args;
+  const changed = cms?.library?.[path];
+  const originalTitle =
+    changed?.state === "published" && changed.title ? changed.title + " | השביל הזה" : baseTitle;
+  const originalDescription =
+    changed?.state === "published" && changed.summary ? changed.summary : baseDescription;
   const seo = cms?.pages[path] ?? {};
   const defaults = publicMeta(...args);
   const result = publicMeta(
@@ -48,8 +53,10 @@ export function managedMeta(
   );
   return {
     ...result,
+    links: seo.canonical ? [{ rel: "canonical", href: seo.canonical }] : result.links,
     meta: [
       ...result.meta.map((tag) => {
+        if (tag.property === "og:url" && seo.canonical) return { ...tag, content: seo.canonical };
         if (tag.property === "og:title") return { ...tag, "data-default": originalTitle };
         if (tag.property === "og:description")
           return { ...tag, "data-default": originalDescription };

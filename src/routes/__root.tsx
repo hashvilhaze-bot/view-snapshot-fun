@@ -1,4 +1,6 @@
 import { fetchPublicConfig } from "@/lib/cms";
+import siteLogo from "@/assets/hashvil-haze-logo.png.asset.json";
+import { ArrowUpLeft } from "lucide-react";
 import { observePage } from "@/lib/form-attribution";
 import { Measurement } from "@/components/measurement";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -10,6 +12,8 @@ import {
   createRootRouteWithContext,
   useRouter,
   HeadContent,
+  notFound,
+  redirect,
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -80,13 +84,30 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  beforeLoad: async ({ context }) => ({
-    cms: await context.queryClient.fetchQuery({
+  beforeLoad: async ({ context, location }) => {
+    const cms = await context.queryClient.fetchQuery({
       queryKey: ["cms-public"],
       queryFn: fetchPublicConfig,
       staleTime: 20000,
-    }),
-  }),
+    });
+    const path = location.pathname.replace(/\/$/, "") || "/";
+    const entry = cms.library?.[path];
+    if (entry?.state === "hidden") throw notFound();
+    if (entry?.state === "redirect" && entry.to)
+      throw redirect({ href: entry.to + location.searchStr, statusCode: 301 });
+    const published =
+      entry?.state === "published"
+        ? await context.queryClient.fetchQuery({
+            queryKey: ["published-item", path, entry.revision],
+            queryFn: async () => (await import("@/lib/library")).publicEntry(path),
+            staleTime: 60000,
+          })
+        : null;
+    if (published?.state === "hidden") throw notFound();
+    if (published?.state === "redirect")
+      throw redirect({ href: published.path + location.searchStr, statusCode: 301 });
+    return { cms, item: published?.state === "published" ? published : null };
+  },
   head: ({ match }) => ({
     meta: [
       { charSet: "utf-8" },
@@ -135,7 +156,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, cms } = Route.useRouteContext();
   // The /pilot design preview renders its own chrome.
   const isPilot = useRouterState({ select: (st) => st.location.pathname.startsWith("/pilot") });
   const pathname = useRouterState({ select: (st) => st.location.pathname });
@@ -160,8 +181,13 @@ function RootComponent() {
             {isAdmin ? (
               <header className="admin-bar">
                 <div className="site-frame">
-                  <Link to="/admin">השביל הזה · מערכת הניהול</Link>
-                  <Link to="/">לצפייה באתר</Link>
+                  <Link className="admin-brand" to="/admin">
+                    <img src={siteLogo.url} alt="השביל הזה" width={136} height={60} />
+                    <span>מערכת הניהול</span>
+                  </Link>
+                  <Link className="admin-visit" to="/">
+                    לצפייה באתר <ArrowUpLeft size={17} aria-hidden="true" />
+                  </Link>
                 </div>
               </header>
             ) : (
@@ -178,7 +204,7 @@ function RootComponent() {
             <Outlet />
           </main>
         )}
-        {!isPilot && <Measurement path={pathname} />}
+        {!isPilot && cms && <Measurement path={pathname} />}
         {!isPilot && !isAdmin && <SiteFooter {...(footerTrek ? { trek: footerTrek } : {})} />}
       </div>
     </QueryClientProvider>

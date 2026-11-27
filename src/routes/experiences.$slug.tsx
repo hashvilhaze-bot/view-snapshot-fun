@@ -6,14 +6,32 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Card, Gallery, Insight, PageHero, Section } from "@/components/page";
 import { findCatalogItem } from "@/lib/catalog";
 import { experiences } from "@/lib/content";
+import { LibrarySections } from "@/components/library-sections";
 import { galleries } from "@/lib/galleries";
 import { saveTripContext } from "@/lib/trip-context";
 
 export const Route = createFileRoute("/experiences/$slug")({
-  loader: ({ params }) => {
+  loader: ({ params, context }) => {
+    if (context.item?.kind === "experience") {
+      const { doc, source } = context.item;
+      return {
+        item: {
+          slug: params.slug,
+          name: doc.title,
+          intro: doc.summary,
+          kicker: doc.fields["kicker"] ?? "",
+          teaser: doc.fields["teaser"] ?? "",
+          surprise: doc.fields["surprise"] ?? "",
+          combine: doc.fields["combine"] ?? "",
+          details: [] as string[],
+        },
+        sections: doc.sections,
+        originalSlug: source?.split("/").pop() ?? params.slug,
+      };
+    }
     const item = experiences.find((e) => e.slug === params.slug);
     if (!item) throw notFound();
-    return { item };
+    return { item, sections: null, originalSlug: item.slug };
   },
   head: ({ loaderData, match }) => {
     if (!loaderData) {
@@ -49,8 +67,8 @@ export const Route = createFileRoute("/experiences/$slug")({
 });
 
 function ExperiencePage() {
-  const { item } = Route.useLoaderData();
-  const photos = galleries[item.slug] ?? [];
+  const { item, sections, originalSlug } = Route.useLoaderData();
+  const photos = galleries[originalSlug] ?? [];
   const catalogItem = findCatalogItem("experience", item.slug);
   const facts: { label: string; value: string }[] = [];
   if (catalogItem?.category) facts.push({ label: "עולם תוכן", value: catalogItem.category });
@@ -108,6 +126,7 @@ function ExperiencePage() {
         </ul>
       </Section>
 
+      {sections && <LibrarySections sections={sections} />}
       <Section title="משתלב טוב עם...">
         <Card>
           <p className="text-[0.9375rem] leading-relaxed text-ink/75">{item.combine}</p>

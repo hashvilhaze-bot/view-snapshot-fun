@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -25,6 +26,7 @@ import { Route as QuoteRouteImport } from './routes/quote'
 import { Route as TreksRouteImport } from './routes/treks'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCalendarRouteImport } from './routes/admin.calendar'
+import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminHistoryRouteImport } from './routes/admin.history'
 import { Route as AdminHomeRouteImport } from './routes/admin.home'
 import { Route as AdminIntegrationsRouteImport } from './routes/admin.integrations'
@@ -52,6 +54,11 @@ import { Route as PilotTreksSlugRouteImport } from './routes/pilot.treks.$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -127,6 +134,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminCalendarRoute = AdminCalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentRoute = AdminContentRouteImport.update({
+  id: '/content',
+  path: '/content',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminHistoryRoute = AdminHistoryRouteImport.update({
@@ -247,6 +259,7 @@ const PilotTreksSlugRoute = PilotTreksSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
@@ -261,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/quote': typeof QuoteRoute
   '/treks': typeof TreksRouteWithChildren
   '/admin/calendar': typeof AdminCalendarRoute
+  '/admin/content': typeof AdminContentRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/home': typeof AdminHomeRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
@@ -288,6 +302,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
@@ -298,6 +313,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/quote': typeof QuoteRoute
   '/admin/calendar': typeof AdminCalendarRoute
+  '/admin/content': typeof AdminContentRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/home': typeof AdminHomeRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
@@ -326,6 +342,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
@@ -340,6 +357,7 @@ export interface FileRoutesById {
   '/quote': typeof QuoteRoute
   '/treks': typeof TreksRouteWithChildren
   '/admin/calendar': typeof AdminCalendarRoute
+  '/admin/content': typeof AdminContentRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/home': typeof AdminHomeRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
@@ -369,6 +387,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/about'
     | '/admin'
     | '/auth'
@@ -383,6 +402,7 @@ export interface FileRouteTypes {
     | '/quote'
     | '/treks'
     | '/admin/calendar'
+    | '/admin/content'
     | '/admin/history'
     | '/admin/home'
     | '/admin/integrations'
@@ -410,6 +430,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/about'
     | '/auth'
     | '/contact'
@@ -420,6 +441,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/quote'
     | '/admin/calendar'
+    | '/admin/content'
     | '/admin/history'
     | '/admin/home'
     | '/admin/integrations'
@@ -447,6 +469,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/about'
     | '/admin'
     | '/auth'
@@ -461,6 +484,7 @@ export interface FileRouteTypes {
     | '/quote'
     | '/treks'
     | '/admin/calendar'
+    | '/admin/content'
     | '/admin/history'
     | '/admin/home'
     | '/admin/integrations'
@@ -489,6 +513,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
@@ -516,6 +541,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -621,6 +653,13 @@ declare module '@tanstack/react-router' {
       path: '/calendar'
       fullPath: '/admin/calendar'
       preLoaderRoute: typeof AdminCalendarRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content': {
+      id: '/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AdminContentRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/history': {
@@ -789,6 +828,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminCalendarRoute: typeof AdminCalendarRoute
+  AdminContentRoute: typeof AdminContentRoute
   AdminHistoryRoute: typeof AdminHistoryRoute
   AdminHomeRoute: typeof AdminHomeRoute
   AdminIntegrationsRoute: typeof AdminIntegrationsRoute
@@ -803,6 +843,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminCalendarRoute: AdminCalendarRoute,
+  AdminContentRoute: AdminContentRoute,
   AdminHistoryRoute: AdminHistoryRoute,
   AdminHomeRoute: AdminHomeRoute,
   AdminIntegrationsRoute: AdminIntegrationsRoute,
@@ -863,6 +904,7 @@ const TreksRouteWithChildren = TreksRoute._addFileChildren(TreksRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,

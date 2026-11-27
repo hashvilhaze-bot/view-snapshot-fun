@@ -1,0 +1,21 @@
+import type { LibraryDoc } from "@/lib/library";
+export function LibrarySections({ sections }: { sections: LibraryDoc["sections"] }) {
+  return (
+    <>
+      {sections.map((s) => (
+        <section className="site-frame site-reading library-public-section" key={s.id} id={s.id}>
+          {s.title && <h2 className="p-h2">{s.title}</h2>}
+          {s.blocks.map((b, i) =>
+            typeof b === "string" ? (
+              <p key={i}>{b}</p>
+            ) : (
+              <h3 className="p-h3" key={i}>
+                {b.heading}
+              </h3>
+            ),
+          )}
+        </section>
+      ))}
+    </>
+  );
+}

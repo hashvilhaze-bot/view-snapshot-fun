@@ -40,14 +40,14 @@
   --site-button-height: 3.25rem;
   --site-touch-size: 2.75rem;
   --site-menu-shadow: 0 0.55rem 1.8rem rgb(29 52 71 / 0.12);
-  --admin-font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --admin-canvas: #f5f6f7;
-  --admin-panel: #fff;
-  --admin-text: #20252b;
-  --admin-muted: #525961;
-  --admin-line: #d5d9dd;
-  --admin-accent: #305c66;
-  --admin-selected: #e6eff0;
+  --admin-font: var(--site-font);
+  --admin-canvas: var(--site-paper);
+  --admin-panel: var(--site-card);
+  --admin-text: var(--site-ink);
+  --admin-muted: var(--site-muted);
+  --admin-line: var(--site-line);
+  --admin-accent: var(--site-cta);
+  --admin-selected: var(--site-mist);
 }
 @media (min-width: 640px) and (max-width: 1023px) {
   :root { --site-root-size: clamp(100%, 1.9vw, 112.5%); }

@@ -1,3 +1,4 @@
+import { LibraryArchive } from "@/components/library-archive";
 import { managedMeta } from "@/lib/public-meta";
 import { collectionData } from "@/lib/navigation-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/destinations/")({
 
 /** Country choice only: hero + country cards. The cards are the action. */
 function DestinationsPage() {
+  const library = Route.useRouteContext().cms.library;
   return (
     <>
       <PageHero
@@ -39,38 +41,41 @@ function DestinationsPage() {
 
       <Section className="pb-10">
         <div className="space-y-4">
-          {destinations.map((d) => (
-            <Card key={d.slug} className="overflow-hidden p-0">
-              <div className="grid gap-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-                <img
-                  src={d.image}
-                  alt={d.imageAlt}
-                  loading="lazy"
-                  className="aspect-[16/9] w-full object-cover sm:aspect-[4/3] sm:h-full"
-                />
-                <div className="flex flex-col justify-center p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-xl font-bold">{d.name}</h2>
-                    {d.status === "opening" && (
-                      <span className="rounded-full bg-mist/20 px-2.5 py-1 text-[0.6875rem] font-semibold text-ink/60">
-                        נפתח בקרוב
-                      </span>
-                    )}
+          {destinations
+            .filter((d) => !library?.[d.to])
+            .map((d) => (
+              <Card key={d.slug} className="overflow-hidden p-0">
+                <div className="grid gap-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+                  <img
+                    src={d.image}
+                    alt={d.imageAlt}
+                    loading="lazy"
+                    className="aspect-[16/9] w-full object-cover sm:aspect-[4/3] sm:h-full"
+                  />
+                  <div className="flex flex-col justify-center p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-display text-xl font-bold">{d.name}</h2>
+                      {d.status === "opening" && (
+                        <span className="rounded-full bg-mist/20 px-2.5 py-1 text-[0.6875rem] font-semibold text-ink/60">
+                          נפתח בקרוב
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-[0.8125rem] text-ink/55">{d.character}</p>
+                    <p className="mt-3 text-[0.875rem] leading-relaxed text-ink/75">{d.blurb}</p>
+                    <Link
+                      to={d.to}
+                      className="mt-4 inline-block text-[0.875rem] font-semibold text-saffron"
+                    >
+                      {d.cta} ←
+                    </Link>
                   </div>
-                  <p className="mt-1 text-[0.8125rem] text-ink/55">{d.character}</p>
-                  <p className="mt-3 text-[0.875rem] leading-relaxed text-ink/75">{d.blurb}</p>
-                  <Link
-                    to={d.to}
-                    className="mt-4 inline-block text-[0.875rem] font-semibold text-saffron"
-                  >
-                    {d.cta} ←
-                  </Link>
                 </div>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            ))}
         </div>
       </Section>
+      <LibraryArchive kind="destination" />
     </>
   );
 }

@@ -70,6 +70,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+        library_read: { Args: {item_id:string|null}; Returns: Json }
+        library_write: { Args: {item_id:string;item_kind:string;expected:number;operation:string;payload:Json;restore_revision:number|null}; Returns: number }
+        library_public: { Args: {address:string}; Returns: Json }
       cms_public_config: { Args: Record<PropertyKey, never>; Returns: Json }
       cms_read: { Args: {section:string;opts:Json}; Returns: Json }
       cms_edit: { Args: {action_name:string;target_key:string;expected:number;value:Json}; Returns: undefined }

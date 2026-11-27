@@ -3,7 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Accordion, PageHero, QuickFacts, Section } from "@/components/page";
-import { articles, knowledgeCategories, type KnowledgeCategory } from "@/lib/content";
+import {
+  articles as originals,
+  knowledgeCategories,
+  type KnowledgeCategory,
+  type Article,
+} from "@/lib/content";
+import type { PublicConfig } from "@/lib/cms";
 import { ArticleCard } from "@/components/archive-cards";
 import { MatchLink } from "@/components/content-navigation";
 import { journalPhotos } from "@/lib/journal/photos";
@@ -16,37 +22,68 @@ const quickTitles: Record<string, string> = {
   "lodges-permits": "איפה ישנים ואילו היתרים נדרשים?",
   "gear-money": "איזה ציוד ואמצעי תשלום כדאי לקחת?",
 };
-const quick = articles.filter((a) => a.quickAnswer);
+function visibleArticles(cms: PublicConfig) {
+  const index = cms.library ?? {};
+  const result = originals.filter((a) => !index["/knowledge/" + a.slug]);
+  for (const [path, r] of Object.entries(index)) {
+    if (r.kind !== "article" || r.state !== "published") continue;
+    const original = originals.find((a) => r.source === "/knowledge/" + a.slug);
+    const item: Article = {
+      ...original,
+      slug: path.split("/").pop()!,
+      title: r.title ?? "",
+      summary: r.summary ?? "",
+      category:
+        knowledgeCategories.find((c) => c === r.category) ??
+        original?.category ??
+        knowledgeCategories[0],
+      quickAnswer: r.answer ?? "",
+      kicker: original?.kicker ?? "",
+      body: [],
+    };
+    result.push(item);
+  }
+  return result;
+}
 export const Route = createFileRoute("/knowledge/")({
   component: KnowledgePage,
-  head: ({ match }) => ({
-    ...managedMeta(
-      match.context.cms,
-      "מרכז ידע — נפאל, טרקים, תכנון ותרבות | השביל הזה",
-      "כל התוכן המקצועי במקום אחד: תשובות קצרות למתי נוסעים ואיך עובד הגובה, ולצידן מאמרים על בחירת טרק, יום בשביל, אוכל ותרבות בנפאל.",
-      "/knowledge",
-      "website",
-      undefined,
-      {
-        title: "מרכז ידע — נפאל, טרקים, תכנון ותרבות",
-        description: "תשובה פשוטה קודם, העמקה אחר כך. תוכן שאפשר לקרוא גם בלי לתכנן טיול.",
-      },
-    ),
-    scripts: [
-      collectionData(
-        "knowledge",
-        articles.map((a) => ({ name: a.title, slug: a.slug })),
+  head: ({ match }) => {
+    const articles = visibleArticles(match.context.cms),
+      quick = articles.filter((a) => a.quickAnswer);
+    return {
+      ...managedMeta(
+        match.context.cms,
+        "מרכז ידע — נפאל, טרקים, תכנון ותרבות | השביל הזה",
+        "כל התוכן המקצועי במקום אחד: תשובות קצרות למתי נוסעים ואיך עובד הגובה, ולצידן מאמרים על בחירת טרק, יום בשביל, אוכל ותרבות בנפאל.",
+        "/knowledge",
+        "website",
+        undefined,
+        {
+          title: "מרכז ידע — נפאל, טרקים, תכנון ותרבות",
+          description: "תשובה פשוטה קודם, העמקה אחר כך. תוכן שאפשר לקרוא גם בלי לתכנן טיול.",
+        },
       ),
-      structuredData(
-        faqSchema(
-          quick.map((a) => ({ question: quickTitles[a.slug] ?? a.title, answer: a.quickAnswer! })),
+      scripts: [
+        collectionData(
+          "knowledge",
+          articles.map((a) => ({ name: a.title, slug: a.slug })),
         ),
-      ),
-    ],
-  }),
+        structuredData(
+          faqSchema(
+            quick.map((a) => ({
+              question: quickTitles[a.slug] ?? a.title,
+              answer: a.quickAnswer!,
+            })),
+          ),
+        ),
+      ],
+    };
+  },
 });
 
 function KnowledgePage() {
+  const articles = visibleArticles(Route.useRouteContext().cms),
+    quick = articles.filter((a) => a.quickAnswer);
   const [active, setActive] = useState<KnowledgeCategory | "all">("all");
 
   const shown = active === "all" ? articles : articles.filter((a) => a.category === active);

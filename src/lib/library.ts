@@ -1,0 +1,212 @@
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
+
+export const kindSchema = z.enum(["trek", "article", "experience", "destination", "page"]);
+export type Kind = z.infer<typeof kindSchema>;
+export const kindNames: Record<Kind, string> = {
+  trek: "טרקים",
+  article: "מאמרים",
+  experience: "חוויות",
+  destination: "יעדים",
+  page: "עמודים",
+};
+export const singular: Record<Kind, string> = {
+  trek: "טרק",
+  article: "מאמר",
+  experience: "חוויה",
+  destination: "יעד",
+  page: "עמוד",
+};
+export const prefixes: Record<Kind, string> = {
+  trek: "/treks/",
+  article: "/knowledge/",
+  experience: "/experiences/",
+  destination: "/destinations/",
+  page: "/",
+};
+export const fieldLabels: Record<Kind, Record<string, string>> = {
+  trek: {
+    altitude: "גובה מרבי",
+    difference: "משך המסלול",
+    effortLabel: "רמת הקושי",
+    character: "אופי המסלול",
+    fit: "למי המסלול מתאים",
+    notFor: "למי פחות מתאים",
+    combine: "אפשרויות שילוב",
+    highlights: "רגעים בולטים",
+    preparation: "מה דורש היערכות",
+    insight: "שווה לדעת",
+  },
+  article: { kicker: "כיתוב מקדים", category: "קטגוריה", quickAnswer: "תשובה קצרה" },
+  experience: {
+    kicker: "כיתוב מקדים",
+    teaser: "תקציר לכרטיס",
+    surprise: "שווה לדעת",
+    combine: "אפשרויות שילוב",
+  },
+  destination: { kicker: "כיתוב מקדים" },
+  page: { kicker: "כיתוב מקדים" },
+};
+const stage = z.object({
+  id: z.string(),
+  start: z.string(),
+  end: z.string(),
+  time: z.string(),
+  story: z.string(),
+  kind: z.enum(["walk", "acclimatization", "transfer"]),
+});
+const seo = z.object({
+  title: z.string().optional(),
+  description: z.string().optional(),
+  canonical: z.string().optional(),
+  image: z.string().optional(),
+  noindex: z.boolean().optional(),
+  focus: z.string().optional(),
+});
+export const docSchema = z.object({
+  title: z.string(),
+  path: z.string(),
+  summary: z.string(),
+  fields: z.record(z.string(), z.string()),
+  sections: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      blocks: z.array(z.union([z.string(), z.object({ heading: z.string() })])),
+    }),
+  ),
+  stages: z.array(stage),
+  extensions: z.array(
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      timing: z.string(),
+      stages: z.array(z.string()).optional(),
+    }),
+  ),
+  seo,
+});
+export type LibraryDoc = z.infer<typeof docSchema>;
+export function emptyDoc(kind: Kind): LibraryDoc {
+  return {
+    title: "",
+    path: prefixes[kind],
+    summary: "",
+    fields: {},
+    sections: [],
+    stages: [],
+    extensions: [],
+    seo: {},
+  };
+}
+const rowSchema = z.object({
+  id: z.string(),
+  kind: kindSchema,
+  title: z.string(),
+  summary: z.string(),
+  path: z.string(),
+  revision: z.number(),
+  live: z.number().nullable(),
+  trashed: z.boolean(),
+  source: z.string().nullable(),
+  updated: z.string(),
+});
+export type LibraryRow = z.infer<typeof rowSchema>;
+export const entrySchema = z.object({
+  kind: kindSchema,
+  doc: docSchema,
+  published: docSchema.nullable(),
+  source: z.string().nullable(),
+  revision: z.number(),
+  live: z.number().nullable(),
+  trashed: z.boolean(),
+  history: z.array(
+    z.object({
+      revision: z.number(),
+      action: z.string(),
+      at: z.string(),
+      actor: z.string().nullable(),
+    }),
+  ),
+});
+export type Entry = z.infer<typeof entrySchema>;
+export const actionNames: Record<string, string> = {
+  draft: "שמירת טיוטה",
+  publish: "פרסום",
+  trash: "העברה לסל",
+  recover: "החזרה מהסל",
+  restore: "שחזור לטיוטה",
+  unpublish: "הסרה מפרסום",
+  original: "תוכן מקורי",
+};
+export async function libraryRows() {
+  const { data, error } = await supabase.rpc("library_read", { item_id: null });
+  if (error) throw error;
+  return rowSchema.array().parse(data);
+}
+export async function libraryEntry(id: string) {
+  const { data, error } = await supabase.rpc("library_read", { item_id: id });
+  if (error) throw error;
+  return entrySchema.parse(data);
+}
+export async function writeEntry(
+  id: string,
+  kind: Kind,
+  expected: number,
+  op: string,
+  doc: LibraryDoc | null,
+  version?: number,
+) {
+  const { data, error } = await supabase.rpc("library_write", {
+    item_id: id,
+    item_kind: kind,
+    expected,
+    operation: op,
+    payload: doc as Json,
+    restore_revision: version ?? null,
+  });
+  if (error) throw error;
+  return data;
+}
+const publicationSchema = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("hidden") }),
+  z.object({ state: z.literal("redirect"), path: z.string() }),
+  z.object({
+    state: z.literal("published"),
+    kind: kindSchema,
+    source: z.string().nullable(),
+    doc: docSchema,
+  }),
+]);
+export type Publication = z.infer<typeof publicationSchema>;
+export async function publicEntry(path: string) {
+  const { data, error } = await supabase
+    .rpc("library_public", { address: path })
+    .abortSignal(AbortSignal.timeout(3000));
+  if (error) throw error;
+  return publicationSchema.nullable().parse(data);
+}
+
+export const librarySearch = (v: Record<string, unknown>) =>
+  ({
+    kind: kindSchema.safeParse(v["kind"]).data,
+    id:
+      typeof v["id"] === "string" && (/^[0-9a-f-]{36}$/.test(v["id"]) || v["id"] === "new")
+        ? v["id"]
+        : undefined,
+    copy:
+      typeof v["copy"] === "string" && /^[0-9a-f-]{36}$/.test(v["copy"]) ? v["copy"] : undefined,
+    panel: v["panel"] === "seo" ? "seo" : undefined,
+    state:
+      v["state"] === "trash" || v["state"] === "draft" || v["state"] === "published"
+        ? v["state"]
+        : undefined,
+  }) as {
+    kind?: Kind | undefined;
+    id?: string | undefined;
+    copy?: string | undefined;
+    panel?: "seo" | undefined;
+    state?: undefined | "trash" | "draft" | "published";
+  };
+export type LibrarySearch = ReturnType<typeof librarySearch>;

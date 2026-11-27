@@ -13,9 +13,26 @@ import { HomeHero } from "@/components/renewed/home-hero";
 import { managedMeta } from "@/lib/public-meta";
 import { heroPhotos } from "@/lib/home-hero-photos";
 import { publishedHome } from "@/lib/home-content";
+import { LibrarySections } from "@/components/library-sections";
 
 export const Route = createFileRoute("/")({
-  loader: publishedHome,
+  loader: async ({ context }) => {
+    const home = await publishedHome(),
+      doc = context.item?.doc;
+    if (!doc) return home;
+    const unchanged =
+      [home.titleStart, home.titleAccent, home.titleEnd].filter(Boolean).join(" ") === doc.title;
+    const parts = doc.fields["titleStart"]
+      ? {
+          titleStart: doc.fields["titleStart"],
+          titleAccent: doc.fields["titleAccent"] ?? "",
+          titleEnd: doc.fields["titleEnd"] ?? "",
+        }
+      : unchanged
+        ? {}
+        : { titleStart: doc.title, titleAccent: "", titleEnd: "" };
+    return { ...home, ...parts, intro: doc.summary, kicker: doc.fields["kicker"] ?? home.kicker };
+  },
   head: ({ match }) => ({
     ...managedMeta(
       match.context.cms,
@@ -68,6 +85,7 @@ function Home() {
     <>
       {/* HERO */}
       <HomeHero content={Route.useLoaderData()} />
+      <LibrarySections sections={Route.useRouteContext().item?.doc.sections ?? []} />
 
       {/* INTRO */}
       <section className="p-section">
@@ -200,7 +218,9 @@ function Home() {
                 <div>
                   <dt className="p-kicker text-[0.8125rem]">אוהד הרץ</dt>
                   <dd className="m-0 mt-1 font-semibold">תכנון וקשר אישי</dd>
-                  <dd className="m-0 p-muted text-[0.9375rem]">היכרות, הכנה ותיאום מול החברה המקומית</dd>
+                  <dd className="m-0 p-muted text-[0.9375rem]">
+                    היכרות, הכנה ותיאום מול החברה המקומית
+                  </dd>
                 </div>
                 <div>
                   <dt className="p-kicker text-[0.8125rem]">סוכנות שלום בנפאל</dt>

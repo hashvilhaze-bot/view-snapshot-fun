@@ -9,14 +9,46 @@ import { RelatedArchive } from "@/components/archive-cards";
 import { articles } from "@/lib/content";
 import { loadJournal } from "@/lib/journal/load";
 import { JournalArticle } from "@/components/journal-article";
+import { LibrarySections } from "@/components/library-sections";
+import { knowledgeCategories, type Article } from "@/lib/content";
 
 export const Route = createFileRoute("/knowledge/$slug")({
-  loader: async ({ params }) => {
+  loader: async ({ params, context }) => {
+    const pub = context.item;
+    if (pub?.kind === "article") {
+      const d = pub.doc,
+        slug = pub.source?.split("/").pop() ?? params.slug,
+        original = articles.find((a) => a.slug === slug);
+      const category =
+        knowledgeCategories.find((c) => c === d.fields["category"]) ??
+        original?.category ??
+        knowledgeCategories[0];
+      const article: Article = {
+        ...original,
+        slug: params.slug,
+        title: d.title,
+        summary: d.summary,
+        kicker: d.fields["kicker"] ?? "",
+        category,
+        quickAnswer: d.fields["quickAnswer"] ?? "",
+        body: [],
+      };
+      const intro = d.sections.find(
+        (s) => s.id === "intro" && !s.title && s.blocks.every((b) => typeof b === "string"),
+      );
+      const body = original?.journal
+        ? {
+            intro: intro?.blocks.filter((b): b is string => typeof b === "string") ?? [],
+            sections: d.sections.filter((s) => s !== intro),
+          }
+        : undefined;
+      return { article, body, sections: d.sections, originalSlug: slug };
+    }
     const article = articles.find((a) => a.slug === params.slug);
     if (!article) throw notFound();
     const body = article.journal ? await loadJournal(article.slug) : undefined;
     if (article.journal && !body) throw notFound();
-    return { article, body };
+    return { article, body, sections: null, originalSlug: article.slug };
   },
   head: ({ loaderData, match }) => {
     if (!loaderData) {
@@ -29,7 +61,7 @@ export const Route = createFileRoute("/knowledge/$slug")({
       article.summary,
       "/knowledge/" + article.slug,
       "article",
-      coverForArticle(article.slug)?.src,
+      coverForArticle(loaderData.originalSlug)?.src,
     );
     return {
       ...meta,
@@ -62,10 +94,10 @@ export const Route = createFileRoute("/knowledge/$slug")({
 });
 
 function ArticlePage() {
-  const { article, body } = Route.useLoaderData();
+  const { article, body, sections, originalSlug } = Route.useLoaderData();
   if (article.journal && body)
     return <JournalArticle article={article} meta={article.journal} body={body} />;
-  const cover = coverForArticle(article.slug);
+  const cover = coverForArticle(originalSlug);
   return (
     <article className="short-article">
       <Breadcrumbs group="knowledge" slug={article.slug} name={article.title} />
@@ -84,6 +116,7 @@ function ArticlePage() {
           ))}
         </div>
       </div>
+      {sections && <LibrarySections sections={sections} />}
       <RelatedArchive article={article} />
     </article>
   );

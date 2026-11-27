@@ -55,8 +55,13 @@ export default {
       return teamApi(request, path.slice("/api/admin/".length));
     }
     if (new URL(request.url).pathname === "/sitemap.xml") {
-      const { pages } = await fetchPublicConfig();
-      const paths = sitePages.map((p) => p.path).filter((path) => !pages[path]?.noindex);
+      const { pages, library = {} } = await fetchPublicConfig();
+      const paths = [...new Set([...sitePages.map((p) => p.path), ...Object.keys(library)])].filter(
+        (path) =>
+          !pages[path]?.noindex &&
+          (!library[path] || library[path]?.state === "published") &&
+          (!pages[path]?.canonical || pages[path]?.canonical === PUBLIC_ORIGIN + path),
+      );
       const urls = paths
         .map((path) => "<url><loc>" + PUBLIC_ORIGIN + path + "</loc></url>")
         .join("\n");
@@ -70,6 +75,12 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
+      if (path === "/admin" || path.startsWith("/admin/")) {
+        const result = new Response(response.body, response);
+        result.headers.set("Cache-Control", "private, no-store");
+        result.headers.set("X-Robots-Tag", "noindex, nofollow");
+        return result;
+      }
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);

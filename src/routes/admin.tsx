@@ -38,7 +38,9 @@ function Admin() {
     queryClient.removeQueries({
       predicate: ({ queryKey }) =>
         queryKey[1] === user?.id &&
-        ["team-access", "team-users", "operations"].includes(String(queryKey[0])),
+        ["team-access", "team-users", "operations", "library", "library-entry"].includes(
+          String(queryKey[0]),
+        ),
     });
   }
   function finish() {
@@ -49,7 +51,12 @@ function Admin() {
   return (
     <section className="site-frame p-section content-admin">
       <div className="team-heading">
-        <h1 className="p-h1">ניהול האתר</h1>
+        <h1 className={access && !token ? "sr-only" : "p-h1"}>ניהול האתר</h1>
+        {access && !token && (
+          <Link className="admin-crumb" to="/admin">
+            ניהול האתר
+          </Link>
+        )}
         {user && access && !token && (
           <div className="admin-actions">
             <bdi>{user.email}</bdi>

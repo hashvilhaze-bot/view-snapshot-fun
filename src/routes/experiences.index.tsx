@@ -3,10 +3,9 @@ import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { Card, PageHero, Section } from "@/components/page";
-import { experiencesByCategory } from "@/lib/catalog";
-import { experiences } from "@/lib/content";
+import { EXPERIENCE_CATEGORIES } from "@/lib/catalog";
+import { publishedCatalog } from "@/lib/published-catalog";
 import { galleries } from "@/lib/galleries";
-import { LibraryArchive } from "@/components/library-archive";
 
 export const Route = createFileRoute("/experiences/")({
   component: ExperiencesPage,
@@ -23,16 +22,15 @@ export const Route = createFileRoute("/experiences/")({
         description: "ערים ותרבות, כפרים ואנשים, טבע רגוע ויוגה, מים ואדרנלין, טבע וחיות.",
       },
     ),
-    scripts: [collectionData("experiences", experiences)],
+    scripts: [collectionData("experiences", publishedCatalog(match.context.cms).experiences)],
   }),
 });
 
 function ExperiencesPage() {
-  const library = Route.useRouteContext().cms.library;
-  const groups = experiencesByCategory()
-    .map((g) => ({ ...g, items: g.items.filter((i) => !library?.["/experiences/" + i.slug]) }))
+  const { experiences } = publishedCatalog(Route.useRouteContext().cms);
+  const groups = [...EXPERIENCE_CATEGORIES, "חוויות נוספות"]
+    .map((category) => ({ category, items: experiences.filter((e) => e.category === category) }))
     .filter((g) => g.items.length);
-  const bySlug = new Map(experiences.map((e) => [e.slug, e]));
 
   return (
     <>
@@ -46,12 +44,18 @@ function ExperiencesPage() {
 
       {groups.map((g) => (
         <Section key={g.category} title={g.category} className="py-5">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div data-site-list="experience" className="grid gap-3 sm:grid-cols-2">
             {g.items.map((item) => {
-              const full = bySlug.get(item.slug);
-              const cover = galleries[item.slug]?.[0];
+              const full = item;
+              const cover = galleries[item.sourceSlug]?.[0];
               return (
-                <Link key={item.slug} to="/experiences/$slug" params={{ slug: item.slug }}>
+                <Link
+                  data-site-card="experience"
+                  data-site-key={item.sourceSlug}
+                  key={item.slug}
+                  to="/experiences/$slug"
+                  params={{ slug: item.slug }}
+                >
                   <Card className="h-full overflow-hidden p-0 transition-colors hover:border-saffron/40">
                     {cover && (
                       <img
@@ -86,7 +90,6 @@ function ExperiencesPage() {
         </Section>
       ))}
 
-      <LibraryArchive kind="experience" />
       <Section className="pt-2 pb-12">
         <Card className="text-center">
           <p className="font-display text-[1.125rem] font-bold">לא בטוחים מה מתאים לכם?</p>

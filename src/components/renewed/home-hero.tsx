@@ -114,7 +114,7 @@ export function HomeHero({
       <div className="p-wrap p-hero-content">
         <div className="p-hero-copy">
           {content.kicker && <p className="p-kicker">{content.kicker}</p>}
-          <Heading className="p-h1 mt-4">
+          <Heading data-site-bind="home.heading" className="p-h1 mt-4">
             {content.titleStart}
             {content.titleAccent && (
               <>
@@ -124,7 +124,9 @@ export function HomeHero({
             )}
             {content.titleEnd && <> {content.titleEnd}</>}
           </Heading>
-          <p className="p-hero-intro">{content.intro}</p>
+          <p data-site-bind="summary" className="p-hero-intro">
+            {content.intro}
+          </p>
           <div className="p-hero-ctas">{children ?? <ContactCtas />}</div>
         </div>
         <div className="p-slide-nav" role="group" aria-label="תמונות מנפאל">

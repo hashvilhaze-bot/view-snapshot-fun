@@ -3,7 +3,13 @@ export function LibrarySections({ sections }: { sections: LibraryDoc["sections"]
   return (
     <>
       {sections.map((s) => (
-        <section className="site-frame site-reading library-public-section" key={s.id} id={s.id}>
+        <section
+          data-site-key={s.id}
+          data-site-bind={"sections." + s.id}
+          className="site-frame site-reading library-public-section"
+          key={s.id}
+          id={s.id}
+        >
           {s.title && <h2 className="p-h2">{s.title}</h2>}
           {s.blocks.map((b, i) =>
             typeof b === "string" ? (

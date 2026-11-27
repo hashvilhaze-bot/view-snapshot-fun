@@ -22,7 +22,7 @@ const headers = {
 };
 const failure = (status: number, code: string) => Response.json({ code }, { status, headers });
 
-async function smallJson(request: Request) {
+export async function smallJson(request: Request, limit = 4096) {
   const reader = request.body?.getReader();
   if (!reader) return null;
   const chunks: Uint8Array[] = [];
@@ -31,7 +31,7 @@ async function smallJson(request: Request) {
     const { value, done } = await reader.read();
     if (done) break;
     length += value.byteLength;
-    if (length > 4096) {
+    if (length > limit) {
       await reader.cancel();
       throw new RangeError();
     }
@@ -71,6 +71,9 @@ export async function teamApi(request: Request, action: string) {
     }
     rpc = action === "users" ? "cms_team_change" : "cms_team_accept";
   } else return failure(404, "unknown_action");
+  return teamRpc(auth, rpc, args, action === "accept");
+}
+export async function teamRpc(auth: string, rpc: string, args: unknown, empty = false) {
   const url = import.meta.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"];
   const key =
     import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -90,7 +93,7 @@ export async function teamApi(request: Request, action: string) {
       );
     }
     const body = await upstream.text();
-    return new Response(action === "accept" ? "null" : body || "null", { headers });
+    return new Response(empty ? "null" : body || "null", { headers });
   } catch {
     return failure(503, "unavailable");
   }

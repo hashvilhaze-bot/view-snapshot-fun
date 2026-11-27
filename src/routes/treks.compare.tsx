@@ -5,7 +5,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Card, EffortBars, PageHero, Section } from "@/components/page";
-import { treks, type Trek } from "@/lib/content";
+import { publishedCatalog, type PublicTrek as Trek } from "@/lib/published-catalog";
 import { saveTripContext } from "@/lib/trip-context";
 
 export const Route = createFileRoute("/treks/compare")({
@@ -43,11 +43,11 @@ const ROWS: { label: string; render: (t: Trek) => React.ReactNode; has: (t: Trek
     label: "מאמץ",
     render: (t) => (
       <span className="flex flex-wrap items-center gap-2">
-        <EffortBars level={t.effort} />
+        {t.effort && <EffortBars level={t.effort} />}
         <span className="text-[0.78125rem] text-ink/70">{t.effortLabel}</span>
       </span>
     ),
-    has: (t) => Boolean(t.effort),
+    has: (t) => Boolean(t.effort || t.effortLabel),
   },
   { label: "אופי", render: (t) => t.character, has: (t) => Boolean(t.character) },
   { label: "למי מתאים", render: (t) => t.fit, has: (t) => Boolean(t.fit) },
@@ -55,6 +55,7 @@ const ROWS: { label: string; render: (t: Trek) => React.ReactNode; has: (t: Trek
 ];
 
 function ComparePage() {
+  const { treks } = publishedCatalog(Route.useRouteContext().cms);
   const navigate = useNavigate();
   const [picked, setPicked] = useState<string[]>([]);
 

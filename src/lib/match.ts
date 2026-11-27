@@ -132,7 +132,10 @@ export function scoreItem(item: CatalogItem, answers: MatchAnswers): MatchResult
   return { item, score, reasons: reasons.slice(0, 3) };
 }
 
-export function runMatch(answers: MatchAnswers): {
+export function runMatch(
+  answers: MatchAnswers,
+  pool: CatalogItem[] = catalog,
+): {
   results: MatchResult[];
   filteredOut: CatalogItem[];
 } {
@@ -140,9 +143,9 @@ export function runMatch(answers: MatchAnswers): {
   const filteredOut =
     budget === null
       ? []
-      : catalog.filter((i) => i.totalDaysMin !== undefined && i.totalDaysMin > budget);
+      : pool.filter((i) => i.totalDaysMin !== undefined && i.totalDaysMin > budget);
 
-  const results = catalog
+  const results = pool
     .map((i) => scoreItem(i, answers))
     .filter((r): r is MatchResult => r !== null && r.score >= MATCH_THRESHOLD)
     .sort((a, b) => b.score - a.score)

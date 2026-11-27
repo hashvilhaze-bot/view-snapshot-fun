@@ -90,6 +90,19 @@ export const publicSchema = z.object({
         title: z.string().optional(),
         summary: z.string().optional(),
         kind: z.string().optional(),
+        card: z
+          .object({
+            walks: z.number().optional(),
+            altitude: z.string().optional(),
+            character: z.string().optional(),
+            difficulty: z.string().optional(),
+            fit: z.string().optional(),
+            notFor: z.string().optional(),
+            kicker: z.string().optional(),
+            teaser: z.string().optional(),
+            combine: z.string().optional(),
+          })
+          .optional(),
       }),
     )
     .optional(),

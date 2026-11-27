@@ -1,3 +1,6 @@
+import { usesPublicDocument } from "@/lib/public-address";
+import { currentPreview } from "@/lib/current-preview";
+import runtimeUrl from "@/lib/public-runtime.ts?worker&url";
 import { fetchPublicConfig } from "@/lib/cms";
 import siteLogo from "@/assets/hashvil-haze-logo.png.asset.json";
 import { ArrowUpLeft } from "lucide-react";
@@ -91,6 +94,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       staleTime: 20000,
     });
     const path = location.pathname.replace(/\/$/, "") || "/";
+    const draft = await currentPreview();
+    if (draft && draft.path === path) return { cms, item: draft.item };
     const entry = cms.library?.[path];
     if (entry?.state === "hidden") throw notFound();
     if (entry?.state === "redirect" && entry.to)
@@ -164,6 +169,25 @@ function RootComponent() {
   useEffect(() => {
     observePage(pathname);
   }, [pathname]);
+  useEffect(() => {
+    function openPublicDocument(e: MouseEvent) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+        return;
+      const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self")) return;
+      const to = new URL(a.href);
+      if (
+        to.origin !== location.origin ||
+        to.pathname === location.pathname ||
+        !usesPublicDocument(to.pathname)
+      )
+        return;
+      e.preventDefault();
+      location.assign(to.href);
+    }
+    document.addEventListener("click", openPublicDocument, true);
+    return () => document.removeEventListener("click", openPublicDocument, true);
+  }, []);
   useSiteMotion(isPilot || isAdmin ? "" : pathname);
   const [, section, slug] = pathname.split("/");
   const footerTrek = section === "treks" && slug !== "compare" ? slug : undefined;
@@ -171,6 +195,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div
+        data-site-runtime={!isAdmin && !isPilot ? runtimeUrl : undefined}
         className={`${isPilot ? "" : "pilot site-public"} ${isAdmin ? "admin-surface" : ""} flex min-h-screen flex-col bg-background text-foreground antialiased`}
       >
         {!isPilot && (
@@ -203,6 +228,13 @@ function RootComponent() {
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
           </main>
+        )}
+        {!isPilot && !isAdmin && cms && (
+          <div
+            data-site-measurement=""
+            data-ga={cms.integrations.ga}
+            data-pixel={cms.integrations.pixel}
+          />
         )}
         {!isPilot && cms && <Measurement path={pathname} />}
         {!isPilot && !isAdmin && <SiteFooter {...(footerTrek ? { trek: footerTrek } : {})} />}

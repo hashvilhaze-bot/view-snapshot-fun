@@ -1,3 +1,4 @@
+import { usesPublicDocument } from "./lib/public-address";
 import "./lib/error-capture";
 import { sitePages } from "./lib/site-pages";
 import { fetchPublicConfig } from "./lib/cms";
@@ -50,6 +51,12 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const path = new URL(request.url).pathname;
+    if (path === "/api/admin/site-doc") {
+      const { previewRequest } = await import("./lib/site-preview.server");
+      return previewRequest(request, async (internal) =>
+        (await getServerEntry()).fetch(internal, env, ctx),
+      );
+    }
     if (path.startsWith("/api/admin/")) {
       const { teamApi } = await import("./lib/team-api.server");
       return teamApi(request, path.slice("/api/admin/".length));
@@ -80,6 +87,29 @@ export default {
         result.headers.set("Cache-Control", "private, no-store");
         result.headers.set("X-Robots-Tag", "noindex, nofollow");
         return result;
+      }
+      if (
+        usesPublicDocument(path) &&
+        request.method === "GET" &&
+        response.status === 200 &&
+        response.headers.get("content-type")?.includes("text/html")
+      ) {
+        const { importSiteDocument, renderSiteDocument } =
+          await import("./lib/site-document.server");
+        const source = await response.text(),
+          doc = importSiteDocument(source, path);
+        const runtime = doc.runtime;
+        if (runtime && doc.parts.page) {
+          const headers = new Headers(response.headers);
+          headers.delete("content-length");
+          headers.delete("link");
+          headers.delete("etag");
+          return new Response(renderSiteDocument(doc, { runtime }), {
+            status: response.status,
+            headers,
+          });
+        }
+        return new Response(source, response);
       }
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {

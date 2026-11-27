@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Accordion, Card, PageHero, Section, WhatsappButton } from "@/components/page";
 import { useAuth } from "@/hooks/use-auth";
-import { experienceItems, trekItems } from "@/lib/catalog";
+import { publishedCatalog } from "@/lib/published-catalog";
 import { useLeadSubmission } from "@/lib/leads";
 import { readTripContext, type SelectedItem, type TripContext } from "@/lib/trip-context";
 
@@ -84,6 +84,11 @@ const SELECTED_LABEL: Record<string, string> = {
 };
 
 function QuotePage() {
+  const { cms } = Route.useRouteContext();
+  const { choices } = publishedCatalog(cms),
+    redirects = cms.library ?? {};
+  const trekItems = choices.filter((i) => i.kind === "trek"),
+    experienceItems = choices.filter((i) => i.kind === "experience");
   const { submitLead, attempt } = useLeadSubmission("quote");
   const search = Route.useSearch();
   const { user, name: authName } = useAuth();
@@ -104,11 +109,24 @@ function QuotePage() {
   // The URL wins over stored session context: it describes the link that was
   // just clicked, while the stored context may be from an earlier visit.
   useEffect(() => {
-    const ctx = readTripContext();
-    const trek = search.trek ? trekItems.find((t) => t.slug === search.trek) : undefined;
-    const exp = search.experience
-      ? experienceItems.find((x) => x.slug === search.experience)
-      : undefined;
+    function resolveChoice(kind: SelectedItem["kind"], slug?: string) {
+      if (!slug) return undefined;
+      const prefix = kind === "trek" ? "/treks/" : "/experiences/";
+      const current = redirects[prefix + slug]?.to?.split("/").pop() ?? slug;
+      return choices.find((item) => item.kind === kind && item.slug === current);
+    }
+    const saved = readTripContext();
+    const ctx = saved
+      ? {
+          ...saved,
+          selected: (saved.selected ?? []).flatMap((item) => {
+            const found = resolveChoice(item.kind, item.slug);
+            return found ? [{ kind: found.kind, slug: found.slug, name: found.name }] : [];
+          }),
+        }
+      : null;
+    const trek = resolveChoice("trek", search.trek),
+      exp = resolveChoice("experience", search.experience);
     const urlWins = Boolean(trek || exp || search.source === "direct");
 
     if (ctx && !urlWins) {
@@ -120,7 +138,8 @@ function QuotePage() {
     if (trek) {
       setUrlSource("trek-page");
       setSelected(
-        ctx?.source === "trek-page" && ctx.selected?.length
+        ctx?.source === "trek-page" &&
+          ctx.selected?.some((s) => s.slug === trek.slug && s.kind === "trek")
           ? ctx.selected
           : [{ kind: "trek", slug: trek.slug, name: trek.name }],
       );
@@ -128,7 +147,8 @@ function QuotePage() {
     } else if (exp) {
       setUrlSource("experience-page");
       setSelected(
-        ctx?.source === "experience-page" && ctx.selected?.length
+        ctx?.source === "experience-page" &&
+          ctx.selected?.some((s) => s.slug === exp.slug && s.kind === "experience")
           ? ctx.selected
           : [{ kind: "experience", slug: exp.slug, name: exp.name }],
       );
@@ -201,7 +221,8 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
     return (
       <>
         <PageHero
-          managed={false} kicker="קיבלנו"
+          managed={false}
+          kicker="קיבלנו"
           title="הבקשה נשלחה אלינו"
           lead="נחזור אליכם עם כיוון ראשוני והצעה."
           size="wide"

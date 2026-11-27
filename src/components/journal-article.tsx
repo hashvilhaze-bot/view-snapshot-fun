@@ -107,7 +107,9 @@ export function JournalArticle({
           <p className="jr-meta">
             {article.kicker} <span aria-hidden="true">·</span> {meta.minutes} דקות קריאה
           </p>
-          <h1 className="p-h1">{article.title}</h1>
+          <h1 data-site-bind="title" className="p-h1">
+            {article.title}
+          </h1>
           <p className="jr-deck">{article.summary}</p>
         </div>
         <Photo id={meta.cover} cover />

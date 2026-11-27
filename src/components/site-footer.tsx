@@ -1,7 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouteContext } from "@tanstack/react-router";
 import logo from "@/assets/hashvil-haze-logo.png.asset.json";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/leads";
-import { treks } from "@/lib/content";
+import { publishedCatalog } from "@/lib/published-catalog";
 import { ContactCtas } from "./renewed/contact-ctas";
 import { PhotoCredits } from "./renewed/photo-credits";
 const HOME_LINKS: [string, string][] = [
@@ -11,6 +11,7 @@ const HOME_LINKS: [string, string][] = [
   ["faq", "שאלות לפני הדרך"],
 ];
 export function SiteFooter({ trek }: { trek?: string }) {
+  const { treks } = publishedCatalog(useRouteContext({ from: "__root__" }).cms);
   return (
     <footer className="p-band p-footer">
       <div className="p-wrap py-12">
@@ -74,9 +75,9 @@ export function SiteFooter({ trek }: { trek?: string }) {
           </nav>
           <nav aria-label="טרקים">
             <h2 className="p-h3">רעיונות להליכה</h2>
-            <ul className="p-footer-links">
+            <ul data-site-list="trek" className="p-footer-links">
               {treks.map((t) => (
-                <li key={t.slug}>
+                <li key={t.slug} data-site-key={t.sourceSlug} data-site-card="trek-link">
                   <Link to="/treks/$slug" params={{ slug: t.slug }}>
                     {t.name}
                   </Link>

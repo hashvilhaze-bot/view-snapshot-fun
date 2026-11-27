@@ -1,3 +1,4 @@
+import { SitePreview } from "./site-preview";
 import { useState } from "react";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -34,7 +35,7 @@ import {
 } from "@/lib/library";
 import { coverForArticle } from "@/lib/article-cover";
 import { galleries } from "@/lib/galleries";
-import { ContentFields, ReadingCopy, SeoFields } from "./content-form";
+import { ContentFields, SeoFields } from "./content-form";
 import { FetchState } from "./operations";
 import ridge from "@/assets/valley-golden.jpg";
 
@@ -100,7 +101,13 @@ export function ContentLibrary({ search, base }: { search: LibrarySearch; base: 
     return (
       <EntryEditor
         key={id + (search.copy ?? "")}
-        initialTab={search.panel === "seo" ? "קידום ושיתוף" : "תוכן"}
+        initialTab={
+          search.panel === "seo"
+            ? "קידום ושיתוף"
+            : search.panel === "preview"
+              ? "תצוגה מקדימה"
+              : "תוכן"
+        }
         id={id}
         kind={item.data?.kind ?? kind ?? kinds[0] ?? "article"}
         entry={item.data}
@@ -410,7 +417,9 @@ function EntryEditor({
                 }
               />
             )}
-            {tab === "תצוגה מקדימה" && <ReadingCopy doc={form} kind={kind} />}
+            {tab === "תצוגה מקדימה" && (
+              <SitePreview doc={form} kind={kind} id={isNew ? null : recordId} />
+            )}
             {tab === "גרסאות" && (
               <section className="ops-panel">
                 <h3>היסטוריית הפריט</h3>

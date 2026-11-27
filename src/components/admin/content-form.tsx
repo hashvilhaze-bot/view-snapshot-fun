@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import { fieldLabels, type Kind, type LibraryDoc } from "@/lib/library";
 import { STAGE_LABELS } from "@/lib/treks/itineraries";
-import { Itinerary } from "@/components/renewed/itinerary";
 import { PUBLIC_ORIGIN } from "@/lib/public-meta";
 
 function Field({
@@ -402,48 +401,5 @@ export function SeoFields({
         </div>
       </section>
     </div>
-  );
-}
-export function ReadingCopy({ doc, kind }: { doc: LibraryDoc; kind: Kind }) {
-  return (
-    <article className="library-reading" dir="rtl">
-      <header>
-        {doc.fields["kicker"] && <p className="p-kicker">{doc.fields["kicker"]}</p>}
-        <h2>{doc.title}</h2>
-        <p className="p-lead">{doc.summary}</p>
-      </header>
-      {Object.entries(fieldLabels[kind])
-        .filter(([k]) => k !== "kicker" && doc.fields[k])
-        .map(([k, label]) => (
-          <section key={k}>
-            <h3>{label}</h3>
-            <p>{doc.fields[k]}</p>
-          </section>
-        ))}
-      {doc.stages.length > 0 && (
-        <section>
-          <h3>ימי המסלול</h3>
-          <Itinerary stages={doc.stages} />
-        </section>
-      )}
-      {doc.extensions.map((x, i) => (
-        <section key={i}>
-          <h3>{x.title}</h3>
-          <p>{x.description}</p>
-          <p>{x.timing}</p>
-          {x.stages?.map((s, n) => (
-            <p key={n}>{s}</p>
-          ))}
-        </section>
-      ))}
-      {doc.sections.map((s) => (
-        <section key={s.id}>
-          {s.title && <h3>{s.title}</h3>}
-          {s.blocks.map((b, i) =>
-            typeof b === "string" ? <p key={i}>{b}</p> : <h4 key={i}>{b.heading}</h4>,
-          )}
-        </section>
-      ))}
-    </article>
   );
 }

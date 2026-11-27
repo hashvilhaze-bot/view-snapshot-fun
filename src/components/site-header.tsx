@@ -1,8 +1,8 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState, useRouteContext } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import logo from "@/assets/hashvil-haze-logo.png.asset.json";
 import { useLocale } from "@/hooks/use-locale";
-import { destinations } from "@/lib/destinations";
+import { publishedCatalog } from "@/lib/published-catalog";
 import { whatsappHref } from "@/lib/leads";
 
 const links = [
@@ -19,10 +19,13 @@ export function SiteHeader() {
 }
 
 function Navigation({ pathname }: { pathname: string }) {
+  const { destinations } = publishedCatalog(useRouteContext({ from: "__root__" }).cms);
   const { t } = useLocale();
   const wa = whatsappHref();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [destOpen, setDestOpen] = useState<"hover" | "pinned" | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
   const header = useRef<HTMLElement>(null);
   const group = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -92,17 +95,24 @@ function Navigation({ pathname }: { pathname: string }) {
             ref={group}
             className="dest-nav"
             onPointerEnter={(event) => {
+              clearTimeout(closeTimer.current);
               if (
                 event.pointerType === "mouse" &&
                 window.matchMedia("(min-width: 64rem) and (hover: hover)").matches
               )
                 setDestOpen((open) => open ?? "hover");
             }}
-            onPointerLeave={() =>
-              setDestOpen((open) =>
-                open === "hover" && !group.current?.contains(document.activeElement) ? null : open,
-              )
-            }
+            onPointerLeave={() => {
+              closeTimer.current = setTimeout(
+                () =>
+                  setDestOpen((open) =>
+                    open === "hover" && !group.current?.contains(document.activeElement)
+                      ? null
+                      : open,
+                  ),
+                300,
+              );
+            }}
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) setDestOpen(null);
             }}
@@ -119,20 +129,23 @@ function Navigation({ pathname }: { pathname: string }) {
               {t("nav.destinations")}
             </button>
             <div id="site-destinations" hidden={!destOpen} className="dest-popover">
-              <div className="dest-card">
+              <div className="dest-card" data-site-list="destination">
                 {destinations.map((d) => (
-                  <Link key={d.slug} to={d.to} onClick={close} className="dest-option">
+                  <Link
+                    data-site-card="destination-menu-link"
+                    data-site-key={d.slug}
+                    key={d.slug}
+                    to={d.to}
+                    onClick={close}
+                    className="dest-option"
+                  >
                     <div>
                       <strong>{d.name}</strong>
                       <span>{d.character}</span>
                     </div>
-                    <img
-                      src={"/nav/" + d.slug + ".webp"}
-                      alt=""
-                      width={104}
-                      height={68}
-                      loading="lazy"
-                    />
+                    {d.navImage && (
+                      <img src={d.navImage} alt="" width={104} height={68} loading="lazy" />
+                    )}
                   </Link>
                 ))}
                 <Link

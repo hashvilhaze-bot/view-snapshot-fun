@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ContactCtas } from "@/components/renewed/contact-ctas";
 import { treks } from "@/lib/content";
-import { journalArticles } from "@/lib/journal/catalog";
+import { publishedCatalog } from "@/lib/published-catalog";
 import { galleries } from "@/lib/galleries";
 import { examples, faqSchema, trekFaq } from "@/lib/treks/itineraries";
 import { FaqList } from "@/components/renewed/faq";
@@ -72,7 +72,7 @@ export const Route = createFileRoute("/treks/$slug")({
           loaderData.example.description,
           "/treks/" + loaderData.trek.slug,
           "article",
-          galleries[loaderData.trek.slug]?.[0]?.src,
+          galleries[loaderData.originalSlug]?.[0]?.src,
         )
       : { meta: [{ name: "robots", content: "noindex" }] }),
     scripts: loaderData
@@ -106,7 +106,9 @@ export const Route = createFileRoute("/treks/$slug")({
 
 function TrekPage() {
   const { trek, example, faq, originalSlug, sections } = Route.useLoaderData();
-  const reading = journalArticles.filter((a) => a.journal?.treks.includes(originalSlug));
+  const reading = publishedCatalog(Route.useRouteContext().cms).articles.filter((a) =>
+    a.journal?.treks.includes(originalSlug),
+  );
   const photos = galleries[originalSlug] ?? [];
   const hero = photos[0];
   const facts: [string, string][] = [
@@ -284,7 +286,7 @@ function TrekPage() {
         {reading.length > 0 && (
           <aside className="p-wrap jr-trek-reading">
             <h2 className="p-h3">לקריאה לפני הטרק</h2>
-            <div className="archive-grid archive-pair">
+            <div data-site-list="article" className="archive-grid archive-pair">
               {reading.map((a) => (
                 <ArticleCard key={a.slug} article={a} />
               ))}

@@ -50,8 +50,14 @@ export function PageHero({
             {(doc?.fields["kicker"] ?? kicker) && (
               <p className="p-kicker">{doc?.fields["kicker"] ?? kicker}</p>
             )}
-            <h1 className="p-h1">{doc?.title ?? title}</h1>
-            {(doc?.summary ?? lead) && <p className="p-lead">{doc?.summary ?? lead}</p>}
+            <h1 data-site-bind="title" className="p-h1">
+              {doc?.title ?? title}
+            </h1>
+            {(doc?.summary ?? lead) && (
+              <p data-site-bind="summary" className="p-lead">
+                {doc?.summary ?? lead}
+              </p>
+            )}
             {actions && <div className="hero-actions">{actions}</div>}
           </div>
           {image && (

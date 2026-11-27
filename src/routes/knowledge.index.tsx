@@ -3,13 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Accordion, PageHero, QuickFacts, Section } from "@/components/page";
-import {
-  articles as originals,
-  knowledgeCategories,
-  type KnowledgeCategory,
-  type Article,
-} from "@/lib/content";
-import type { PublicConfig } from "@/lib/cms";
+import { knowledgeCategories, type KnowledgeCategory } from "@/lib/content";
+import { publishedCatalog } from "@/lib/published-catalog";
 import { ArticleCard } from "@/components/archive-cards";
 import { MatchLink } from "@/components/content-navigation";
 import { journalPhotos } from "@/lib/journal/photos";
@@ -22,33 +17,10 @@ const quickTitles: Record<string, string> = {
   "lodges-permits": "איפה ישנים ואילו היתרים נדרשים?",
   "gear-money": "איזה ציוד ואמצעי תשלום כדאי לקחת?",
 };
-function visibleArticles(cms: PublicConfig) {
-  const index = cms.library ?? {};
-  const result = originals.filter((a) => !index["/knowledge/" + a.slug]);
-  for (const [path, r] of Object.entries(index)) {
-    if (r.kind !== "article" || r.state !== "published") continue;
-    const original = originals.find((a) => r.source === "/knowledge/" + a.slug);
-    const item: Article = {
-      ...original,
-      slug: path.split("/").pop()!,
-      title: r.title ?? "",
-      summary: r.summary ?? "",
-      category:
-        knowledgeCategories.find((c) => c === r.category) ??
-        original?.category ??
-        knowledgeCategories[0],
-      quickAnswer: r.answer ?? "",
-      kicker: original?.kicker ?? "",
-      body: [],
-    };
-    result.push(item);
-  }
-  return result;
-}
 export const Route = createFileRoute("/knowledge/")({
   component: KnowledgePage,
   head: ({ match }) => {
-    const articles = visibleArticles(match.context.cms),
+    const articles = publishedCatalog(match.context.cms).articles,
       quick = articles.filter((a) => a.quickAnswer);
     return {
       ...managedMeta(
@@ -82,7 +54,7 @@ export const Route = createFileRoute("/knowledge/")({
 });
 
 function KnowledgePage() {
-  const articles = visibleArticles(Route.useRouteContext().cms),
+  const articles = publishedCatalog(Route.useRouteContext().cms).articles,
     quick = articles.filter((a) => a.quickAnswer);
   const [active, setActive] = useState<KnowledgeCategory | "all">("all");
 
@@ -105,7 +77,12 @@ function KnowledgePage() {
 
       <Section kicker="לפי נושא" title="מדריכים וכתבות" className="!pt-4 !pb-12">
         <div className="hub-filters" role="group" aria-label="סינון מאמרים לפי נושא">
-          <button type="button" aria-pressed={active === "all"} onClick={() => setActive("all")}>
+          <button
+            type="button"
+            data-category="all"
+            aria-pressed={active === "all"}
+            onClick={() => setActive("all")}
+          >
             הכול
           </button>
           {counts
@@ -113,6 +90,7 @@ function KnowledgePage() {
             .map(({ c, n }) => (
               <button
                 key={c}
+                data-category={c}
                 type="button"
                 aria-pressed={active === c}
                 onClick={() => setActive(c)}
@@ -121,7 +99,7 @@ function KnowledgePage() {
               </button>
             ))}
         </div>
-        <div className="archive-grid hub-grid">
+        <div data-site-list="article" className="archive-grid hub-grid">
           {shown.map((a) => (
             <ArticleCard key={a.slug} article={a} />
           ))}

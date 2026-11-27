@@ -4,7 +4,7 @@ import ohadPhotoAsset from "@/assets/ohad-coffee-portrait.jpg.asset.json";
 import { ContactCtas } from "@/components/renewed/contact-ctas";
 import { galleries } from "@/lib/galleries";
 import { whatsappHref } from "@/lib/leads";
-import { treks } from "@/lib/content";
+import { publishedCatalog } from "@/lib/published-catalog";
 import { HOME_FAQ, faqSchema } from "@/lib/treks/itineraries";
 import { FaqList } from "@/components/renewed/faq";
 import { homePhotos } from "@/lib/home-photos";
@@ -22,15 +22,23 @@ export const Route = createFileRoute("/")({
     if (!doc) return home;
     const unchanged =
       [home.titleStart, home.titleAccent, home.titleEnd].filter(Boolean).join(" ") === doc.title;
-    const parts = doc.fields["titleStart"]
-      ? {
-          titleStart: doc.fields["titleStart"],
-          titleAccent: doc.fields["titleAccent"] ?? "",
-          titleEnd: doc.fields["titleEnd"] ?? "",
-        }
-      : unchanged
-        ? {}
-        : { titleStart: doc.title, titleAccent: "", titleEnd: "" };
+    const fieldsTitle = [
+      doc.fields["titleStart"],
+      doc.fields["titleAccent"],
+      doc.fields["titleEnd"],
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const parts =
+      doc.fields["titleStart"] && (fieldsTitle === doc.title || unchanged)
+        ? {
+            titleStart: doc.fields["titleStart"],
+            titleAccent: doc.fields["titleAccent"] ?? "",
+            titleEnd: doc.fields["titleEnd"] ?? "",
+          }
+        : unchanged
+          ? {}
+          : { titleStart: doc.title, titleAccent: "", titleEnd: "" };
     return { ...home, ...parts, intro: doc.summary, kicker: doc.fields["kicker"] ?? home.kicker };
   },
   head: ({ match }) => ({
@@ -75,6 +83,10 @@ const STEPS: [string, string][] = [
 ];
 
 function Home() {
+  const { treks, experiences } = publishedCatalog(Route.useRouteContext().cms);
+  const mountainRoute = treks.find((t) => t.sourceSlug === "manaslu-circuit"),
+    city = experiences.find((e) => e.sourceSlug === "kathmandu"),
+    lakeside = experiences.find((e) => e.sourceSlug === "pokhara");
   const mountains = galleries["manaslu-circuit"]?.[0];
   const alley = galleries["kathmandu"]?.[0];
   const lake = galleries["pokhara"]?.[0];
@@ -123,20 +135,20 @@ function Home() {
             </p>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-[1.3fr_1fr_1fr]">
-            {mountains && (
-              <Link to="/treks/$slug" params={{ slug: "manaslu-circuit" }} className="p-cat">
+            {mountains && mountainRoute && (
+              <Link to="/treks/$slug" params={{ slug: mountainRoute.slug }} className="p-cat">
                 <img src={mountains.src} alt={mountains.alt} loading="lazy" />
                 <span className="p-cat-shade" />
                 <span className="p-cat-body">
                   <span className="p-h3 block text-[1.625rem]">ללכת אל ההרים</span>
                   <span className="mt-1 block text-[0.9375rem]">
-                    הליכות קצרות וטרקים בהימלאיה · לדוגמה: סובב מנסלו
+                    הליכות קצרות וטרקים בהימלאיה · לדוגמה: {mountainRoute.name}
                   </span>
                 </span>
               </Link>
             )}
-            {alley && (
-              <Link to="/experiences/$slug" params={{ slug: "kathmandu" }} className="p-cat">
+            {alley && city && (
+              <Link to="/experiences/$slug" params={{ slug: city.slug }} className="p-cat">
                 <img src={alley.src} alt={alley.alt} loading="lazy" />
                 <span className="p-cat-shade" />
                 <span className="p-cat-body">
@@ -145,8 +157,8 @@ function Home() {
                 </span>
               </Link>
             )}
-            {lake && (
-              <Link to="/experiences/$slug" params={{ slug: "pokhara" }} className="p-cat">
+            {lake && lakeside && (
+              <Link to="/experiences/$slug" params={{ slug: lakeside.slug }} className="p-cat">
                 <img src={lake.src} alt={lake.alt} loading="lazy" />
                 <span className="p-cat-shade" />
                 <span className="p-cat-body">
@@ -156,9 +168,15 @@ function Home() {
               </Link>
             )}
           </div>
-          <nav aria-label="טרקים בנפאל" className="p-trek-links mt-7">
+          <nav data-site-list="trek" aria-label="טרקים בנפאל" className="p-trek-links mt-7">
             {treks.map((t) => (
-              <Link to="/treks/$slug" params={{ slug: t.slug }} key={t.slug}>
+              <Link
+                data-site-card="trek-link"
+                data-site-key={t.sourceSlug}
+                to="/treks/$slug"
+                params={{ slug: t.slug }}
+                key={t.slug}
+              >
                 {t.name}
               </Link>
             ))}

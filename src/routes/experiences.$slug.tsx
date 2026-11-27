@@ -148,6 +148,9 @@ function ExperiencePage() {
             <Link
               to="/quote"
               search={{ experience: item.slug }}
+              data-trip-experience={item.slug}
+              data-trip-name={item.name}
+              data-trip-summary={item.name + " — " + item.kicker}
               onClick={() =>
                 saveTripContext({
                   source: "experience-page",

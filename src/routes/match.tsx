@@ -1,3 +1,4 @@
+import { publishedCatalog } from "@/lib/published-catalog";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -44,6 +45,7 @@ const LABELS: Record<StepId, string> = {
 };
 
 function MatchPage() {
+  const { choices } = publishedCatalog(Route.useRouteContext().cms);
   const navigate = useNavigate();
   const [answers, setAnswers] = useState<MatchAnswers>({ interests: [] });
   const [step, setStep] = useState(0);
@@ -61,7 +63,10 @@ function MatchPage() {
   const current = steps[Math.min(step, steps.length - 1)]!;
   const total = steps.length;
 
-  const { results } = useMemo(() => (done ? runMatch(answers) : { results: [] }), [done, answers]);
+  const { results } = useMemo(
+    () => (done ? runMatch(answers, choices) : { results: [] }),
+    [done, answers, choices],
+  );
 
   const setSingle = (id: StepId, value: string) => {
     setAnswers((a) => ({ ...a, [id]: value }));
@@ -132,7 +137,8 @@ function MatchPage() {
       return (
         <>
           <PageHero
-            managed={false} kicker="סיימנו את השאלות"
+            managed={false}
+            kicker="סיימנו את השאלות"
             title="כאן שווה לדבר איתנו"
             lead="מה שסימנתם לא מצטרף לכיוון אחד ברור מתוך המסלולים והחוויות שכבר כתובים כאן — וזה בדיוק המקום שבו שיחה קצרה עוזרת יותר מרשימה."
           />
@@ -156,7 +162,8 @@ function MatchPage() {
       <>
         <PageHero
           size="wide"
-          managed={false} kicker="סיימנו את השאלות"
+          managed={false}
+          kicker="סיימנו את השאלות"
           title="הכיוונים שמתאימים למה שסימנתם"
           lead="בחרו מה מסקרן אתכם — רק מה שתבחרו יעבור איתנו הלאה. את השאר נראה כרקע."
         />
@@ -189,7 +196,9 @@ function MatchPage() {
                   </div>
                   <p className="mt-2 font-display text-[1.1875rem] font-bold">{r.item.name}</p>
                   <p className="mt-0.5 text-[0.78125rem] text-ink/60">{r.item.meta}</p>
-                  <p className="mt-2 text-[0.875rem] leading-relaxed text-ink/70">{r.item.teaser}</p>
+                  <p className="mt-2 text-[0.875rem] leading-relaxed text-ink/70">
+                    {r.item.teaser}
+                  </p>
                   {r.reasons.length > 0 && (
                     <ul className="mt-2.5 space-y-1.5">
                       {r.reasons.map((reason) => (
@@ -293,7 +302,9 @@ function MatchPage() {
           <div className="mt-4 flex flex-wrap gap-2">
             {options.map((opt) => {
               const on =
-                current === "interests" ? answers.interests.includes(opt) : answers[current] === opt;
+                current === "interests"
+                  ? answers.interests.includes(opt)
+                  : answers[current] === opt;
               return (
                 <button
                   key={opt}

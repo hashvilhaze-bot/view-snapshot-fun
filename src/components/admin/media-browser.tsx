@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { File, Search } from "lucide-react";
 import { assetSchema, catalog, type MediaAsset, type PhotoMeta } from "@/lib/media-catalog";
 import { formatBytes, type MediaUse } from "@/lib/media-formats";
+import { bundledMediaUrl } from "@/lib/site-media";
 export function MediaMetadata({
   asset,
   saved,
@@ -19,7 +20,13 @@ export function MediaMetadata({
       <input
         value={meta[key]}
         maxLength={
-          key === "alt" ? 400 : key === "description" ? 1200 : key === "source" ? 1600 : 200
+          key === "alt"
+            ? 400
+            : key === "description"
+              ? 1200
+              : key === "source" || key === "licenseUrl"
+                ? 1600
+                : 200
         }
         disabled={key === "alt" && meta.decorative}
         onChange={(e) => set({ ...meta, [key]: e.target.value })}
@@ -47,8 +54,9 @@ export function MediaMetadata({
       <details>
         <summary>קרדיט ורישיון</summary>
         {field("credit", "צלם או יוצרת")}
-        {field("source", "קישור למקור או לרישיון")}
+        {field("source", "קישור למקור")}
         {field("license", "שם הרישיון")}
+        {field("licenseUrl", "קישור לרישיון")}
       </details>
       <button
         type="button"
@@ -139,7 +147,7 @@ export function MediaBrowser({
           {rows.map((a) => (
             <button type="button" key={a.path} onClick={() => pick(a)}>
               {a.mime.startsWith("image/") ? (
-                <img src={a.path} alt="" loading="lazy" />
+                <img src={bundledMediaUrl(a.path) ?? a.path} alt="" loading="lazy" />
               ) : (
                 <File aria-hidden />
               )}

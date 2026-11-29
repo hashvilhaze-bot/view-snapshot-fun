@@ -52,6 +52,18 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const path = new URL(request.url).pathname;
+    if (path.startsWith("/media/site/")) {
+      if (request.method !== "GET" && request.method !== "HEAD")
+        return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+      const { bundledMediaUrl } = await import("./lib/site-media");
+      const url = bundledMediaUrl(path);
+      return url
+        ? new Response(null, {
+            status: 307,
+            headers: { Location: url, "Cache-Control": "public, max-age=300" },
+          })
+        : new Response(null, { status: 404 });
+    }
     if (path === "/api/admin/media-catalog") {
       const { mediaCatalog } = await import("./lib/media-catalog.server");
       return mediaCatalog(request);

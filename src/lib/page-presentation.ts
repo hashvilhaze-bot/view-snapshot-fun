@@ -7,11 +7,6 @@ export const pictureSchema = photoMeta.extend({
     .string()
     .max(1800)
     .refine((v) => !v || safeAddress(v, true)),
-  licenseUrl: z
-    .string()
-    .max(1800)
-    .refine((v) => !v || safeAddress(v, true))
-    .default(""),
 });
 export type Picture = z.infer<typeof pictureSchema>;
 export const questionSchema = z.object({

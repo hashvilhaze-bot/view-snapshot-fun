@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { smallJson, teamRpc } from "./team-api.server";
 import { photoMeta } from "./media-catalog";
-const path = z.string().regex(/^\/media\/files\/[a-f0-9]{64}\.[a-z0-9]{3,4}$/);
+const path = z
+  .string()
+  .max(350)
+  .regex(
+    /^\/(?:media\/files\/[a-f0-9]{64}\.[a-z0-9]{3,4}|media\/site\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.jpg|__l5e\/assets-v1\/[a-f0-9-]{36}\/[\w.-]+|(?:journal|nav)\/[\w-]+\.webp|favicon\.png)$/,
+  );
 const request = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("list"),

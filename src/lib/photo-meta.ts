@@ -13,6 +13,11 @@ export const photoMeta = z.object({
     .refine((s) => !s || safeAddress(s, true))
     .default(""),
   license: z.string().max(250).default(""),
+  licenseUrl: z
+    .string()
+    .max(1800)
+    .refine((s) => !s || safeAddress(s, true))
+    .default(""),
 });
 export type PhotoMeta = z.infer<typeof photoMeta>;
 export const blankMeta = () => photoMeta.parse({});

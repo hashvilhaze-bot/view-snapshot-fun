@@ -167,8 +167,10 @@ export function QuickFacts() {
       {nepalQuickFacts.map((f) => (
         <div key={f.label} className="fact-cell">
           <dt className="fact-term">{f.label}</dt>
-          <dd className="mt-0.5 font-display text-[0.9375rem] font-bold">{f.value}</dd>
-          {f.note && <p className="fact-note">{f.note}</p>}
+          <dd>
+            <p className="mt-0.5 font-display font-bold">{f.value}</p>
+            {f.note && <p className="fact-note">{f.note}</p>}
+          </dd>
         </div>
       ))}
     </dl>
@@ -216,7 +218,7 @@ export function Gallery({ photos }: { photos: { src: string; alt: string; captio
           height={800}
           className="aspect-[3/2] w-full rounded-2xl object-cover"
         />
-        <figcaption className="mt-1.5 px-1 text-[0.75rem] text-ink/60">{lead.caption}</figcaption>
+        <figcaption className="mt-1.5 px-1 text-[0.75rem] text-ink/80">{lead.caption}</figcaption>
       </figure>
       {rest.length > 0 && (
         <div className="quick-facts">
@@ -230,7 +232,7 @@ export function Gallery({ photos }: { photos: { src: string; alt: string; captio
                 height={800}
                 className="aspect-[4/3] w-full rounded-xl object-cover"
               />
-              <figcaption className="mt-1 px-0.5 text-[0.71875rem] leading-snug text-ink/60">
+              <figcaption className="mt-1 px-0.5 text-[0.71875rem] leading-snug text-ink/80">
                 {p.caption}
               </figcaption>
             </figure>

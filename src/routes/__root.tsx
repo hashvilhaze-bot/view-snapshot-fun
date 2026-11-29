@@ -37,9 +37,10 @@ import { useSiteMotion } from "@/components/renewed/site-motion";
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <title>העמוד לא נמצא | השביל הזה</title>
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">לא מצאנו את העמוד</h2>
+        <p className="text-7xl font-bold text-foreground">404</p>
+        <h1 className="mt-4 text-xl font-semibold text-foreground">לא מצאנו את העמוד</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           אפשר לחזור לדף הבית ולבחור משם מסלול או מדריך.
         </p>
@@ -140,6 +141,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/pompei/Pompei_Block_FS-Black.woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/pompei/Pompei_Block_FS-Regular.woff2",
+        crossOrigin: "anonymous",
+      },
       {
         rel: "stylesheet",
         href: appCss,

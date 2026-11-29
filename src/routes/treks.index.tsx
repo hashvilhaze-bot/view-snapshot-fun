@@ -91,25 +91,25 @@ function TreksPage() {
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[0.78125rem] text-ink/70">
                       {t.days && (
                         <div>
-                          <dt className="text-ink/60">משך</dt>
+                          <dt className="text-ink/80">משך</dt>
                           <dd className="font-medium">{t.days}</dd>
                         </div>
                       )}
                       {t.altitude && (
                         <div>
-                          <dt className="text-ink/60">גובה</dt>
+                          <dt className="text-ink/80">גובה</dt>
                           <dd className="font-medium">{t.altitude}</dd>
                         </div>
                       )}
                       {t.totalDaysMin && (
                         <div>
-                          <dt className="text-ink/60">ימים בנפאל</dt>
+                          <dt className="text-ink/80">ימים בנפאל</dt>
                           <dd className="font-medium">מ־{t.totalDaysMin} ומעלה</dd>
                         </div>
                       )}
                       {(t.effort || t.effortLabel) && (
                         <div>
-                          <dt className="text-ink/60">מאמץ</dt>
+                          <dt className="text-ink/80">מאמץ</dt>
                           <dd className="pt-1.5">
                             {t.effort ? <EffortBars level={t.effort} /> : t.effortLabel}
                           </dd>
@@ -118,7 +118,7 @@ function TreksPage() {
                     </dl>
                     {t.fit && (
                       <p className="mt-2.5 mb-3 text-[0.84375rem] leading-relaxed text-ink/70">
-                        <span className="text-ink/60">למי מתאים: </span>
+                        <span className="text-ink/80">למי מתאים: </span>
                         {t.fit}
                       </p>
                     )}

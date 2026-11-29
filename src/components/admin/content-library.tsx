@@ -153,7 +153,7 @@ export function ContentLibrary({ search, base }: { search: LibrarySearch; base: 
         <img src={ridge} alt="" width={720} height={360} />
       </header>
       <div className="library-tools">
-        <div className="library-types" aria-label="סוג תוכן">
+        <div className="library-types" role="group" aria-label="סוג תוכן">
           {base !== "/admin/treks" &&
             [undefined, ...kinds].map((k) => (
               <button

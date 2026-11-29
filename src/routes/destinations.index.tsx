@@ -59,12 +59,12 @@ function DestinationsPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-xl font-bold">{d.name}</h2>
                     {d.status === "opening" && (
-                      <span className="rounded-full bg-mist/20 px-2.5 py-1 text-[0.6875rem] font-semibold text-ink/60">
+                      <span className="rounded-full bg-mist/20 px-2.5 py-1 text-[0.6875rem] font-semibold text-ink/80">
                         נפתח בקרוב
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-[0.8125rem] text-ink/55">{d.character}</p>
+                  <p className="mt-1 text-[0.8125rem] text-ink/80">{d.character}</p>
                   <p className="mt-3 text-[0.875rem] leading-relaxed text-ink/75">{d.blurb}</p>
                   <Link
                     to={d.to}

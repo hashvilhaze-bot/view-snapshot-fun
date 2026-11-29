@@ -92,7 +92,7 @@ function NepalPage() {
               </div>
               <div className="p-3.5 sm:p-4">
                 <p className="font-display text-[1.0625rem] font-bold">טרקים ומסלולים</p>
-                <p className="mt-1 text-[0.84375rem] leading-relaxed text-ink/65">
+                <p className="mt-1 text-[0.84375rem] leading-relaxed text-ink/80">
                   מהליכה של שלושה ימים בגבעות ועד מסעות של שבועיים בגובה.
                 </p>
                 <span className="mt-3 inline-block text-[0.8125rem] font-semibold text-saffron">
@@ -116,7 +116,7 @@ function NepalPage() {
               </div>
               <div className="p-3.5 sm:p-4">
                 <p className="font-display text-[1.0625rem] font-bold">חוויות בנפאל</p>
-                <p className="mt-1 text-[0.84375rem] leading-relaxed text-ink/65">
+                <p className="mt-1 text-[0.84375rem] leading-relaxed text-ink/80">
                   ערים ותרבות, כפרים, יוגה ומנוחה, נהרות וג׳ונגל.
                 </p>
                 <span className="mt-3 inline-block text-[0.8125rem] font-semibold text-saffron">

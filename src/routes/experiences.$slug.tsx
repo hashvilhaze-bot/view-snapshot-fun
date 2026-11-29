@@ -105,7 +105,7 @@ function ExperiencePage() {
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {facts.map((f) => (
                 <div key={f.label}>
-                  <dt className="text-[0.75rem] uppercase tracking-wide text-ink/60">{f.label}</dt>
+                  <dt className="text-[0.75rem] uppercase tracking-wide text-ink/80">{f.label}</dt>
                   <dd className="mt-0.5 text-[0.9375rem] font-medium">{f.value}</dd>
                 </div>
               ))}

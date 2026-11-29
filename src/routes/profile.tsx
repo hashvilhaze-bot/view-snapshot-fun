@@ -108,7 +108,7 @@ function ProfilePage() {
   if (loading) {
     return (
       <div className="bg-sand">
-        <div className="mx-auto max-w-2xl px-4 py-16 text-[0.875rem] text-ink/60 sm:px-5">
+        <div className="mx-auto max-w-2xl px-4 py-16 text-[0.875rem] text-ink/80 sm:px-5">
           רק רגע…
         </div>
       </div>
@@ -149,7 +149,7 @@ function ProfilePage() {
               className="h-16 w-16 rounded-full object-cover ring-1 ring-ink/10"
             />
           ) : (
-            <div className="grid h-16 w-16 place-items-center rounded-full bg-parchment text-[1.25rem] font-semibold text-ink/60 ring-1 ring-ink/10">
+            <div className="grid h-16 w-16 place-items-center rounded-full bg-parchment text-[1.25rem] font-semibold text-ink/80 ring-1 ring-ink/10">
               {(form.display_name || name || "?").slice(0, 1)}
             </div>
           )}
@@ -157,7 +157,7 @@ function ProfilePage() {
             <h1 className="font-display text-[1.625rem] leading-tight text-ink sm:text-[1.875rem]">
               {form.display_name || name || "האזור האישי"}
             </h1>
-            <p className="text-[0.8125rem] text-ink/60">{user.email}</p>
+            <p className="text-[0.8125rem] text-ink/80">{user.email}</p>
           </div>
         </div>
 
@@ -192,7 +192,7 @@ function ProfilePage() {
                     onClick={() => toggle(opt)}
                     className={`rounded-xl px-4 py-2.5 text-start text-[0.875rem] font-medium ring-1 transition-colors ${
                       on
-                        ? "bg-saffron text-parchment ring-saffron"
+                        ? "bg-saffron text-white ring-saffron"
                         : "bg-parchment text-ink/75 ring-ink/10"
                     }`}
                   >
@@ -278,7 +278,7 @@ function ProfilePage() {
           </div>
         </form>
 
-        <p className="mt-8 text-[0.8125rem] text-ink/55">
+        <p className="mt-8 text-[0.8125rem] text-ink/80">
           רוצים שנחזור אליכם עם הצעה?{" "}
           <Link to="/quote" className="underline decoration-saffron/60 underline-offset-4">
             לבקשת הצעה

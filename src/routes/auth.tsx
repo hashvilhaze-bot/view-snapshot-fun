@@ -110,7 +110,7 @@ function AuthPage() {
           </p>
 
           {loading ? (
-            <p className="mt-6 text-[0.875rem] text-ink/60">רק רגע…</p>
+            <p className="mt-6 text-[0.875rem] text-ink/80">רק רגע…</p>
           ) : user ? (
             <div className="mt-6">
               <p className="text-[0.9375rem] text-ink">מחוברים{name ? ` בשם ${name}` : ""} ✓</p>
@@ -145,7 +145,7 @@ function AuthPage() {
               {next === "admin" && error && <p role="alert">{error}</p>}
               {next !== "admin" && (
                 <>
-                  <div className="my-5 flex items-center gap-3 text-[0.75rem] text-ink/60">
+                  <div className="my-5 flex items-center gap-3 text-[0.75rem] text-ink/80">
                     <span className="h-px flex-1 bg-ink/10" />
                     או עם אימייל
                     <span className="h-px flex-1 bg-ink/10" />
@@ -183,7 +183,7 @@ function AuthPage() {
                         onChange={(e) => setPassword(e.target.value)}
                       />
                       {mode === "signup" && (
-                        <p className="mt-1.5 text-[0.75rem] text-ink/60">לפחות 8 תווים.</p>
+                        <p className="mt-1.5 text-[0.75rem] text-ink/80">לפחות 8 תווים.</p>
                       )}
                     </div>
                     <button
@@ -205,7 +205,7 @@ function AuthPage() {
                       setError(null);
                       setNotice(null);
                     }}
-                    className="mt-4 text-[0.8125rem] text-ink/65 underline decoration-saffron/60 underline-offset-4"
+                    className="mt-4 text-[0.8125rem] text-ink/80 underline decoration-saffron/60 underline-offset-4"
                   >
                     {mode === "signup"
                       ? "יש לי כבר חשבון — להתחברות"
@@ -216,7 +216,7 @@ function AuthPage() {
             </div>
           )}
 
-          <p className="mt-6 text-[0.8125rem] text-ink/55">
+          <p className="mt-6 text-[0.8125rem] text-ink/80">
             עדיין רק מסתכלים?{" "}
             <Link to="/treks" className="underline decoration-saffron/60 underline-offset-4">
               לטרקים ולחוויות

@@ -2,7 +2,7 @@ import { LivePage } from "@/components/live-page";
 import { publishedCatalog } from "@/lib/published-catalog";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Card, PageHero, Section } from "@/components/page";
 import { INTEREST_TAGS } from "@/lib/catalog";
@@ -69,6 +69,17 @@ function useNativePage() {
 
   const current = steps[Math.min(step, steps.length - 1)]!;
   const total = steps.length;
+  const screen = done ? "results" : current;
+  const previousScreen = useRef(screen);
+  useEffect(() => {
+    if (previousScreen.current === screen) return;
+    previousScreen.current = screen;
+    const heading = document.querySelector<HTMLElement>(done ? "main h1" : "[data-match-question]");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+  }, [done, screen]);
 
   const { results } = useMemo(
     () => (done ? runMatch(answers, choices) : { results: [] }),
@@ -77,7 +88,7 @@ function useNativePage() {
 
   const setSingle = (id: StepId, value: string) => {
     setAnswers((a) => ({ ...a, [id]: value }));
-    setTimeout(() => next(), 120);
+    next();
   };
 
   const toggleInterest = (tag: string) =>
@@ -89,13 +100,8 @@ function useNativePage() {
     }));
 
   function next() {
-    setStep((s) => {
-      if (s + 1 >= total) {
-        setDone(true);
-        return s;
-      }
-      return s + 1;
-    });
+    if (step + 1 >= total) setDone(true);
+    else setStep(step + 1);
   }
 
   const answered =
@@ -196,13 +202,13 @@ function useNativePage() {
                       {r.item.kind === "trek" ? "טרק" : "חוויה"}
                     </span>
                     {i === 0 && (
-                      <span className="text-[0.6875rem] font-semibold text-ink/60">
+                      <span className="text-[0.6875rem] font-semibold text-ink/80">
                         ההתאמה הגבוהה ביותר
                       </span>
                     )}
                   </div>
                   <p className="mt-2 font-display text-[1.1875rem] font-bold">{r.item.name}</p>
-                  <p className="mt-0.5 text-[0.78125rem] text-ink/60">{r.item.meta}</p>
+                  <p className="mt-0.5 text-[0.78125rem] text-ink/80">{r.item.meta}</p>
                   <p className="mt-2 text-[0.875rem] leading-relaxed text-ink/70">
                     {r.item.teaser}
                   </p>
@@ -211,7 +217,7 @@ function useNativePage() {
                       {r.reasons.map((reason) => (
                         <li
                           key={reason}
-                          className="flex gap-2 text-[0.8125rem] leading-relaxed text-ink/65"
+                          className="flex gap-2 text-[0.8125rem] leading-relaxed text-ink/80"
                         >
                           <span className="font-bold text-saffron">·</span>
                           {reason}
@@ -230,7 +236,7 @@ function useNativePage() {
                       }
                       className={`rounded-xl px-4 py-2.5 text-[0.84375rem] font-semibold ring-1 transition-colors ${
                         on
-                          ? "bg-saffron text-parchment ring-saffron"
+                          ? "bg-saffron text-white ring-saffron"
                           : "bg-parchment text-ink/80 ring-ink/10"
                       }`}
                     >
@@ -259,7 +265,7 @@ function useNativePage() {
           >
             {picked.length > 1 ? "לקבלת הצעה לכיוונים שבחרתי" : "לקבלת הצעה לכיוון שבחרתי"}
           </button>
-          <p className="mt-2.5 text-[0.8125rem] text-ink/65">
+          <p className="mt-2.5 text-[0.8125rem] text-ink/80">
             {picked.length === 0
               ? "בחרו לפחות כיוון אחד כדי להמשיך."
               : "השאר יעבור אלינו כרקע, לא כבקשה."}
@@ -291,8 +297,10 @@ function useNativePage() {
       />
 
       <Section size="wide" className="!pt-4 !pb-12">
-        <p className="text-[0.78125rem] font-medium tracking-wide text-ink/60 sm:text-[0.875rem]">
+        <p className="text-[0.78125rem] font-medium tracking-wide text-ink/80 sm:text-[0.875rem]">
           שאלה {Math.min(step + 1, total)} מתוך {total}
+          {current !== "interests" &&
+            (step + 1 === total ? " · בחירה בתשובה מציגה את התוצאות" : " · בחירה בתשובה מעבירה לשאלה הבאה")}
         </p>
         <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-ink/10">
           <div
@@ -304,6 +312,7 @@ function useNativePage() {
         <div className="mt-5 flex min-h-[20rem] flex-col justify-center sm:mt-7 sm:min-h-[18.75rem] sm:rounded-2xl sm:bg-parchment/70 sm:p-10 sm:ring-1 sm:ring-ink/8 lg:min-h-[21.25rem] lg:p-12">
           <h2
             key={current}
+            data-match-question=""
             className="font-display text-[1.3125rem] leading-snug font-bold sm:text-[2rem]"
           >
             {copy[current] ?? LABELS[current]}
@@ -325,7 +334,7 @@ function useNativePage() {
                   }
                   className={`rounded-xl px-4 py-3 text-[0.90625rem] font-medium ring-1 transition-colors sm:px-5 sm:py-4 sm:text-[1rem] ${
                     on
-                      ? "bg-saffron text-parchment ring-saffron"
+                      ? "bg-saffron text-white ring-saffron"
                       : "bg-parchment text-ink/80 ring-ink/10"
                   }`}
                 >
@@ -341,7 +350,7 @@ function useNativePage() {
               <button
                 type="button"
                 onClick={() => setStep((s) => Math.max(0, s - 1))}
-                className="text-[0.84375rem] font-medium text-ink/55"
+                className="text-[0.84375rem] font-medium text-ink/80"
               >
                 ← חזרה
               </button>

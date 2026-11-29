@@ -103,7 +103,7 @@ function useNativePage() {
                 onClick={() => toggle(t.slug)}
                 className={`rounded-xl px-4 py-2.5 text-[0.84375rem] font-medium ring-1 transition-colors ${
                   on
-                    ? "bg-saffron text-parchment ring-saffron"
+                    ? "bg-saffron text-white ring-saffron"
                     : "bg-parchment text-ink/80 ring-ink/10"
                 }`}
               >
@@ -114,7 +114,7 @@ function useNativePage() {
           })}
         </div>
         {picked.length >= 3 && (
-          <p className="mt-2 text-[0.78125rem] text-ink/65">אפשר להשוות עד שלושה מסלולים יחד.</p>
+          <p className="mt-2 text-[0.78125rem] text-ink/80">אפשר להשוות עד שלושה מסלולים יחד.</p>
         )}
       </Section>
 
@@ -136,7 +136,7 @@ function useNativePage() {
                 <dl className="mt-3 space-y-2 text-[0.8125rem] text-ink/75">
                   {rows.map((r) => (
                     <div key={r.label} className="flex justify-between gap-3">
-                      <dt className="shrink-0 text-ink/60">{r.label}</dt>
+                      <dt className="shrink-0 text-ink/80">{r.label}</dt>
                       <dd className="text-end font-medium">{r.has(t) ? r.render(t) : "—"}</dd>
                     </div>
                   ))}
@@ -158,7 +158,7 @@ function useNativePage() {
               <caption className="sr-only">השוואת נתוני המסלולים שנבחרו</caption>
               <thead>
                 <tr className="border-b border-ink/10">
-                  <th scope="col" className="w-40 px-4 py-3 text-start text-[0.75rem] text-ink/60">
+                  <th scope="col" className="w-40 px-4 py-3 text-start text-[0.75rem] text-ink/80">
                     נתון
                   </th>
                   {chosen.map((t) => (
@@ -179,7 +179,7 @@ function useNativePage() {
                   <tr key={r.label} className="border-b border-ink/8 last:border-0">
                     <th
                       scope="row"
-                      className="px-4 py-3 text-start align-top text-[0.78125rem] font-medium text-ink/60"
+                      className="px-4 py-3 text-start align-top text-[0.78125rem] font-medium text-ink/80"
                     >
                       {r.label}
                     </th>

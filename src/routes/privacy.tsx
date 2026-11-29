@@ -63,6 +63,15 @@ function Privacy() {
           .
         </p>
       </Section>
+      <section id="accessibility" className="site-frame inner-section">
+        <h2 className="p-h2 inner-section-title">עזרה בנגישות האתר</h2>
+        <p className="mt-4">
+          אם נתקלתם בקושי בקריאת מאמר, בבחירת מסלול או במילוי טופס, אפשר לכתוב לאוהד
+          דרך <a className="p-link" href="/contact">עמוד צור קשר</a> או בדוא״ל{" "}
+          <a className="p-link" href={"mailto:" + CONTACT_EMAIL}><bdi>{CONTACT_EMAIL}</bdi></a>.
+          כדאי לצרף את כתובת העמוד ולספר מה ניסיתם לעשות, כדי שנוכל לעזור.
+        </p>
+      </section>
     </>
   );
 }

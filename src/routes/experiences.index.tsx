@@ -74,7 +74,7 @@ function ExperiencesPage() {
                         {item.teaser}
                       </p>
                       {full?.combine && (
-                        <p className="mt-2 text-[0.78125rem] leading-relaxed text-ink/65">
+                        <p className="mt-2 text-[0.78125rem] leading-relaxed text-ink/80">
                           {full.combine}
                         </p>
                       )}

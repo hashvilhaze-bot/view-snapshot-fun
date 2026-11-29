@@ -49,7 +49,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
-export default {
+const siteServer = {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const path = new URL(request.url).pathname;
     if (path === "/api/submit") {
@@ -143,10 +143,11 @@ export default {
           () => handler.fetch(request, env, ctx),
         );
       } else response = await handler.fetch(request, env, ctx);
-      if (path === "/admin" || path.startsWith("/admin/")) {
+      if (/^\/(admin|auth|profile)(\/|$)/.test(path)) {
         const result = new Response(response.body, response);
         result.headers.set("Cache-Control", "private, no-store");
         result.headers.set("X-Robots-Tag", "noindex, nofollow");
+        result.headers.set("Referrer-Policy", "no-referrer");
         return result;
       }
       if (
@@ -193,5 +194,18 @@ export default {
         headers: { "content-type": "text/html; charset=utf-8" },
       });
     }
+  },
+};
+
+export default {
+  async fetch(request: Request, env: unknown, ctx: unknown) {
+    const response = await siteServer.fetch(request, env, ctx);
+    const result = new Response(response.body, response);
+    result.headers.set("X-Content-Type-Options", "nosniff");
+    if (!result.headers.has("Referrer-Policy"))
+      result.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    if (result.headers.get("content-type")?.includes("text/html"))
+      result.headers.append("Content-Security-Policy", "base-uri 'self'; object-src 'none'");
+    return result;
   },
 };

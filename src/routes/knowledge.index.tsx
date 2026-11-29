@@ -105,7 +105,7 @@ function KnowledgePage() {
           ))}
         </div>
         {shown.length === 0 && (
-          <p className="mt-5 text-[0.875rem] text-ink/60">בנושא הזה עוד לא כתבנו מדריך.</p>
+          <p className="mt-5 text-[0.875rem] text-ink/80">בנושא הזה עוד לא כתבנו מדריך.</p>
         )}
       </Section>
       <Section

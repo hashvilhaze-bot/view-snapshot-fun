@@ -45,7 +45,7 @@ export const Route = createFileRoute("/quote")({
 
 const field =
   "mt-1.5 w-full rounded-xl bg-parchment px-4 py-3 text-[0.9375rem] text-ink ring-1 ring-ink/10 outline-none placeholder:text-ink/35 focus:ring-2 focus:ring-saffron/60";
-const label = "text-[0.8125rem] font-medium text-ink/65";
+const label = "text-[0.8125rem] font-medium text-ink/80";
 
 const SOURCE_INTRO: Record<string, { kicker: string; title: string; lead: string }> = {
   match: {
@@ -299,7 +299,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
               </p>
             )}
             {context?.considered?.length ? (
-              <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink/60">
+              <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink/80">
                 נעביר גם כרקע: {context.considered.join(" · ")}
               </p>
             ) : null}
@@ -327,7 +327,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
                       onClick={() => toggle({ kind: "trek", slug: t.slug, name: t.name })}
                       className={`rounded-xl px-4 py-2.5 text-[0.875rem] font-medium ring-1 transition-colors ${
                         on
-                          ? "bg-saffron text-parchment ring-saffron"
+                          ? "bg-saffron text-white ring-saffron"
                           : "bg-parchment text-ink/80 ring-ink/10"
                       }`}
                     >
@@ -351,7 +351,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
                       onClick={() => toggle({ kind: "experience", slug: x.slug, name: x.name })}
                       className={`rounded-xl px-4 py-2.5 text-[0.875rem] font-medium ring-1 transition-colors ${
                         on
-                          ? "bg-saffron text-parchment ring-saffron"
+                          ? "bg-saffron text-white ring-saffron"
                           : "bg-parchment text-ink/80 ring-ink/10"
                       }`}
                     >

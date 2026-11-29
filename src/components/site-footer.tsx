@@ -50,6 +50,9 @@ export function SiteFooter({ trek }: { trek?: string }) {
               <li>
                 <Link to="/experiences">חוויות בנפאל</Link>
               </li>
+              <li>
+                <Link to="/privacy" hash="accessibility">עזרה בנגישות האתר</Link>
+              </li>
               {HOME_LINKS.map(([hash, label]) => (
                 <li key={hash}>
                   <Link to="/" hash={hash}>

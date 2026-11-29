@@ -4,14 +4,13 @@ import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/leads";
 import { publishedCatalog } from "@/lib/published-catalog";
 import { ContactCtas } from "./renewed/contact-ctas";
 import { PhotoCredits } from "./renewed/photo-credits";
-const HOME_LINKS: [string, string][] = [
-  ["nepal", "לגלות את נפאל"],
-  ["about", "מי אנחנו"],
-  ["process", "איך זה עובד"],
-  ["faq", "שאלות לפני הדרך"],
-];
+import { defaultFooter } from "@/lib/site-menus";
+import { siteName } from "@/lib/site-controls";
 export function SiteFooter({ trek }: { trek?: string }) {
-  const { treks } = publishedCatalog(useRouteContext({ from: "__root__" }).cms);
+  const { cms } = useRouteContext({ from: "__root__" });
+  const { treks } = publishedCatalog(cms),
+    brand = cms.controls?.site_brand;
+  const links = cms.controls?.site_menus?.footer ?? defaultFooter;
   return (
     <footer className="p-band p-footer">
       <div className="p-wrap py-12">
@@ -19,11 +18,16 @@ export function SiteFooter({ trek }: { trek?: string }) {
           <div>
             <Link to="/">
               <span className="p-footer-logo">
-                <img src={logo.url} alt="השביל הזה" width={180} height={80} />
+                <img
+                  src={brand?.logo || logo.url}
+                  alt={brand?.name || siteName}
+                  width={180}
+                  height={80}
+                />
               </span>
             </Link>
             <p className="p-muted mt-5 max-w-[34ch]">
-              תכנון טיול אישי בנפאל, הכנה בארץ וקשר עם אוהד עד החזרה.
+              {brand?.description || "תכנון טיול אישי בנפאל, הכנה בארץ וקשר עם אוהד עד החזרה."}
             </p>
             <div className="p-on-photo mt-6">
               <ContactCtas {...(trek ? { trek } : {})} />
@@ -32,32 +36,9 @@ export function SiteFooter({ trek }: { trek?: string }) {
           <nav aria-label="ניווט תחתון">
             <h2 className="p-h3">מכאן ממשיכים</h2>
             <ul className="p-footer-links">
-              <li>
-                <Link to="/">דף הבית</Link>
-              </li>
-              <li>
-                <Link to="/treks">כל הטרקים</Link>
-              </li>
-              <li>
-                <Link to="/knowledge">מרכז הידע</Link>
-              </li>
-              <li>
-                <Link to="/match">שאלון הכוונה לטיול</Link>
-              </li>
-              <li>
-                <Link to="/contact">צור קשר</Link>
-              </li>
-              <li>
-                <Link to="/experiences">חוויות בנפאל</Link>
-              </li>
-              <li>
-                <Link to="/privacy" hash="accessibility">עזרה בנגישות האתר</Link>
-              </li>
-              {HOME_LINKS.map(([hash, label]) => (
-                <li key={hash}>
-                  <Link to="/" hash={hash}>
-                    {label}
-                  </Link>
+              {links.map((link, i) => (
+                <li key={i}>
+                  <a href={link.href}>{link.label}</a>
                 </li>
               ))}
             </ul>

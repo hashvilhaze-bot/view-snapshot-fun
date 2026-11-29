@@ -5,6 +5,9 @@ import { pageName } from "@/lib/site-pages";
 import { useSection } from "@/hooks/use-operations";
 import { FetchState, Module, Pager } from "@/components/admin/operations";
 const actions: Record<string, string> = {
+  site_brand: "עדכון הגדרות האתר",
+  site_menus: "עריכת תפריטים",
+  site_redirects: "עדכון הפניות 301",
   lead_trash: "העברת פנייה לסל המיחזור",
   lead_recover: "שחזור פנייה",
   lead_export: "ייצוא פניות",

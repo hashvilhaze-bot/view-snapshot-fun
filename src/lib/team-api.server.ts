@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { brandSchema, navSchema, redirectsSchema, controlSections } from "./site-controls";
 
 const change = z
   .object({
@@ -72,13 +73,52 @@ export async function teamApi(request: Request, action: string) {
     rpc = action === "users" ? "cms_team_change" : "cms_team_accept";
   } else if (
     request.method === "POST" &&
-    (action === "operations-read" || action === "operations-write")
+    ["operations-read", "operations-write", "site-controls-read", "site-controls-write"].includes(
+      action,
+    )
   ) {
     if (origin !== new URL(request.url).origin) return failure(403, "42501");
     if (!request.headers.get("content-type")?.startsWith("application/json"))
       return failure(415, "22023");
     try {
-      args = await smallJson(request, 20000);
+      const controls = action.startsWith("site-controls-");
+      args = await smallJson(request, controls ? 125000 : 20000);
+      if (controls) {
+        const body = z
+          .object({
+            section: z.string().optional(),
+            action_name: z.string().optional(),
+            expected: z.number().int().nonnegative().optional(),
+            value: z.unknown().optional(),
+          })
+          .safeParse(args);
+        const write = action === "site-controls-write";
+        const key = body.success && (write ? body.data.action_name : body.data.section);
+        const control = z.enum(controlSections).safeParse(key);
+        if (control.success && body.success) {
+          const schema = {
+            site_brand: brandSchema,
+            site_menus: navSchema,
+            site_redirects: redirectsSchema,
+          }[control.data];
+          const input = write ? schema.safeParse(body.data.value) : null;
+          if (write && (!input?.success || body.data.expected === undefined))
+            return failure(400, "22023");
+          if (write && control.data === "site_redirects") {
+            const { fetchPublicConfig } = await import("./cms");
+            const { redirectError } = await import("./site-pages");
+            const rules = redirectsSchema.parse(input?.data);
+            if (redirectError(await fetchPublicConfig(), rules.items ?? []))
+              return failure(400, "22023");
+          }
+          return teamRpc(auth, "site_controls", {
+            control_key: control.data,
+            expected_version: body.data.expected ?? null,
+            payload: input?.data ?? null,
+          });
+        }
+        return failure(400, "22023");
+      }
     } catch (e) {
       return failure(e instanceof RangeError ? 413 : 400, "22023");
     }

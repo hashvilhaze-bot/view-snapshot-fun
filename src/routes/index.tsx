@@ -11,6 +11,7 @@ import { homePhotos } from "@/lib/home-photos";
 import { HomeHero } from "@/components/renewed/home-hero";
 
 import { managedMeta } from "@/lib/public-meta";
+import { defaultHomeTitle, defaultHomeDescription } from "@/lib/site-controls";
 import { heroPhotos } from "@/lib/home-hero-photos";
 import { publishedHome } from "@/lib/home-content";
 import { LibrarySections } from "@/components/library-sections";
@@ -44,8 +45,8 @@ export const Route = createFileRoute("/")({
   head: ({ match }) => ({
     ...managedMeta(
       match.context.cms,
-      "השביל הזה | טיולים אישיים וטרקים בנפאל",
-      "תכנון טיול אישי בנפאל עם אוהד. מכירים את ההרים, את הכפרים ואת תשעת הטרקים, ובונים יחד דרך שמתאימה לכם.",
+      defaultHomeTitle,
+      defaultHomeDescription,
       "/",
       "website",
       heroPhotos[0].src,
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "TravelAgency",
-          name: "השביל הזה",
+          name: match.context.cms?.controls?.site_brand?.name || "השביל הזה",
           areaServed: "Nepal",
         }),
       },

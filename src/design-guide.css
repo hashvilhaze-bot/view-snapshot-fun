@@ -110,3 +110,5 @@
     block-size: 2.8rem;
   }
 }
+.guide-return { padding-block: .9rem; }
+.guide-return a { display:inline-flex; align-items:center; gap:.45rem; min-block-size:2.75rem; border:1px solid var(--p-line); border-radius:.5rem; padding:.4rem .85rem; }

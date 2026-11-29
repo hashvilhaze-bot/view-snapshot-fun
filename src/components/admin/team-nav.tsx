@@ -17,12 +17,18 @@ import {
   PanelRightClose,
   PanelRightOpen,
   Plug,
+  Settings,
+  ListTree,
+  CornerDownLeft,
   Users,
 } from "lucide-react";
 import { adminSections } from "./sections";
 import { canOpen, roles, usePermissions } from "@/lib/team";
 
 const icons = {
+  "/admin/menus": ListTree,
+  "/admin/settings": Settings,
+  "/admin/redirects": CornerDownLeft,
   "/admin": LayoutDashboard,
   "/admin/content": LibraryBig,
   "/admin/media": Images,

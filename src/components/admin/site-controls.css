@@ -1,0 +1,192 @@
+.site-control-form fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  gap: 1rem;
+}
+.control-intro,
+.control-card > p {
+  color: var(--p-muted);
+  max-inline-size: 66ch;
+  line-height: 1.6;
+}
+.control-intro {
+  margin-block: 0.5rem 1.25rem;
+}
+.control-card {
+  min-inline-size: 0;
+  padding: clamp(0.85rem, 1.7vw, 1.5rem);
+  background: var(--site-card);
+  border: 1px solid var(--p-line);
+  border-radius: var(--site-card-radius);
+  display: grid;
+  gap: 0.9rem;
+}
+.control-card h3 {
+  font-size: 1.18rem;
+  font-weight: var(--site-semibold);
+}
+.control-card h4,
+.site-control-form label {
+  font-weight: var(--site-semibold);
+}
+.site-control-form label {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+.site-control-form :is(input:not([type="file"]), textarea) {
+  background: var(--site-paper);
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--p-line);
+  border-radius: 0.4rem;
+  inline-size: 100%;
+  color: var(--p-ink);
+  font-weight: 400;
+}
+.control-card small,
+.control-kind {
+  font-size: 0.9rem;
+  color: var(--p-muted);
+  font-weight: 400;
+}
+.control-asset {
+  display: grid;
+  grid-template-columns: clamp(3.8rem, 7vw, 6.4rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding-block: 0.7rem;
+  border-block-start: 1px solid var(--p-line);
+}
+.control-asset > img {
+  width: 100%;
+  height: 4.5rem;
+  object-fit: contain;
+  border: 1px solid var(--p-line);
+  border-radius: 0.45rem;
+  padding: 0.35rem;
+}
+.control-tabs,
+.control-add,
+.control-order,
+.control-save {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.control-tabs button,
+.control-add button,
+.control-order button,
+.control-rule > button,
+.control-save > button:not(.p-btn) {
+  border: 1px solid var(--p-line);
+  border-radius: 0.45rem;
+  min-block-size: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.control-tabs button[aria-pressed="true"] {
+  background: var(--p-band);
+  color: white;
+}
+.control-order button,
+.control-rule > button {
+  min-inline-size: 2.75rem;
+  padding: 0.4rem;
+}
+.site-control-form button:disabled {
+  opacity: 0.5;
+}
+.site-control-form :focus-visible {
+  outline: 2px solid var(--p-cta);
+  outline-offset: 2px;
+}
+.control-menu-row,
+.control-rule {
+  border-block-end: 1px solid var(--p-line);
+  padding-block: 0.7rem;
+}
+.control-menu-line,
+.control-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  gap: 0.65rem;
+  align-items: end;
+}
+.control-rule {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+}
+.control-rule > svg {
+  align-self: center;
+}
+.control-submenu {
+  margin-block-start: 0.6rem;
+  border-inline-start: 0.2rem solid var(--p-line);
+  padding-inline-start: 1rem;
+}
+.control-submenu > summary {
+  cursor: pointer;
+  color: var(--p-cta);
+  font-weight: 600;
+  padding: 0.45rem;
+}
+.control-save {
+  margin-block-start: 1rem;
+}
+.control-error,
+.control-result {
+  margin-block: 1rem;
+  font-weight: 600;
+}
+.control-error {
+  color: #8e3014;
+}
+.control-aliases bdi {
+  overflow-wrap: anywhere;
+}
+.control-card button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+@media (max-width: 64rem) {
+  .control-menu-line {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .control-order {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 40rem) {
+  .control-menu-line,
+  .control-rule {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .control-rule > svg {
+    display: none;
+  }
+  .control-rule > button {
+    justify-self: start;
+  }
+  .control-order {
+    grid-column: auto;
+  }
+  .control-submenu {
+    padding-inline-start: 0.55rem;
+  }
+  .control-card {
+    padding: 0.8rem;
+  }
+  .control-asset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .control-asset > img {
+    width: 5rem;
+  }
+}

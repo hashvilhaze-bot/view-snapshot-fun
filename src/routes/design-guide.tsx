@@ -139,17 +139,17 @@ function DesignGuide() {
   const { example, home, chapters } = Route.useLoaderData();
   return (
     <div className="design-guide">
+      <nav className="site-frame guide-return" aria-label="ניווט מערכת הניהול">
+        <Link className="p-link" to="/admin">
+          <span aria-hidden="true">→ </span>חזרה ללוח הניהול
+        </Link>
+      </nav>
       <PageHero
         kicker="מערכת הניהול"
         title="שפת העיצוב של השביל הזה"
         lead="בחרו נושא כדי לראות את הצבעים והמרווחים, לדפדף בין ימי מסלול או להתנסות בטופס הפנייה."
         image={photo?.src}
         imageAlt={photo?.alt}
-        actions={
-          <Link className="p-link" to="/admin">
-            חזרה לניהול האתר
-          </Link>
-        }
       />
       <div className="site-frame">
         <nav className="guide-nav" aria-label="נושאים בשפת העיצוב">

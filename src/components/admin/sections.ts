@@ -13,6 +13,12 @@ export const adminSections = [
     description: "טרקים, מאמרים, חוויות, יעדים ועמודים. כאן עורכים, שומרים טיוטה ומפרסמים.",
   },
   {
+    to: "/admin/home",
+    name: "עריכת דף הבית",
+    section: "תוכן",
+    description: "תוכן דף הבית, עיצוב ותצוגה מקדימה.",
+  },
+  {
     to: "/admin/users",
     name: "משתמשים והרשאות",
     section: "ניהול",
@@ -43,10 +49,22 @@ export const adminSections = [
     description: "תאריכי הפרסום והביצועים של המאמרים באתר.",
   },
   {
-    to: "/admin/home",
-    name: "עריכת דף הבית",
+    to: "/admin/menus",
+    name: "תפריטים",
     section: "תוכן האתר",
-    description: "עריכת הכותרת ופסקת הפתיחה, טיוטה ותצוגה מקדימה.",
+    description: "קישורי התפריט הראשי, תתי־תפריטים וניווט בתחתית האתר.",
+  },
+  {
+    to: "/admin/settings",
+    name: "הגדרות האתר",
+    section: "תוכן האתר",
+    description: "שם האתר, לוגו, סמל ותצוגת שיתוף.",
+  },
+  {
+    to: "/admin/redirects",
+    name: "הפניות 301",
+    section: "תוכן האתר",
+    description: "כתובות ישנות והעמודים שאליהם הן מפנות.",
   },
   {
     to: "/admin/treks",

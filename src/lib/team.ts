@@ -68,10 +68,13 @@ export function canOpen(path: string, access: Permissions) {
     case "/admin/reports":
       return access.crm;
     case "/admin/users":
+    case "/admin/redirects":
+    case "/admin/settings":
     case "/admin/history":
     case "/admin/integrations":
       return access.role === "admin";
     case "/admin/home":
+    case "/admin/menus":
     case "/admin/seo":
     case "/admin/calendar":
     case "/admin/statistics":

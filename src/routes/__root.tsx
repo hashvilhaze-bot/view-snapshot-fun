@@ -1,4 +1,5 @@
 import { loadManagedChrome } from "@/lib/visual-chrome";
+import { redirectTarget, siteName } from "@/lib/site-controls";
 import { appPages } from "@/lib/public-address";
 import { ManagedHeader } from "@/components/managed-header";
 import { ManagedForm } from "@/components/managed-form";
@@ -103,10 +104,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     const path = location.pathname.replace(/\/$/, "") || "/";
     const draft = await currentPreview();
     if (draft && draft.path === path) return { cms, item: draft.item, chrome: null };
+    const destination = redirectTarget(
+      path,
+      cms.controls?.site_redirects?.items ?? [],
+      cms.library,
+    );
+    if (destination)
+      throw redirect({ href: encodeURI(destination) + location.searchStr, statusCode: 301 });
     const entry = cms.library?.[path];
-    if (entry?.state === "hidden") throw notFound();
-    if (entry?.state === "redirect" && entry.to)
-      throw redirect({ href: entry.to + location.searchStr, statusCode: 301 });
+    if (entry?.state === "hidden" || entry?.state === "redirect") throw notFound();
     const published =
       entry?.state === "published"
         ? await context.queryClient.fetchQuery({
@@ -136,7 +142,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           ]
         : []),
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { property: "og:site_name", content: "השביל הזה" },
+      {
+        property: "og:site_name",
+        content: match.context.cms?.controls?.site_brand?.name || siteName,
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -159,7 +168,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "icon", href: match.context.cms?.controls?.site_brand?.icon || "/favicon.png" },
     ],
   }),
 
@@ -232,7 +241,12 @@ function RootComponent() {
               <header className="admin-bar">
                 <div className="site-frame">
                   <Link className="admin-brand" to="/admin">
-                    <img src={siteLogo.url} alt="השביל הזה" width={136} height={60} />
+                    <img
+                      src={cms?.controls?.site_brand?.logo || siteLogo.url}
+                      alt={cms?.controls?.site_brand?.name || siteName}
+                      width={136}
+                      height={60}
+                    />
                     <span>מערכת הניהול</span>
                   </Link>
                   <Link className="admin-visit" to="/">

@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { z } from "zod";
+import { controlsSchema, controlSections } from "./site-controls";
 
 export const statuses = {
   new: "חדש",
@@ -106,6 +107,7 @@ export const settingsSchema = z.object({
 });
 export const pageSettingsSchema = z.object({ config: seoSchema, version: z.number() });
 export const publicSchema = z.object({
+  controls: controlsSchema.optional(),
   library: z
     .record(
       z.string(),
@@ -155,7 +157,7 @@ export async function readCms<T>(
   schema: z.ZodType<T>,
   opts: Record<string, Json> = {},
 ) {
-  return schema.parse(await operation("read", { section, opts }));
+  return schema.parse(await operation("read", section, { section, opts }));
 }
 export async function editCms(
   action_name: string,
@@ -163,12 +165,15 @@ export async function editCms(
   expected: number,
   value: Record<string, Json | undefined>,
 ) {
-  await operation("write", { action_name, target_key, expected, value });
+  await operation("write", action_name, { action_name, target_key, expected, value });
 }
-async function operation(action: "read" | "write", args: unknown) {
+async function operation(action: "read" | "write", key: string, args: unknown) {
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw Object.assign(new Error("Sign in required"), { code: "42501" });
-  const res = await fetch("/api/admin/operations-" + action, {
+  const module = controlSections.some((section) => section === key)
+    ? "site-controls"
+    : "operations";
+  const res = await fetch("/api/admin/" + module + "-" + action, {
     method: "POST",
     cache: "no-store",
     headers: {

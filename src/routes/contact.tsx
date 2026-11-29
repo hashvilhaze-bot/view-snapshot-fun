@@ -29,7 +29,7 @@ export const Route = createFileRoute("/contact")({
         inLanguage: "he",
         mainEntity: {
           "@type": "TravelAgency",
-          name: "השביל הזה",
+          name: match.context.cms?.controls?.site_brand?.name || "השביל הזה",
           url: PUBLIC_ORIGIN,
           telephone: "+972" + CONTACT_PHONE.replace(/\D/g, "").slice(1),
           email: CONTACT_EMAIL,

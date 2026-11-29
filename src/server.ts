@@ -3,6 +3,7 @@ import { usesPublicDocument } from "./lib/public-address";
 import "./lib/error-capture";
 import { sitePages } from "./lib/site-pages";
 import { fetchPublicConfig } from "./lib/cms";
+import { normalizePath, redirectTarget } from "./lib/site-controls";
 import { PUBLIC_ORIGIN } from "./lib/public-meta";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
@@ -51,7 +52,23 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 const siteServer = {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
+    // The router trims a trailing slash before its loaders see the original request.
+    if (
+      path.length > 1 &&
+      path.endsWith("/") &&
+      (request.method === "GET" || request.method === "HEAD") &&
+      normalizePath(path)
+    ) {
+      const cms = await fetchPublicConfig();
+      const target = redirectTarget(path, cms.controls?.site_redirects?.items ?? [], cms.library);
+      if (target)
+        return new Response(null, {
+          status: 301,
+          headers: { Location: encodeURI(target) + url.search },
+        });
+    }
     if (path === "/api/submit") {
       const { submitForm } = await import("./lib/submit.server");
       return submitForm(request);
@@ -114,10 +131,12 @@ const siteServer = {
       );
     }
     if (new URL(request.url).pathname === "/sitemap.xml") {
-      const { pages, library = {} } = await fetchPublicConfig();
+      const { pages, library = {}, controls } = await fetchPublicConfig();
+      const redirects = new Set(controls?.site_redirects?.items?.map((row) => row.from));
       const paths = [...new Set([...sitePages.map((p) => p.path), ...Object.keys(library)])].filter(
         (path) =>
           !pages[path]?.noindex &&
+          !redirects.has(path) &&
           (!library[path] || library[path]?.state === "published") &&
           (!pages[path]?.canonical || pages[path]?.canonical === PUBLIC_ORIGIN + path),
       );

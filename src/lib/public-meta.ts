@@ -1,4 +1,5 @@
 import defaultShareImage from "@/assets/valley-golden.jpg";
+import { siteName } from "./site-controls";
 
 export const PUBLIC_ORIGIN = "https://view-snapshot-fun.lovable.app";
 export function publicMeta(
@@ -34,10 +35,16 @@ export function managedMeta(
 ) {
   const [baseTitle, baseDescription, path, type, originalImage, share] = args;
   const changed = cms?.library?.[path];
+  const brand = cms?.controls?.site_brand,
+    name = brand?.name || siteName;
   const originalTitle =
-    changed?.state === "published" && changed.title ? changed.title + " | השביל הזה" : baseTitle;
+    (path === "/" && brand?.title) ||
+    (changed?.state === "published" && changed.title
+      ? changed.title + " | " + name
+      : baseTitle.replaceAll(siteName, () => name));
   const originalDescription =
-    changed?.state === "published" && changed.summary ? changed.summary : baseDescription;
+    (path === "/" && brand?.description) ||
+    (changed?.state === "published" && changed.summary ? changed.summary : baseDescription);
   const seo = cms?.pages[path] ?? {};
   const defaults = publicMeta(...args);
   const result = publicMeta(
@@ -45,10 +52,18 @@ export function managedMeta(
     seo.description || originalDescription,
     path,
     type,
-    seo.image || originalImage,
+    seo.image || (path === "/" && brand?.share) || originalImage || brand?.share,
     {
-      title: seo.title || share?.title || originalTitle,
-      description: seo.description || share?.description || originalDescription,
+      title:
+        seo.title ||
+        (path === "/" && brand?.title) ||
+        share?.title?.replaceAll(siteName, () => name) ||
+        originalTitle,
+      description:
+        seo.description ||
+        (path === "/" && brand?.description) ||
+        share?.description ||
+        originalDescription,
     },
   );
   return {

@@ -35,7 +35,9 @@ function LeadMetrics() {
           <div>
             <span>שיעור סגירה</span>
             <strong>
-              {totals.leads ? Math.round((100 * totals.won) / totals.leads) + "%" : "—"}
+              {totals.leads
+                ? Math.round((100 * totals.won) / totals.leads) + "%"
+                : "אין מספיק נתונים"}
             </strong>
           </div>
         </div>

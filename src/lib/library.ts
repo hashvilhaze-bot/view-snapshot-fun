@@ -200,7 +200,10 @@ export const librarySearch = (v: Record<string, unknown>) =>
     copy:
       typeof v["copy"] === "string" && /^[0-9a-f-]{36}$/.test(v["copy"]) ? v["copy"] : undefined,
     panel:
-      v["panel"] === "visual" || v["panel"] === "seo" || v["panel"] === "preview"
+      v["panel"] === "visual" ||
+      v["panel"] === "seo" ||
+      v["panel"] === "preview" ||
+      v["panel"] === "history"
         ? v["panel"]
         : undefined,
     state:
@@ -211,7 +214,7 @@ export const librarySearch = (v: Record<string, unknown>) =>
     kind?: Kind | undefined;
     id?: string | undefined;
     copy?: string | undefined;
-    panel?: "visual" | "seo" | "preview" | undefined;
+    panel?: "visual" | "seo" | "preview" | "history" | undefined;
     state?: undefined | "trash" | "draft" | "published";
   };
 export type LibrarySearch = ReturnType<typeof librarySearch>;

@@ -70,10 +70,23 @@ export async function teamApi(request: Request, action: string) {
       return failure(e instanceof RangeError ? 413 : 400, "22023");
     }
     rpc = action === "users" ? "cms_team_change" : "cms_team_accept";
+  } else if (
+    request.method === "POST" &&
+    (action === "operations-read" || action === "operations-write")
+  ) {
+    if (origin !== new URL(request.url).origin) return failure(403, "42501");
+    if (!request.headers.get("content-type")?.startsWith("application/json"))
+      return failure(415, "22023");
+    try {
+      args = await smallJson(request, 20000);
+    } catch (e) {
+      return failure(e instanceof RangeError ? 413 : 400, "22023");
+    }
+    rpc = action === "operations-read" ? "cms_read" : "cms_edit";
   } else return failure(404, "unknown_action");
   return teamRpc(auth, rpc, args, action === "accept");
 }
-export async function teamRpc(auth: string, rpc: string, args: unknown, empty = false) {
+export async function teamRpc(auth: string | null, rpc: string, args: unknown, empty = false) {
   const url = import.meta.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"];
   const key =
     import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -81,7 +94,11 @@ export async function teamRpc(auth: string, rpc: string, args: unknown, empty = 
     const upstream = await fetch(new URL("/rest/v1/rpc/" + rpc, url), {
       method: "POST",
       redirect: "error",
-      headers: { apikey: key, Authorization: auth, "Content-Type": "application/json" },
+      headers: {
+        apikey: key,
+        ...(auth ? { Authorization: auth } : {}),
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify(args),
       signal: AbortSignal.timeout(10000),
     });

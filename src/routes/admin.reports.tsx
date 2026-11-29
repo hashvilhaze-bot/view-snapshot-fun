@@ -6,8 +6,11 @@ import { useSection } from "@/hooks/use-operations";
 import { FetchState, Module, Period } from "@/components/admin/operations";
 export const Route = createFileRoute("/admin/reports")({ component: Reports });
 function Reports() {
+  const library = Route.useRouteContext().cms.library;
   const [days, setDays] = useState(30),
-    [group, setGroup] = useState<"channel" | "form" | "origin_page">("channel");
+    [group, setGroup] = useState<"channel" | "form" | "origin_page" | "form_page" | "campaign">(
+      "channel",
+    );
   const q = useSection("reports", reportsSchema, { days }),
     groups = new Map<string, { leads: number; won: number }>();
   let total = 0,
@@ -31,7 +34,7 @@ function Reports() {
             {[
               ["פניות", total],
               ["נסגרו", won],
-              ["שיעור סגירה", total ? Math.round((100 * won) / total) + "%" : "—"],
+              ["שיעור סגירה", total ? Math.round((100 * won) / total) + "%" : "אין מספיק נתונים"],
             ].map(([l, v]) => (
               <div key={l}>
                 <span>{l}</span>
@@ -45,6 +48,8 @@ function Reports() {
               <option value="channel">מקור הגעה</option>
               <option value="form">טופס</option>
               <option value="origin_page">עמוד מפנה</option>
+              <option value="form_page">עמוד השליחה</option>
+              <option value="campaign">קמפיין</option>
             </select>
           </label>
           {groups.size ? (
@@ -66,11 +71,13 @@ function Reports() {
                         <th>
                           {group === "form"
                             ? formNames[k]
-                            : group === "origin_page"
-                              ? pageName(k)
-                              : k === "direct"
-                                ? "ישיר"
-                                : k}
+                            : !k
+                              ? "לא ידוע"
+                              : group === "origin_page" || group === "form_page"
+                                ? pageName(k, library)
+                                : k === "direct"
+                                  ? "ישיר"
+                                  : k}
                         </th>
                         <td>{x.leads}</td>
                         <td>{x.won}</td>

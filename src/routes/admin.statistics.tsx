@@ -6,6 +6,10 @@ import { sitePages } from "@/lib/site-pages";
 export const Route = createFileRoute("/admin/statistics")({ component: Statistics });
 function Statistics() {
   const [days, setDays] = useState(30);
+  const catalog = Route.useRouteContext().cms.library ?? {};
+  const pages = new Map(sitePages.filter((p) => !catalog[p.path]).map((p) => [p.path, p.name]));
+  for (const [path, item] of Object.entries(catalog))
+    if (item.state === "published") pages.set(path, item.title || path);
   return (
     <Module title="סטטיסטיקות האתר" tools={<Period value={days} change={setDays} />}>
       <GooglePerformance days={days}>
@@ -22,8 +26,8 @@ function Statistics() {
                   </tr>
                 </thead>
                 <tbody>
-                  {sitePages
-                    .slice()
+                  {[...new Set([...pages.keys(), ...Object.keys(t.pages)])]
+                    .map((path) => ({ path, name: pages.get(path) || path }))
                     .sort((a, b) => (t.pages[b.path]?.views ?? 0) - (t.pages[a.path]?.views ?? 0))
                     .map((p) => (
                       <tr key={p.path}>

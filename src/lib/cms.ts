@@ -13,12 +13,19 @@ export type Status = keyof typeof statuses;
 export const formNames: Record<string, string> = { contact: "צור קשר", quote: "בקשת הצעה" };
 export const statusSchema = z.enum(["new", "working", "offered", "won", "irrelevant"]);
 const noteSchema = z.object({ actor: z.string(), body: z.string(), created_at: z.string() });
+const attributionSchema = z.object({
+  form_page: z.string(),
+  landing_page: z.string(),
+  campaign: z.record(z.string(), z.string()),
+});
 const leadSchema = z.object({
   id: z.string(),
   created_at: z.string(),
   form: z.string(),
   origin_page: z.string(),
   channel: z.string(),
+  attribution: attributionSchema.nullish(),
+  archived_at: z.string().nullish(),
   payload: z.record(z.string(), z.string()),
   status: statusSchema,
   assignee: z.string().nullable(),
@@ -27,12 +34,20 @@ const leadSchema = z.object({
   delivery: z.string(),
   notes: z.array(noteSchema),
 });
-export const leadsSchema = z.object({ rows: z.array(leadSchema), staff: z.array(z.string()) });
+export const leadsSchema = z.object({
+  rows: z.array(leadSchema),
+  staff: z.array(z.string()),
+  channels: z.array(z.string()),
+  origins: z.array(z.string()),
+});
 export type Lead = z.infer<typeof leadSchema>;
+export const exportSchema = leadSchema.omit({ notes: true, version: true, delivery: true }).array();
 export const reportsSchema = z.array(
   z.object({
     form: z.string(),
     origin_page: z.string(),
+    form_page: z.string(),
+    campaign: z.string(),
     channel: z.string(),
     leads: z.number(),
     won: z.number(),
@@ -42,14 +57,28 @@ export const historySchema = z.array(
   z.object({
     actor: z.string(),
     action: z.string(),
+    item: z.string().optional(),
+    kind: z.string().optional(),
+    revision: z.number().optional(),
+    previous_title: z.string().optional(),
     target: z.string(),
     detail: z.string(),
     created_at: z.string(),
   }),
 );
 export const calendarSchema = z.object({
-  dates: z.record(z.string(), z.string()),
-  leads: z.record(z.string(), z.number()),
+  articles: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      path: z.string(),
+      paths: z.array(z.string()),
+      date_key: z.string(),
+      manual_date: z.string().nullable(),
+      published_on: z.string().nullable(),
+      leads: z.number(),
+    }),
+  ),
 });
 export const seoSchema = z.object({
   canonical: z.string().optional(),
@@ -126,9 +155,7 @@ export async function readCms<T>(
   schema: z.ZodType<T>,
   opts: Record<string, Json> = {},
 ) {
-  const { data, error } = await supabase.rpc("cms_read", { section, opts });
-  if (error) throw error;
-  return schema.parse(data);
+  return schema.parse(await operation("read", { section, opts }));
 }
 export async function editCms(
   action_name: string,
@@ -136,8 +163,23 @@ export async function editCms(
   expected: number,
   value: Record<string, Json | undefined>,
 ) {
-  const { error } = await supabase.rpc("cms_edit", { action_name, target_key, expected, value });
-  if (error) throw error;
+  await operation("write", { action_name, target_key, expected, value });
+}
+async function operation(action: "read" | "write", args: unknown) {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) throw Object.assign(new Error("Sign in required"), { code: "42501" });
+  const res = await fetch("/api/admin/operations-" + action, {
+    method: "POST",
+    cache: "no-store",
+    headers: {
+      Authorization: "Bearer " + data.session.access_token,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(args),
+  });
+  const result: unknown = await res.json();
+  if (!res.ok) throw result;
+  return result;
 }
 export function friendlyError(error: unknown) {
   const code = error && typeof error === "object" && "code" in error ? error.code : "";

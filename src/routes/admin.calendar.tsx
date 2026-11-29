@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { articles } from "@/lib/content";
 import { calendarSchema, editCms } from "@/lib/cms";
 import { GooglePerformance } from "@/components/admin/google-performance";
 import { useSave, useSection } from "@/hooks/use-operations";
@@ -28,27 +27,34 @@ function Calendar() {
                     <th>פניות</th>
                     <th>צפיות</th>
                     <th>קליקים מחיפוש</th>
+                    <th>חשיפות בחיפוש</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {articles.map((a) => {
-                    const p = "/knowledge/" + a.slug;
+                  {q.data.articles.map((a) => {
+                    const p = a.path;
+                    const sum = (metric: "views" | "clicks" | "impressions") =>
+                      a.paths.reduce((n, key) => n + (t?.pages[key]?.[metric] ?? 0), 0);
                     return (
                       <tr key={p}>
                         <th>
                           <a href={p}>{a.title}</a>
+                          <br />
+                          <a href={"/admin/content?kind=article&id=" + a.id}>עריכת המאמר</a>
                         </th>
                         <td>
                           <PublicationDate
-                            key={q.data!.dates[p] ?? ""}
-                            path={p}
-                            saved={q.data!.dates[p] ?? ""}
+                            key={p + (a.published_on ?? "")}
+                            path={a.date_key}
+                            saved={a.published_on ?? ""}
+                            previous={a.manual_date ?? ""}
                             reload={() => q.refetch()}
                           />
                         </td>
-                        <td>{q.data!.leads[p] ?? 0}</td>
-                        <td>{t?.ga ? (t.pages[p]?.views ?? 0) : "—"}</td>
-                        <td>{t?.search ? (t.pages[p]?.clicks ?? 0) : "—"}</td>
+                        <td>{a.leads}</td>
+                        <td>{t?.ga ? sum("views") : "—"}</td>
+                        <td>{t?.search ? sum("clicks") : "—"}</td>
+                        <td>{t?.search ? sum("impressions") : "—"}</td>
                       </tr>
                     );
                   })}
@@ -64,10 +70,12 @@ function Calendar() {
 function PublicationDate({
   path,
   saved,
+  previous,
   reload,
 }: {
   path: string;
   saved: string;
+  previous: string;
   reload: () => Promise<unknown>;
 }) {
   const [date, setDate] = useState(saved),
@@ -85,7 +93,7 @@ function PublicationDate({
           disabled={save.saving}
           onClick={() =>
             save.run(async () => {
-              await editCms("calendar", path, 0, { date, previous: saved });
+              await editCms("calendar", path, 0, { date, previous });
               await reload();
             })
           }

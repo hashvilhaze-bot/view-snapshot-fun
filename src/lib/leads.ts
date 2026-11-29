@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { formAttribution } from "./form-attribution";
 /** International format, digits only, no plus. e.g. "9725XXXXXXX" */
 export const WHATSAPP_NUMBER = "972546545275";
@@ -32,9 +31,16 @@ export async function deliverLead(
 ) {
   const args = { ticket, form_kind: kind, ...formAttribution(), fields: payload, challenge };
   for (let i = 0; i < 14; i++) {
-    const { data, error } = await supabase.rpc("cms_receive_lead", args);
-    if (error) throw error;
+    const response = await fetch("/api/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(args),
+      signal: AbortSignal.timeout(18000),
+    });
+    if (!response.ok) throw Error("Submission failed");
+    const data: unknown = await response.json();
     if (data === true) return;
+    if (data !== false) throw Error("Missing submission receipt");
     await new Promise((r) => setTimeout(r, 900));
   }
   throw Error("Verification timed out");

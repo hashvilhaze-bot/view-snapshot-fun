@@ -52,6 +52,10 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const path = new URL(request.url).pathname;
+    if (path === "/api/submit") {
+      const { submitForm } = await import("./lib/submit.server");
+      return submitForm(request);
+    }
     if (path.startsWith("/media/site/")) {
       if (request.method !== "GET" && request.method !== "HEAD")
         return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });

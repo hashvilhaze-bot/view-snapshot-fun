@@ -5,6 +5,13 @@ import { pageName } from "@/lib/site-pages";
 import { useSection } from "@/hooks/use-operations";
 import { FetchState, Module, Pager } from "@/components/admin/operations";
 const actions: Record<string, string> = {
+  lead_trash: "העברת פנייה לסל המיחזור",
+  lead_recover: "שחזור פנייה",
+  lead_export: "ייצוא פניות",
+  visual_publish: "פרסום עיצוב",
+  visual_draft: "שמירת טיוטת עיצוב",
+  visual_restore: "שחזור עיצוב",
+  media_metadata: "עדכון פרטי מדיה",
   library_draft: "שמירת טיוטה",
   library_publish: "פרסום תוכן",
   library_trash: "העברה לסל המיחזור",
@@ -75,15 +82,36 @@ function History() {
                       </td>
                       <td>{actions[r.action] ?? r.action}</td>
                       <td>
-                        {r.action === "lead" || r.action === "retry"
-                          ? "פנייה " + r.target.slice(0, 8)
-                          : r.action === "settings"
-                            ? "הגדרות האתר"
-                            : pageName(r.target)}
+                        {r.item ? (
+                          <a
+                            href={
+                              "/admin/content?id=" +
+                              r.item +
+                              "&panel=history" +
+                              (r.revision ? "#revision-" + r.revision : "")
+                            }
+                          >
+                            {r.detail || pageName(r.target)}
+                            {r.revision ? " · גרסה " + r.revision : ""}
+                          </a>
+                        ) : r.action === "lead_export" ? (
+                          "פניות"
+                        ) : r.action === "lead" ||
+                          r.action === "retry" ||
+                          r.action === "lead_trash" ||
+                          r.action === "lead_recover" ? (
+                          "פנייה " + r.target.slice(0, 8)
+                        ) : r.action === "settings" ? (
+                          "הגדרות האתר"
+                        ) : (
+                          pageName(r.target)
+                        )}
                       </td>
                       <td>
-                        {r.detail.replace(/status:(\w+)/g, (_, s: Status) => statuses[s] ?? s) ||
-                          "—"}
+                        {r.previous_title
+                          ? "הכותרת שונתה מ״" + r.previous_title + "״ ל״" + r.detail + "״"
+                          : r.detail.replace(/status:(\w+)/g, (_, s: Status) => statuses[s] ?? s) ||
+                            "—"}
                       </td>
                     </tr>
                   ))}

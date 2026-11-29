@@ -94,7 +94,25 @@ function Settings({
       </fieldset>
       <fieldset className="ops-panel">
         <legend>דוחות Google במערכת</legend>
+        <p>
+          {initial.googleClient && (initial.property || initial.searchProperty)
+            ? "הגדרות הדוחות נשמרו. אפשר לבדוק את החיבור במסך הסטטיסטיקות."
+            : "טרם חובר"}
+        </p>
         {fields.slice(3, 6).map(field)}
+        {(config.googleClient || config.property || config.searchProperty) && (
+          <button
+            type="button"
+            onClick={() =>
+              setConfig({ ...config, googleClient: "", property: "", searchProperty: "" })
+            }
+          >
+            ניקוי הגדרות הדוחות
+          </button>
+        )}
+        {initial.googleClient && (initial.property || initial.searchProperty) && (
+          <a href="/admin/statistics">בדיקת החיבור במסך הסטטיסטיקות</a>
+        )}
         <details>
           <summary>איך מחברים את Google?</summary>
           <ol>

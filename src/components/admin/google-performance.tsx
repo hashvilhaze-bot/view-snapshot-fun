@@ -50,6 +50,7 @@ export function GooglePerformance({
   const [sdk, setSdk] = useState<"waiting" | "ready" | "error">("waiting"),
     [token, setToken] = useState("");
   const [traffic, setTraffic] = useState<Traffic | null>(null),
+    [refreshedAt, setRefreshedAt] = useState<Date | null>(null),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
     [attempt, setAttempt] = useState(0);
@@ -71,7 +72,12 @@ export function GooglePerformance({
   }, [configured, attempt]);
   useEffect(() => {
     let active = true;
-    if (!token || !cfg) return;
+    if (!token || !cfg || !configured) {
+      setTraffic(null);
+      setRefreshedAt(null);
+      setBusy(false);
+      return;
+    }
     const pages: Record<string, Metrics> = {};
     const errors: string[] = [];
     const ga = async () => {
@@ -133,6 +139,7 @@ export function GooglePerformance({
     void Promise.all([ga(), gsc()]).then(([ga, search]) => {
       if (active) {
         setTraffic({ ga, search, pages });
+        setRefreshedAt(ga || search ? new Date() : null);
         setMessage(
           errors.length
             ? "קריאת הנתונים נכשלה עבור " + errors.join(", ") + ". בדקו הרשאות לנכס ושה־API מופעל."
@@ -144,7 +151,7 @@ export function GooglePerformance({
     return () => {
       active = false;
     };
-  }, [token, cfg, days, attempt]);
+  }, [token, cfg, configured, days, attempt]);
   function connect() {
     if (!window.google || !cfg?.googleClient) return;
     const scope = [
@@ -181,13 +188,24 @@ export function GooglePerformance({
               <button disabled={sdk !== "ready" || busy} onClick={connect}>
                 {token ? "חיבור מחדש ל־Google" : "התחברות לנתוני Google"}
               </button>
+              {sdk === "error" && <small role="alert">טעינת החיבור ל־Google נכשלה.</small>}
+              {token && (
+                <button disabled={busy} onClick={() => setAttempt((n) => n + 1)}>
+                  רענון הנתונים
+                </button>
+              )}
+              {refreshedAt && (
+                <p>
+                  רענון אחרון {refreshedAt.toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" })}
+                </p>
+              )}
               {sdk === "error" && (
                 <button onClick={() => setAttempt((n) => n + 1)}>טעינה מחדש של החיבור</button>
               )}
             </>
           ) : (
             <p>
-              כדי להציג צפיות ומיקומים בחיפוש, הגדירו את נכסי Google ואת מזהה ההתחברות.{" "}
+              טרם חובר. כדי להציג צפיות וקליקים מחיפוש, הגדירו את נכסי Google ואת מזהה ההתחברות.{" "}
               {access.role === "admin" && <Link to="/admin/integrations">להגדרות החיבור</Link>}
             </p>
           )}

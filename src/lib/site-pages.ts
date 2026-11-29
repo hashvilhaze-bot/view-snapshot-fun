@@ -20,4 +20,15 @@ export const sitePages = [
   ...experiences.map((t) => ({ path: "/experiences/" + t.slug, name: t.name })),
   ...articles.map((t) => ({ path: "/knowledge/" + t.slug, name: t.title })),
 ];
-export const pageName = (path: string) => sitePages.find((p) => p.path === path)?.name ?? path;
+export function pageName(
+  path: string,
+  library?: Record<string, { title?: string | undefined; to?: string | undefined }>,
+) {
+  const entry = library?.[path];
+  return (
+    (entry?.to && library?.[entry.to]?.title) ||
+    entry?.title ||
+    sitePages.find((p) => p.path === path)?.name ||
+    path
+  );
+}

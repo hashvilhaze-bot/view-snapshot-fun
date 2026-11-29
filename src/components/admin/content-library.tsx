@@ -113,7 +113,9 @@ export function ContentLibrary({ search, base }: { search: LibrarySearch; base: 
               ? "קידום ושיתוף"
               : search.panel === "preview"
                 ? "תצוגה מקדימה"
-                : "תוכן"
+                : search.panel === "history"
+                  ? "גרסאות"
+                  : "תוכן"
         }
         id={id}
         kind={item.data?.kind ?? kind ?? kinds[0] ?? "article"}
@@ -519,7 +521,7 @@ function EntryEditor({
                 <h3>היסטוריית הפריט</h3>
                 {!isNew &&
                   entry?.history.map((h) => (
-                    <div key={h.revision} className="library-history">
+                    <div key={h.revision} id={"revision-" + h.revision} className="library-history">
                       <div>
                         <strong>
                           גרסה {h.revision} · {actionNames[h.action] ?? h.action}

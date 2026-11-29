@@ -9,7 +9,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { useRouteContext, useRouterState } from "@tanstack/react-router";
+import { Link, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { hash, visualScene } from "@/lib/visual-scene";
 import type { SiteDocument, SiteChild, SiteElement } from "@/lib/site-document";
 import { normalizeLayers } from "@/lib/visual-rules";
@@ -37,7 +37,7 @@ export function LivePage({ children }: { children: ReactNode }) {
       if (!isValidElement<Record<string, unknown>>(child)) return;
       const props = child.props,
         type = child.type,
-        tag = typeof type === "string" ? type : "div",
+        tag = typeof type === "string" ? type : type === Link ? "span" : "div",
         token = String(child.key ?? props["id"] ?? props["name"] ?? index);
       const key =
         parent +
@@ -138,7 +138,7 @@ export function LivePage({ children }: { children: ReactNode }) {
         };
         if (attrs["data-ve-id"]) wrapperProps["data-ve-id"] = attrs["data-ve-id"];
         return createElement(
-          "div",
+          n.tag,
           wrapperProps,
           props["children"] !== undefined
             ? cloneElement(originalElement, {}, ...items)

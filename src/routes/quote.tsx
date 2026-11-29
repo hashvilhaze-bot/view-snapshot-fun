@@ -165,14 +165,16 @@ function useNativePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const accountEmail = user?.email;
+  const accountName = user && authName && !authName.includes("@") ? authName : "";
   useEffect(() => {
-    if (!user) return;
-    setForm((f) => ({
-      ...f,
-      name: f.name || (authName && !authName.includes("@") ? authName : ""),
-      email: f.email || user.email || "",
-    }));
-  }, [user, authName]);
+    if (!accountEmail && !accountName) return;
+    setForm((f) => {
+      const name = f.name || accountName,
+        email = f.email || accountEmail || "";
+      return name === f.name && email === f.email ? f : { ...f, name, email };
+    });
+  }, [accountEmail, accountName]);
 
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));

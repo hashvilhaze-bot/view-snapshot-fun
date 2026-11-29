@@ -5,11 +5,16 @@ import {
   editCms,
   formNames,
   leadsSchema,
+  readCms,
+  exportSchema,
+  friendlyError,
   statuses,
   type Lead,
   type Status,
 } from "@/lib/cms";
 import { pageName } from "@/lib/site-pages";
+import { usePermissions } from "@/lib/team";
+import { downloadLeads } from "@/lib/lead-export";
 import { useSave, useSection } from "@/hooks/use-operations";
 import { FetchState, Module, Pager } from "@/components/admin/operations";
 export const Route = createFileRoute("/admin/leads")({
@@ -29,13 +34,67 @@ const fieldNames: Record<string, string> = {
   contextSource: "מקור הבקשה",
 };
 function Leads() {
+  const admin = usePermissions().role === "admin";
+  const library = Route.useRouteContext().cms.library;
   const [filter, setFilter] = useState(""),
+    [assignee, setAssignee] = useState(""),
+    [form, setForm] = useState(""),
+    [origin, setOrigin] = useState(""),
+    [channel, setChannel] = useState(""),
+    [trash, setTrash] = useState(false),
+    [exporting, setExporting] = useState(false),
+    [message, setMessage] = useState(""),
     [due, setDue] = useState(Route.useSearch().due === "today"),
     [page, setPage] = useState(0);
-  const query = useSection("leads", leadsSchema, { status: filter, due, offset: page * 30 });
+  const filters = { status: filter, assignee, form, origin_page: origin, channel, trash, due };
+  const query = useSection("leads", leadsSchema, { ...filters, offset: page * 30 });
+  function selectFilter(
+    label: string,
+    current: string,
+    options: [string, string][],
+    change: (v: string) => void,
+  ) {
+    return (
+      <label>
+        {label}
+        <select
+          value={current}
+          onChange={(e) => {
+            change(e.target.value);
+            setPage(0);
+          }}
+        >
+          <option value="">הכול</option>
+          {options.map(([v, title]) => (
+            <option key={v} value={v}>
+              {title}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
   return (
     <Module title="ניהול לידים">
       <div className="ops-controls">
+        {admin && (
+          <label>
+            תיקייה
+            <select
+              value={trash ? "trash" : "open"}
+              onChange={(e) => {
+                setTrash(e.target.value === "trash");
+                setPage(0);
+                setOrigin("");
+                setChannel("");
+                setDue(false);
+              }}
+            >
+              <option value="open">פניות פעילות</option>
+              <option value="trash">סל המיחזור</option>
+            </select>
+          </label>
+        )}
         <label>
           סטטוס
           <select
@@ -53,6 +112,28 @@ function Leads() {
             ))}
           </select>
         </label>
+        {selectFilter(
+          "מטפל",
+          assignee,
+          [
+            ["unassigned", "טרם שויך"],
+            ...(query.data?.staff ?? []).map((v): [string, string] => [v, v]),
+          ],
+          setAssignee,
+        )}
+        {selectFilter("סוג הטופס", form, Object.entries(formNames), setForm)}
+        {selectFilter(
+          "ערוץ הגעה",
+          channel,
+          (query.data?.channels ?? []).map((v) => [v, v === "direct" ? "ישיר" : v]),
+          setChannel,
+        )}
+        {selectFilter(
+          "עמוד מפנה",
+          origin,
+          (query.data?.origins ?? []).map((v) => [v, pageName(v, library)]),
+          setOrigin,
+        )}
         <label className="ops-check">
           <input
             type="checkbox"
@@ -65,15 +146,38 @@ function Leads() {
           מעקב להיום ולתאריכים שעברו
         </label>
         <button onClick={() => query.refetch()}>רענון</button>
+        {admin && (
+          <button
+            disabled={exporting || !query.data?.rows.length}
+            onClick={async () => {
+              if (!window.confirm("להוריד קובץ עם פרטי הפניות שתואמות לסינון?")) return;
+              setExporting(true);
+              setMessage("");
+              try {
+                downloadLeads(await readCms("lead_export", exportSchema, filters));
+                setMessage("קובץ הפניות מוכן להורדה.");
+              } catch (e) {
+                setMessage(friendlyError(e));
+              } finally {
+                setExporting(false);
+              }
+            }}
+          >
+            ייצוא הפניות המסוננות
+          </button>
+        )}
       </div>
+      {message && <p role="status">{message}</p>}
       <FetchState query={query} />
       {query.data && (
         <>
           {!query.data.rows.length && (
             <p className="ops-empty">
-              {filter || due
-                ? "אין פניות שתואמות לסינון."
-                : "פניות מטופס צור קשר ומבקשות הצעה יופיעו כאן לאחר השליחה הראשונה."}
+              {trash
+                ? "אין פניות בסל שתואמות לסינון."
+                : filter || due || assignee || form || origin || channel
+                  ? "אין פניות שתואמות לסינון."
+                  : "פניות מטופס צור קשר ומבקשות הצעה יופיעו כאן לאחר השליחה הראשונה."}
             </p>
           )}
           {query.data.rows.slice(0, 30).map((l) => (
@@ -106,6 +210,8 @@ function LeadEditor({
     [date, setDate] = useState(row.follow_up ?? ""),
     [note, setNote] = useState("");
   const save = useSave();
+  const canArchive = usePermissions().role === "admin";
+  const library = Route.useRouteContext().cms.library;
   return (
     <details className="ops-lead">
       <summary>
@@ -120,9 +226,29 @@ function LeadEditor({
         <a href={"tel:" + row.payload["phone"]}>{row.payload["phone"]}</a>
         <dl className="ops-dl">
           <dt>עמוד הפניה</dt>
-          <dd>{pageName(row.origin_page)}</dd>
+          <dd>{pageName(row.origin_page, library)}</dd>
           <dt>מקור הגעה</dt>
           <dd>{row.channel === "direct" ? "ישיר" : row.channel}</dd>
+          {row.attribution && (
+            <>
+              <dt>עמוד השליחה</dt>
+              <dd>{pageName(row.attribution.form_page, library)}</dd>
+              <dt>עמוד הכניסה</dt>
+              <dd>{pageName(row.attribution.landing_page, library)}</dd>
+              {Object.entries(row.attribution.campaign).map(([k, v]) => (
+                <div key={k}>
+                  <dt>
+                    {{
+                      utm_source: "מקור הקמפיין",
+                      utm_medium: "אמצעי הגעה",
+                      utm_campaign: "קמפיין",
+                    }[k] ?? k}
+                  </dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </>
+          )}
           {Object.entries(fieldNames)
             .filter(([k]) => row.payload[k])
             .map(([k, label]) => (
@@ -132,59 +258,61 @@ function LeadEditor({
               </div>
             ))}
         </dl>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void save.run(async () => {
-              await editCms("lead", row.id, row.version, {
-                status,
-                assignee,
-                follow_up: date,
-                note,
+        {!row.archived_at && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void save.run(async () => {
+                await editCms("lead", row.id, row.version, {
+                  status,
+                  assignee,
+                  follow_up: date,
+                  note,
+                });
+                await reload();
               });
-              await reload();
-            });
-          }}
-        >
-          <div className="ops-controls">
+            }}
+          >
+            <div className="ops-controls">
+              <label>
+                סטטוס הפנייה
+                <select value={status} onChange={(e) => setStatus(e.target.value as Status)}>
+                  {Object.entries(statuses).map(([v, l]) => (
+                    <option key={v} value={v}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                באחריות
+                <select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+                  <option value="">טרם שויך</option>
+                  {assignee && !staff.includes(assignee) && (
+                    <option value={assignee}>{assignee} (טיפול קודם)</option>
+                  )}
+                  {staff.map((email) => (
+                    <option key={email}>{email}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                תאריך מעקב
+                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </label>
+            </div>
             <label>
-              סטטוס הפנייה
-              <select value={status} onChange={(e) => setStatus(e.target.value as Status)}>
-                {Object.entries(statuses).map(([v, l]) => (
-                  <option key={v} value={v}>
-                    {l}
-                  </option>
-                ))}
-              </select>
+              הוספת הערה פנימית
+              <textarea
+                rows={2}
+                maxLength={4000}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
             </label>
-            <label>
-              באחריות
-              <select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
-                <option value="">טרם שויך</option>
-                {assignee && !staff.includes(assignee) && (
-                  <option value={assignee}>{assignee} (טיפול קודם)</option>
-                )}
-                {staff.map((email) => (
-                  <option key={email}>{email}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              תאריך מעקב
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </label>
-          </div>
-          <label>
-            הוספת הערה פנימית
-            <textarea
-              rows={2}
-              maxLength={4000}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-          </label>
-          <button disabled={save.saving}>שמירת הפנייה</button>
-        </form>
+            <button disabled={save.saving}>שמירת הפנייה</button>
+          </form>
+        )}
         {row.notes.length > 0 && (
           <div>
             <h3>הערות פנימיות</h3>
@@ -205,7 +333,7 @@ function LeadEditor({
               ? "נדרשת שליחה חוזרת"
               : "ממתין למסירה"}
         </small>
-        {row.delivery === "failed" && (
+        {!row.archived_at && row.delivery === "failed" && (
           <button
             onClick={() =>
               save.run(async () => {
@@ -215,6 +343,32 @@ function LeadEditor({
             }
           >
             שליחה חוזרת ל־Make
+          </button>
+        )}
+        {canArchive && (
+          <button
+            disabled={save.saving}
+            onClick={() => {
+              if (
+                !window.confirm(
+                  row.archived_at
+                    ? "להחזיר את הפנייה לרשימת הפניות הפעילות?"
+                    : "להעביר את הפנייה לסל המיחזור?",
+                )
+              )
+                return;
+              void save.run(async () => {
+                await editCms(
+                  row.archived_at ? "lead_recover" : "lead_trash",
+                  row.id,
+                  row.version,
+                  {},
+                );
+                await reload();
+              });
+            }}
+          >
+            {row.archived_at ? "שחזור הפנייה" : "העברה לסל המיחזור"}
           </button>
         )}
         <p role="status">{save.message}</p>

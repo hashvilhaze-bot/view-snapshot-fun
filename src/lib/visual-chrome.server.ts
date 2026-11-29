@@ -14,11 +14,7 @@ export async function makeChrome(
 ) {
   if (!appPages.has(path)) return null;
   const visual = await publishedVisual(path);
-  if (
-    !visual ||
-    !Object.keys(visual.layers).some((key) => key.startsWith("part:") || key.startsWith("card:"))
-  )
-    return null;
+  if (!visual || !Object.keys(visual.layers).length) return null;
   // Render the current route's original shell once. Its React form remains mounted by the router.
   return chromeContext.run(
     async () => null,
@@ -30,6 +26,12 @@ export async function makeChrome(
       const base = importSiteDocument(await res.text(), path, visual.source || visual.id),
         scene = visualScene(base, visual.id, visual.kind, visual.layers);
       return {
+        page: {
+          id: visual.id,
+          layers: Object.fromEntries(
+            Object.entries(visual.layers).filter(([k]) => k.startsWith("page:")),
+          ),
+        },
         header: renderFragment(scene.doc, { reference: "header" }),
         footer: renderFragment(scene.doc, { reference: "footer" }),
         css: scene.css,

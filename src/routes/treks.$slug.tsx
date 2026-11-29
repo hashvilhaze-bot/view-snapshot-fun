@@ -132,7 +132,7 @@ function TrekPage() {
             </div>
           </div>
           {hero && (
-            <figure className="m-0">
+            <figure data-editor-photo="cover" className="m-0">
               <img
                 src={hero.src}
                 alt={hero.alt}
@@ -224,7 +224,7 @@ function TrekPage() {
             <h2 className="p-h2">מהשביל</h2>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {photos.slice(1).map((p) => (
-                <figure key={p.src} className="m-0">
+                <figure data-editor-photo="gallery" key={p.src} className="m-0">
                   <img
                     src={p.src}
                     alt={p.alt}

@@ -1,5 +1,6 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
 export interface ManagedChrome {
+  page?: { id: string; layers: import("./visual-rules").Layers };
   header: string;
   footer: string;
   css: string;

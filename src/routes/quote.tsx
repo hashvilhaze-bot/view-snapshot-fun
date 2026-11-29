@@ -1,3 +1,4 @@
+import { LivePage } from "@/components/live-page";
 import { FormVerification } from "@/components/form-verification";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -84,7 +85,12 @@ const SELECTED_LABEL: Record<string, string> = {
 };
 
 function QuotePage() {
-  const { cms } = Route.useRouteContext();
+  const tree = useNativePage();
+  return <LivePage>{tree}</LivePage>;
+}
+function useNativePage() {
+  const { cms, item } = Route.useRouteContext();
+  const copy = item?.doc.presentation?.interfaceText ?? {};
   const { choices } = publishedCatalog(cms),
     redirects = cms.library ?? {};
   const trekItems = choices.filter((i) => i.kind === "trek"),
@@ -363,25 +369,25 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className={label} htmlFor="dates">
-                תאריכים או תקופה
+                {copy["label.dates"] ?? "תאריכים או תקופה"}
               </label>
               <input
                 id="dates"
                 value={form.dates}
                 onChange={set("dates")}
-                placeholder="אוקטובר, או תאריכים מדויקים"
+                placeholder={copy["hint.dates"] ?? "אוקטובר, או תאריכים מדויקים"}
                 className={field}
               />
             </div>
             <div>
               <label className={label} htmlFor="travelers">
-                מספר נוסעים
+                {copy["label.travelers"] ?? "מספר נוסעים"}
               </label>
               <input
                 id="travelers"
                 value={form.travelers}
                 onChange={set("travelers")}
-                placeholder="2"
+                placeholder={copy["hint.travelers"] ?? "2"}
                 className={field}
               />
             </div>
@@ -390,7 +396,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className={label} htmlFor="name">
-                שם (חובה)
+                {copy["label.name"] ?? "שם (חובה)"}
               </label>
               <input
                 id="name"
@@ -404,7 +410,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
             </div>
             <div>
               <label className={label} htmlFor="phone">
-                טלפון (חובה)
+                {copy["label.phone"] ?? "טלפון (חובה)"}
               </label>
               <input
                 id="phone"
@@ -431,20 +437,22 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
                   <div className="space-y-4">
                     <div>
                       <label className={label} htmlFor="note">
-                        משהו שכדאי שנדע
+                        {copy["label.note"] ?? "משהו שכדאי שנדע"}
                       </label>
                       <textarea
                         id="note"
                         rows={3}
                         value={form.note}
                         onChange={set("note")}
-                        placeholder="ניסיון קודם, מגבלות, מה חשוב לכם שיהיה בטיול"
+                        placeholder={
+                          copy["hint.note"] ?? "ניסיון קודם, מגבלות, מה חשוב לכם שיהיה בטיול"
+                        }
                         className={field}
                       />
                     </div>
                     <div>
                       <label className={label} htmlFor="email">
-                        אימייל
+                        {copy["label.email"] ?? "אימייל"}
                       </label>
                       <input
                         id="email"
@@ -470,7 +478,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
               disabled={state === "sending"}
               className="w-full rounded-xl bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment disabled:opacity-50 sm:w-auto"
             >
-              {state === "sending" ? "שולח…" : "שלחו בקשה להצעה"}
+              {state === "sending" ? "שולח…" : (copy["submit"] ?? "שלחו בקשה להצעה")}
             </button>
           </div>
 

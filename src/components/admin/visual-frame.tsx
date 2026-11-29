@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { SiteDocument } from "@/lib/site-document";
 import { renderSiteDocument } from "@/lib/site-html";
 import type { Scene } from "@/lib/visual-scene";
+import { useDropElement } from "./drag-context";
+import { readDrag, writeDrag, placement, dragType } from "@/lib/visual-drag";
 
 function key(n: Node) {
   return n.nodeType === 1 ? (n as Element).getAttribute("data-site-node") : null;
@@ -60,6 +62,7 @@ export function VisualFrame({
     [available, width] = useState(0),
     [loaded, setLoaded] = useState(0),
     [windowHeight, setWindowHeight] = useState(() => window.innerHeight);
+  const dropElement = useDropElement();
   const [initial] = useState(() => renderSiteDocument(base, { preview: true }));
   const current = useMemo(() => renderSiteDocument(scene.doc, { preview: true }), [scene]);
   useEffect(() => {
@@ -75,6 +78,8 @@ export function VisualFrame({
     const next = new DOMParser().parseFromString(current, "text/html");
     next.body.removeAttribute("inert");
     sync(d.body, next.body);
+    for (const el of d.querySelectorAll<HTMLElement>("[data-ve-id]"))
+      el.draggable = !!scene.nodes[el.dataset["veId"]!]?.canMove;
     let style = d.getElementById("ve-rules");
     if (!style) {
       style = d.createElement("style");
@@ -82,7 +87,7 @@ export function VisualFrame({
       d.head.append(style);
     }
     style.textContent = scene.css;
-  }, [current, scene.css, loaded, frameRef]);
+  }, [current, scene, loaded, frameRef]);
   useLayoutEffect(() => {
     const d = frameRef.current?.contentDocument;
     if (!d?.head || !loaded) return;
@@ -93,7 +98,7 @@ export function VisualFrame({
       d.head.append(style);
     }
     style.textContent =
-      "[data-ve-id]{cursor:crosshair} [data-ve-id]:hover:not(:has([data-ve-id]:hover)){outline:2px dashed #b66336;outline-offset:-2px}" +
+      "[data-ve-drop=before]{box-shadow:inset 0 4px #b45828!important}[data-ve-drop=after]{box-shadow:inset 0 -4px #b45828!important}[data-ve-drop=inside]{outline:3px dashed #b45828!important}[data-ve-id]{cursor:crosshair} [data-ve-id]:hover:not(:has([data-ve-id]:hover)){outline:2px dashed #b66336;outline-offset:-2px}" +
       (selected
         ? '[data-ve-id="' +
           selected +
@@ -118,17 +123,65 @@ export function VisualFrame({
         click(e);
       }
     };
-    for (const event of ["submit", "auxclick", "dragstart", "contextmenu"])
+    for (const event of ["submit", "auxclick", "contextmenu"])
       d.addEventListener(event, stop, true);
     d.addEventListener("click", click, true);
     d.addEventListener("keydown", keydown, true);
     return () => {
-      for (const event of ["submit", "auxclick", "dragstart", "contextmenu"])
+      for (const event of ["submit", "auxclick", "contextmenu"])
         d.removeEventListener(event, stop, true);
       d.removeEventListener("click", click, true);
       d.removeEventListener("keydown", keydown, true);
     };
   }, [select, loaded, frameRef]);
+  useEffect(() => {
+    const d = frameRef.current?.contentDocument;
+    if (!d || !loaded) return;
+    const target = (e: DragEvent) =>
+      (e.target as Element | null)?.closest<HTMLElement>("[data-ve-id]");
+    const clear = () =>
+      d
+        .querySelectorAll<HTMLElement>("[data-ve-drop]")
+        .forEach((el) => delete el.dataset["veDrop"]);
+    function start(e: DragEvent) {
+      const el = target(e)?.closest<HTMLElement>("[draggable=true]");
+      if (!el) {
+        e.preventDefault();
+        return;
+      }
+      writeDrag(e, { node: el.dataset["veId"]! });
+    }
+    function over(e: DragEvent) {
+      if (!e.dataTransfer?.types.includes(dragType)) return;
+      const el = target(e),
+        n = el && scene.nodes[el.dataset["veId"]!];
+      if (!el || !n) return;
+      e.preventDefault();
+      clear();
+      el.dataset["veDrop"] = placement(n, el.getBoundingClientRect(), e.clientY);
+    }
+    function drop(e: DragEvent) {
+      const item = readDrag(e.dataTransfer),
+        el = target(e),
+        n = el && scene.nodes[el.dataset["veId"]!];
+      clear();
+      if (!item || !el || !n) return;
+      e.preventDefault();
+      dropElement(item, n.id, placement(n, el.getBoundingClientRect(), e.clientY));
+    }
+    d.addEventListener("dragstart", start);
+    d.addEventListener("dragover", over);
+    d.addEventListener("drop", drop);
+    d.addEventListener("dragend", clear);
+    d.addEventListener("dragleave", clear);
+    return () => {
+      d.removeEventListener("dragstart", start);
+      d.removeEventListener("dragover", over);
+      d.removeEventListener("drop", drop);
+      d.removeEventListener("dragend", clear);
+      d.removeEventListener("dragleave", clear);
+    };
+  }, [dropElement, scene, loaded, frameRef]);
   useEffect(() => {
     const resize = () => setWindowHeight(window.innerHeight);
     window.addEventListener("resize", resize);
@@ -159,6 +212,7 @@ export function VisualFrame({
     <div className="ve-canvas" ref={host}>
       <div className="ve-screen" style={{ width: device * scale, height: screenHeight }}>
         <iframe
+          className="ve-editor-frame"
           ref={frameRef}
           title="משטח העריכה החזותית"
           sandbox="allow-same-origin"

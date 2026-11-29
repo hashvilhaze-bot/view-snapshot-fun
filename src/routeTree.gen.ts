@@ -31,6 +31,7 @@ import { Route as AdminHistoryRouteImport } from './routes/admin.history'
 import { Route as AdminHomeRouteImport } from './routes/admin.home'
 import { Route as AdminIntegrationsRouteImport } from './routes/admin.integrations'
 import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
+import { Route as AdminMediaRouteImport } from './routes/admin.media'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminStatisticsRouteImport } from './routes/admin.statistics'
@@ -161,6 +162,11 @@ const AdminLeadsRoute = AdminLeadsRouteImport.update({
   path: '/leads',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminMediaRoute = AdminMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminReportsRoute = AdminReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -279,6 +285,7 @@ export interface FileRoutesByFullPath {
   '/admin/home': typeof AdminHomeRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
   '/admin/leads': typeof AdminLeadsRoute
+  '/admin/media': typeof AdminMediaRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/statistics': typeof AdminStatisticsRoute
@@ -318,6 +325,7 @@ export interface FileRoutesByTo {
   '/admin/home': typeof AdminHomeRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
   '/admin/leads': typeof AdminLeadsRoute
+  '/admin/media': typeof AdminMediaRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/statistics': typeof AdminStatisticsRoute
@@ -362,6 +370,7 @@ export interface FileRoutesById {
   '/admin/home': typeof AdminHomeRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
   '/admin/leads': typeof AdminLeadsRoute
+  '/admin/media': typeof AdminMediaRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/statistics': typeof AdminStatisticsRoute
@@ -407,6 +416,7 @@ export interface FileRouteTypes {
     | '/admin/home'
     | '/admin/integrations'
     | '/admin/leads'
+    | '/admin/media'
     | '/admin/reports'
     | '/admin/seo'
     | '/admin/statistics'
@@ -446,6 +456,7 @@ export interface FileRouteTypes {
     | '/admin/home'
     | '/admin/integrations'
     | '/admin/leads'
+    | '/admin/media'
     | '/admin/reports'
     | '/admin/seo'
     | '/admin/statistics'
@@ -489,6 +500,7 @@ export interface FileRouteTypes {
     | '/admin/home'
     | '/admin/integrations'
     | '/admin/leads'
+    | '/admin/media'
     | '/admin/reports'
     | '/admin/seo'
     | '/admin/statistics'
@@ -690,6 +702,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLeadsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/media': {
+      id: '/admin/media'
+      path: '/media'
+      fullPath: '/admin/media'
+      preLoaderRoute: typeof AdminMediaRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/reports': {
       id: '/admin/reports'
       path: '/reports'
@@ -833,6 +852,7 @@ interface AdminRouteChildren {
   AdminHomeRoute: typeof AdminHomeRoute
   AdminIntegrationsRoute: typeof AdminIntegrationsRoute
   AdminLeadsRoute: typeof AdminLeadsRoute
+  AdminMediaRoute: typeof AdminMediaRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminSeoRoute: typeof AdminSeoRoute
   AdminStatisticsRoute: typeof AdminStatisticsRoute
@@ -848,6 +868,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminHomeRoute: AdminHomeRoute,
   AdminIntegrationsRoute: AdminIntegrationsRoute,
   AdminLeadsRoute: AdminLeadsRoute,
+  AdminMediaRoute: AdminMediaRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminSeoRoute: AdminSeoRoute,
   AdminStatisticsRoute: AdminStatisticsRoute,

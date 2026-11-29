@@ -307,3 +307,19 @@
     content-visibility: visible;
   }
 }
+
+.cms-form {
+  max-width: 44rem;
+}
+.cms-form select {
+  width: 100%;
+}
+.cms-photo img {
+  width: 100%;
+  height: auto;
+}
+.cms-photo figcaption {
+  font-size: 0.9em;
+  line-height: 1.5;
+  margin-block: 0.5em;
+}

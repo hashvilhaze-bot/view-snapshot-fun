@@ -3,6 +3,7 @@ import { ChevronDown, Plus } from "lucide-react";
 import { fieldLabels, type Kind, type LibraryDoc } from "@/lib/library";
 import { STAGE_LABELS } from "@/lib/treks/itineraries";
 import { PUBLIC_ORIGIN } from "@/lib/public-meta";
+import { MediaUpload } from "./media-upload";
 
 function Field({
   label,
@@ -309,6 +310,7 @@ export function ContentFields({
   );
 }
 export function SeoFields({
+  activity,
   doc,
   change,
   lockedPath,
@@ -316,6 +318,7 @@ export function SeoFields({
   doc: LibraryDoc;
   change: (d: LibraryDoc) => void;
   lockedPath: boolean;
+  activity: (delta: number) => void;
 }) {
   const seo = doc.seo,
     patch = (p: Partial<typeof seo>) => change({ ...doc, seo: { ...seo, ...p } }),
@@ -365,6 +368,7 @@ export function SeoFields({
           ltr
           change={(image) => patch({ image })}
         />
+        <MediaUpload use="image" share activity={activity} apply={(image) => patch({ image })} />
         <label className="ops-check">
           <input
             type="checkbox"

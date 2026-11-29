@@ -14,6 +14,7 @@ import {
   type VisualOp,
 } from "@/lib/visual-rules";
 import type { PickNode } from "@/lib/visual-scene";
+import { MediaUpload } from "./media-upload";
 const deviceNames = { desktop: "מחשב", tablet: "טאבלט", mobile: "נייד" },
   stateNames = { base: "רגיל", hover: "ריחוף", before: "לפני", after: "אחרי" };
 function parseText(root: HTMLElement): RichSpan[] {
@@ -62,7 +63,15 @@ function richDom(spans: RichSpan[]) {
   }
   return frag;
 }
-function RichField({ node, onPatch }: { node: PickNode; onPatch: (p: VisualPatch) => void }) {
+function RichField({
+  node,
+  onPatch,
+  activity,
+}: {
+  node: PickNode;
+  onPatch: (p: VisualPatch) => void;
+  activity: (delta: number) => void;
+}) {
   const el = useRef<HTMLDivElement>(null),
     range = useRef<Range | null>(null),
     last = useRef(""),
@@ -169,6 +178,7 @@ function RichField({ node, onPatch }: { node: PickNode; onPatch: (p: VisualPatch
             value={link}
             onChange={(e) => setLink(e.target.value)}
           />
+          <MediaUpload use="file" activity={activity} apply={(url) => setLink(url)} />
           <button
             disabled={!safeAddress(link)}
             onClick={() => {
@@ -235,6 +245,7 @@ export function ElementPanel({
   device,
   patch,
   images,
+  activity,
   content,
 }: {
   node: PickNode;
@@ -243,6 +254,7 @@ export function ElementPanel({
   device: number;
   patch: (p: VisualPatch) => void;
   images: { src: string; alt: string }[];
+  activity: (delta: number) => void;
   content: () => void;
 }) {
   const [state, setState] = useState<(typeof states)[number]>("base"),
@@ -269,7 +281,31 @@ export function ElementPanel({
   return (
     <div className="ve-fields">
       <h3>{node.name}</h3>
-      {textScope && node.canText && <RichField key={node.id} node={node} onPatch={patch} />}
+      {textScope && ["input", "textarea"].includes(node.tag) && (
+        <label>
+          טקסט מנחה בשדה
+          <input
+            value={node.attributes["placeholder"] ?? ""}
+            onChange={(e) => patch({ field: "placeholder", value: e.target.value })}
+          />
+        </label>
+      )}
+      {textScope && ["label", "button", "option"].includes(node.tag) && (
+        <label>
+          תווית הרכיב
+          <input
+            defaultValue={node.value}
+            key={node.id}
+            onBlur={(e) => {
+              if (e.target.value !== node.value)
+                patch({ field: "labelText", value: e.target.value });
+            }}
+          />
+        </label>
+      )}
+      {textScope && node.canText && (
+        <RichField key={node.id} node={node} onPatch={patch} activity={activity} />
+      )}
       {(node.binding || node.tag === "h1") && (
         <button className="ve-link" onClick={content}>
           עריכת שדה התוכן של הפריט
@@ -277,6 +313,14 @@ export function ElementPanel({
       )}
       {textScope && node.tag === "a" && (
         <>
+          {!node.attributes["data-site-key"] && (
+            <MediaUpload
+              key={node.id + scope}
+              use="file"
+              activity={activity}
+              apply={(value) => patch({ field: "href", value })}
+            />
+          )}
           <Address
             key={node.id + node.attributes["href"]}
             name="כתובת הקישור"
@@ -295,6 +339,18 @@ export function ElementPanel({
       )}
       {textScope && ["img", "video"].includes(node.tag) && (
         <>
+          <MediaUpload
+            key={node.id + scope}
+            use={node.tag === "img" ? "image" : "video"}
+            activity={activity}
+            apply={(value, a) =>
+              patch(
+                a && node.tag === "img"
+                  ? { field: "image", value: { ...a.meta, src: value } }
+                  : { field: "src", value },
+              )
+            }
+          />
           <Address
             key={node.id + node.attributes["src"]}
             media
@@ -302,6 +358,24 @@ export function ElementPanel({
             value={node.attributes["src"] ?? ""}
             onApply={(value) => patch({ field: "src", value })}
           />
+          {node.tag === "video" && (
+            <details>
+              <summary>תמונת כיסוי לסרטון</summary>
+              <MediaUpload
+                key={node.id + "poster" + scope}
+                use="image"
+                activity={activity}
+                apply={(value) => patch({ field: "poster", value })}
+              />
+              <Address
+                key={node.id + node.attributes["poster"]}
+                name="כתובת תמונת הכיסוי"
+                media
+                value={node.attributes["poster"] ?? ""}
+                onApply={(value) => patch({ field: "poster", value })}
+              />
+            </details>
+          )}
           {node.tag === "img" && (
             <>
               <label>

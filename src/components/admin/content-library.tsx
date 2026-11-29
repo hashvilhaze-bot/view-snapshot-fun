@@ -40,6 +40,7 @@ import {
 import { coverForArticle } from "@/lib/article-cover";
 import { galleries } from "@/lib/galleries";
 import { ContentFields, SeoFields } from "./content-form";
+import { PageParts } from "./page-parts";
 import { FetchState } from "./operations";
 import ridge from "@/assets/valley-golden.jpg";
 
@@ -273,6 +274,8 @@ function EntryEditor({
 }) {
   const access = usePermissions();
   const [visualPending, setVisualPending] = useState(false);
+  const [inlineLayout, openLayout] = useState(false);
+  const [uploadCount, setUploadCount] = useState(0);
   const [recordId] = useState(() => (id === "new" ? crypto.randomUUID() : id)),
     [form, setForm] = useState<LibraryDoc>(() =>
       copy && entry
@@ -286,7 +289,7 @@ function EntryEditor({
     );
   const [revision, setRevision] = useState(copy ? 0 : (entry?.revision ?? 0)),
     [dirty, setDirty] = useState(copy),
-    [busy, setBusy] = useState(false),
+    [saving, setBusy] = useState(false),
     [note, setNote] = useState(""),
     [failed, setFailed] = useState(false),
     [tab, setTab] = useState(
@@ -294,6 +297,7 @@ function EntryEditor({
         ? "תצוגה מקדימה"
         : initialTab,
     );
+  const busy = saving || uploadCount > 0;
   const isNew = id === "new",
     trashed = !isNew && !!entry?.trashed;
   useBlocker({
@@ -450,9 +454,56 @@ function EntryEditor({
                 />
               </Suspense>
             )}
-            {tab === "תוכן" && <ContentFields kind={kind} doc={form} change={change} />}
+            {tab === "תוכן" && (
+              <>
+                <PageParts
+                  id={isNew ? null : recordId}
+                  kind={kind}
+                  doc={form}
+                  change={(presentation) => change({ ...form, presentation })}
+                  activity={(delta) => setUploadCount((n) => n + delta)}
+                />
+                <ContentFields kind={kind} doc={form} change={change} />
+                {!isNew && access.role !== "content_editor" && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busy || visualPending}
+                      onClick={async () => {
+                        if (dirty) {
+                          try {
+                            await saveBoundContent(form, false);
+                          } catch {
+                            setFailed(true);
+                            setNote("שמירת הטיוטה נכשלה.");
+                            return;
+                          }
+                        }
+                        openLayout(!inlineLayout);
+                      }}
+                    >
+                      {inlineLayout ? "סגירת עריכת המבנה" : "עריכת כל רכיבי העמוד וגרירה על הקנבס"}
+                    </button>
+                    {inlineLayout && (
+                      <Suspense fallback={<p>טוען מבנה…</p>}>
+                        <VisualEditor
+                          embedded
+                          id={recordId}
+                          kind={kind}
+                          doc={form}
+                          pendingChange={setVisualPending}
+                          leave={() => openLayout(false)}
+                          saveContent={saveBoundContent}
+                        />
+                      </Suspense>
+                    )}
+                  </>
+                )}
+              </>
+            )}
             {tab === "קידום ושיתוף" && (
               <SeoFields
+                activity={(delta) => setUploadCount((n) => n + delta)}
                 doc={form}
                 change={change}
                 lockedPath={

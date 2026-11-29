@@ -1,3 +1,4 @@
+import { LivePage } from "@/components/live-page";
 import { Breadcrumbs } from "@/components/content-navigation";
 import { breadcrumbData } from "@/lib/navigation-meta";
 import { managedMeta } from "@/lib/public-meta";
@@ -55,6 +56,10 @@ const ROWS: { label: string; render: (t: Trek) => React.ReactNode; has: (t: Trek
 ];
 
 function ComparePage() {
+  const tree = useNativePage();
+  return <LivePage>{tree}</LivePage>;
+}
+function useNativePage() {
   const { treks } = publishedCatalog(Route.useRouteContext().cms);
   const navigate = useNavigate();
   const [picked, setPicked] = useState<string[]>([]);

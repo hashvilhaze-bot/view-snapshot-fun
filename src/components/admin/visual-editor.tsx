@@ -1,4 +1,15 @@
 import { SlideControls } from "./visual-slides";
+import { PageParts } from "./page-parts";
+import { DragContext, useDropElement } from "./drag-context";
+import { touchDrag } from "./touch-drag";
+import {
+  readDrag,
+  writeDrag,
+  placement,
+  isDescendant,
+  type DragItem,
+  type Placement,
+} from "@/lib/visual-drag";
 import "./visual-editor.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -27,7 +38,6 @@ import {
 } from "lucide-react";
 import type { Kind, LibraryDoc } from "@/lib/library";
 import type { SiteDocument, SiteElement } from "@/lib/site-document";
-import { appPages } from "@/lib/public-address";
 import { renderFragment } from "@/lib/site-html";
 import { visualScene, tagNames, block, type Scene, type PickNode } from "@/lib/visual-scene";
 import {
@@ -42,6 +52,7 @@ import { designRequest, useVisualSession } from "./visual-session";
 import logo from "@/assets/hashvil-haze-logo.png.asset.json";
 type Bundle = { document: SiteDocument; records: Record<string, LayerRecord> };
 type Props = {
+  embedded?: boolean;
   kind: Kind;
   id: string;
   doc: LibraryDoc;
@@ -51,6 +62,7 @@ type Props = {
 };
 const panels = [
   ["מבנה", Layers],
+  ["תוכן", FileText],
   ["הוספה", Plus],
   ["אלמנט", Settings2],
   ["עמוד", FileText],
@@ -104,6 +116,7 @@ export function VisualEditor(props: Props) {
   return <Workspace {...props} bundle={bundle} />;
 }
 function Workspace({
+  embedded = false,
   kind,
   id,
   doc,
@@ -113,15 +126,64 @@ function Workspace({
   saveContent,
 }: Props & { bundle: Bundle }) {
   const [designPending, setDesignPending] = useState(false),
-    [boundPending, setBoundPending] = useState(false);
+    [contentPending, setBoundPending] = useState(false),
+    [savingParts, setSavingParts] = useState(false),
+    [uploads, setUploads] = useState(0);
+  const boundPending = contentPending || savingParts || uploads > 0;
+  const uploadActivity = useCallback((delta: number) => setUploads((n) => n + delta), []);
+  const [editedDoc, editDoc] = useState(doc),
+    [contentNote, notifyContent] = useState(""),
+    [part, openPart] = useState("");
   useEffect(() => {
-    pendingChange(designPending || boundPending);
+    editDoc(doc);
+  }, [doc]);
+  const partsDirty = editedDoc !== doc;
+  async function persistParts(publish: boolean) {
+    if (boundPending || (publish && !window.confirm("לפרסם את תוכן העמוד?"))) return;
+    setSavingParts(true);
+    try {
+      await saveContent(editedDoc, publish);
+      notifyContent(publish ? "תוכן העמוד פורסם" : "טיוטת התוכן נשמרה");
+    } catch (error) {
+      notifyContent(error instanceof Error ? error.message : "השמירה נכשלה. השינויים עדיין בעורך.");
+    } finally {
+      setSavingParts(false);
+    }
+  }
+  const [previewDoc, setPreviewDoc] = useState<SiteDocument | null>(null);
+  useEffect(() => {
+    if (!partsDirty) {
+      setPreviewDoc(null);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      designRequest<Bundle>(
+        "site-doc",
+        { id, kind, doc: editedDoc, visual: true },
+        controller.signal,
+      )
+        .then((result) => {
+          if (!controller.signal.aborted) setPreviewDoc(result.document);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted)
+            notifyContent("התצוגה המקדימה לא התעדכנה. השינויים עדיין בעורך.");
+        });
+    }, 350);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [partsDirty, id, kind, editedDoc]);
+  const baseDocument = (partsDirty && previewDoc) || bundle.document;
+  useEffect(() => {
+    pendingChange(designPending || boundPending || partsDirty);
     return () => pendingChange(false);
-  }, [designPending, boundPending, pendingChange]);
+  }, [designPending, boundPending, pendingChange, partsDirty]);
   const session = useVisualSession(id, bundle.records, setDesignPending),
-    legacy = appPages.has(bundle.document.path),
     pageScope = "page:" + id;
-  const [scope, setScope] = useState(legacy ? "part:footer" : pageScope),
+  const [scope, setScope] = useState(pageScope),
     [selected, select] = useState<string | null>(null),
     [tab, setTab] = useState<string>("מבנה"),
     [device, setDevice] = useState(1440),
@@ -157,10 +219,10 @@ function Workspace({
     [ops, scope, session.records],
   );
   const scene = useMemo(
-    () => visualScene(bundle.document, id, kind, layers, true),
-    [bundle.document, id, kind, layers],
+    () => visualScene(baseDocument, id, kind, layers, true),
+    [baseDocument, id, kind, layers],
   );
-  const rootId = Object.values(scene.nodes).find((n) => n.tag === (legacy ? "footer" : "main"))?.id;
+  const rootId = Object.values(scene.nodes).find((n) => n.tag === "main")?.id;
   const chosen = selected ? scene.nodes[selected] : undefined;
   const node =
     chosen ??
@@ -177,13 +239,14 @@ function Workspace({
     return [...seen.values()];
   }, [scene]);
   useEffect(() => {
+    if (embedded) return;
     const before = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     workspace.current?.focus();
     return () => {
       document.body.style.overflow = before;
     };
-  }, []);
+  }, [embedded]);
   const selectNode = useCallback(
     (key: string) => {
       let pick = scene.nodes[key];
@@ -199,12 +262,27 @@ function Workspace({
         ancestor = parent.parent;
       }
       const keys = Object.keys(pick.addresses);
-      if (legacy && keys.includes(pageScope)) return;
       select(key);
-      setTab("אלמנט");
+      let hit = scene.nodes[key];
+      let group: string | undefined;
+      while (hit && !group) {
+        group =
+          hit.attributes["data-content-control"] ||
+          hit.attributes["data-editor-photo"] ||
+          (hit.tag === "form"
+            ? "form"
+            : hit.attributes["class"]?.split(" ").includes("site-faq")
+              ? "faq"
+              : undefined);
+        hit = hit.parent ? scene.nodes[hit.parent] : undefined;
+      }
+      if (group && keys.includes(pageScope)) {
+        openPart(group);
+        setTab("תוכן");
+      } else setTab("אלמנט");
       if (!keys.includes(scope)) setScope(keys[0]!);
     },
-    [scene, scope, legacy, pageScope, boundPending],
+    [scene, scope, pageScope, boundPending],
   );
   function chooseScope(next: string) {
     if (boundPending) return;
@@ -228,12 +306,37 @@ function Workspace({
     }
   }, [scene]);
   const edit = (op: VisualOp) => {
-    if (boundPending) return;
+    if (contentPending) return;
     if (op.op === "copy" || op.op === "insert") added.current = op.seed;
     session.edit(scope, op);
   };
   const gallery = node?.galleryOwner ? scene.nodes[node.galleryOwner] : undefined;
   const target = node?.addresses[scope];
+  function dropElement(item: DragItem, id: string, place: Placement) {
+    const dest = scene.nodes[id],
+      to = dest?.addresses[scope];
+    if (!dest || !to || boundPending) return;
+    if (!dest.parent && place !== "inside") place = "inside";
+    if ("node" in item) {
+      const source = scene.nodes[item.node];
+      if (
+        !source?.canMove ||
+        !source.addresses[scope] ||
+        isDescendant(dest, source.id, scene.nodes)
+      )
+        return;
+      edit({ op: "move", target: source.addresses[scope]!, to, by: place });
+      select(source.id);
+    } else
+      edit({
+        op: "insert",
+        target: to,
+        seed: crypto.randomUUID(),
+        kind: item.kind,
+        place,
+        ...(item.source ? { source: item.source } : {}),
+      });
+  }
   const patch = (p: VisualPatch) => {
     if (target) edit({ op: "edit", target, patch: p });
   };
@@ -261,7 +364,7 @@ function Workspace({
         setPublish(false);
         return;
       }
-      if (e.key !== "Tab") return;
+      if (e.key !== "Tab" || (embedded && !publish)) return;
       const region = publish ? (root.querySelector(".ve-dialog") ?? root) : root;
       const controls = Array.from(
         region.querySelectorAll<HTMLElement>(
@@ -280,147 +383,256 @@ function Workspace({
     };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [publish]);
+  }, [publish, embedded]);
   function leaveEditor(tab: string) {
-    if (!session.pending && !boundPending) leave(tab);
+    if (
+      !session.pending &&
+      !boundPending &&
+      (!partsDirty || window.confirm("לצאת בלי לשמור את שינויי התוכן?"))
+    )
+      leave(tab);
   }
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="ve-workspace"
-      ref={workspace}
-      tabIndex={-1}
-      dir="rtl"
-      aria-label="עורך ויזואלי"
-    >
-      <header className="ve-top">
-        <button
-          type="button"
-          className="ve-exit"
-          disabled={session.pending || boundPending}
-          onClick={() => leaveEditor("תצוגה מקדימה")}
-          aria-label="חזרה לניהול הפריט"
-        >
-          <ArrowRight size={19} />
-        </button>
-        <img src={logo.url} alt="השביל הזה" />
-        <div className="ve-title">
-          <span>עורך ויזואלי</span>
-          <h2>{doc.title}</h2>
-        </div>
-        <div className="ve-devices" aria-label="רוחב משטח העריכה">
-          {(
-            [
-              [1440, Monitor, "מחשב"],
-              [1024, Tablet, "טאבלט"],
-              [390, Smartphone, "נייד"],
-            ] as const
-          ).map(([w, Icon, label]) => (
-            <button
-              type="button"
-              key={w}
-              aria-label={label}
-              title={label + " · " + w}
-              aria-pressed={device === w}
-              onClick={() => setDevice(w)}
-            >
-              <Icon size={18} />
-            </button>
-          ))}
-        </div>
-        <div className="ve-actions">
+    <DragContext.Provider value={dropElement}>
+      <div
+        role={embedded ? "region" : "dialog"}
+        aria-modal={embedded ? undefined : true}
+        className={"ve-workspace" + (embedded ? " ve-inline" : "")}
+        ref={workspace}
+        tabIndex={-1}
+        dir="rtl"
+        aria-label="עורך ויזואלי"
+      >
+        <header className="ve-top">
           <button
-            title="ביטול פעולה"
-            aria-label="ביטול פעולה"
-            disabled={!history?.past.length || session.busy}
-            onClick={() => session.travel(scope, true)}
+            type="button"
+            className="ve-exit"
+            disabled={session.pending || boundPending}
+            onClick={() => leaveEditor("תצוגה מקדימה")}
+            aria-label="חזרה לניהול הפריט"
           >
-            <Undo2 size={18} />
+            <ArrowRight size={19} />
           </button>
-          <button
-            title="ביצוע מחדש"
-            aria-label="ביצוע מחדש"
-            disabled={!history?.future.length || session.busy}
-            onClick={() => session.travel(scope, false)}
-          >
-            <Redo2 size={18} />
-          </button>
-          <button
-            className="ve-save"
-            disabled={!session.local[scope] || session.busy}
-            onClick={() => void session.send("draft", scope)}
-          >
-            שמירת טיוטה
-          </button>
-          <button
-            className="ve-publish"
-            disabled={
-              boundPending ||
-              session.busy ||
-              (!session.local[scope] && record.revision === (record.live ?? 0))
-            }
-            onClick={() => setPublish(true)}
-          >
-            פרסום
-          </button>
-        </div>
-      </header>
-      <div className="ve-layout">
-        <aside className="ve-inspector">
-          <div className="ve-tabs" role="group" aria-label="כלי עריכה">
-            {panels.map(([label, Icon]) => (
+          <img src={logo.url} alt="השביל הזה" />
+          <div className="ve-title">
+            <span>עורך ויזואלי</span>
+            <h2>{doc.title}</h2>
+          </div>
+          <div className="ve-devices" aria-label="רוחב משטח העריכה">
+            {(
+              [
+                [1440, Monitor, "מחשב"],
+                [1024, Tablet, "טאבלט"],
+                [390, Smartphone, "נייד"],
+              ] as const
+            ).map(([w, Icon, label]) => (
               <button
-                disabled={boundPending}
-                key={label}
-                aria-pressed={tab === label}
-                onClick={() => setTab(label)}
+                type="button"
+                key={w}
+                aria-label={label}
+                title={label + " · " + w}
+                aria-pressed={device === w}
+                onClick={() => setDevice(w)}
               >
-                <Icon size={17} />
-                {label}
+                <Icon size={18} />
               </button>
             ))}
           </div>
-          <div className="ve-panel">
-            <label className="ve-scope">
-              <Layers size={15} /> היקף העריכה
-              <select
-                aria-label="היקף העריכה"
-                disabled={boundPending}
-                value={scope}
-                onChange={(e) => chooseScope(e.target.value)}
-              >
-                {Object.keys(session.records)
-                  .filter(
-                    (k) =>
-                      (!legacy || k.startsWith("part:") || k.startsWith("card:")) &&
-                      Object.values(scene.nodes).some((n) => n.addresses[k]),
-                  )
-                  .map((k) => (
-                    <option key={k} value={k}>
-                      {scopeName(k)}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            {tab === "מבנה" && (
-              <>
-                <h3>מבנה העמוד</h3>
-                <div className="ve-tree">
-                  {scene.roots.map((k) => (
-                    <Tree
-                      key={k}
+          <div className="ve-actions">
+            <button
+              title="ביטול פעולה"
+              aria-label="ביטול פעולה"
+              disabled={!history?.past.length || session.busy}
+              onClick={() => session.travel(scope, true)}
+            >
+              <Undo2 size={18} />
+            </button>
+            <button
+              title="ביצוע מחדש"
+              aria-label="ביצוע מחדש"
+              disabled={!history?.future.length || session.busy}
+              onClick={() => session.travel(scope, false)}
+            >
+              <Redo2 size={18} />
+            </button>
+            <button
+              className="ve-save"
+              title={tab === "תוכן" ? "שמירת טיוטת התוכן" : "שמירת טיוטת העיצוב"}
+              disabled={
+                tab === "תוכן" ? boundPending || !partsDirty : !session.local[scope] || session.busy
+              }
+              onClick={() =>
+                tab === "תוכן" ? void persistParts(false) : void session.send("draft", scope)
+              }
+            >
+              שמירת טיוטה
+            </button>
+            <button
+              className="ve-publish"
+              title={tab === "תוכן" ? "פרסום תוכן העמוד" : "פרסום העיצוב"}
+              disabled={
+                boundPending ||
+                session.busy ||
+                (tab !== "תוכן" && !session.local[scope] && record.revision === (record.live ?? 0))
+              }
+              onClick={() => (tab === "תוכן" ? void persistParts(true) : setPublish(true))}
+            >
+              פרסום
+            </button>
+          </div>
+        </header>
+        <div className="ve-layout">
+          <aside className="ve-inspector">
+            <div className="ve-tabs" role="group" aria-label="כלי עריכה">
+              {panels.map(([label, Icon]) => (
+                <button
+                  disabled={boundPending}
+                  key={label}
+                  aria-pressed={tab === label}
+                  onClick={() => setTab(label)}
+                >
+                  <Icon size={17} />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="ve-panel">
+              <label className="ve-scope">
+                <Layers size={15} /> היקף העריכה
+                <select
+                  aria-label="היקף העריכה"
+                  disabled={boundPending}
+                  value={scope}
+                  onChange={(e) => chooseScope(e.target.value)}
+                >
+                  {Object.keys(session.records)
+                    .filter((k) => Object.values(scene.nodes).some((n) => n.addresses[k]))
+                    .map((k) => (
+                      <option key={k} value={k}>
+                        {scopeName(k)}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              {tab === "תוכן" && (
+                <>
+                  <h3>תוכן העמוד</h3>
+                  <PageParts
+                    id={id}
+                    kind={kind}
+                    doc={editedDoc}
+                    section={part}
+                    activity={uploadActivity}
+                    change={(presentation) => editDoc({ ...editedDoc, presentation })}
+                  />
+                  <div className="ve-tool-group">
+                    <button
+                      disabled={!partsDirty || boundPending}
+                      onClick={() => void persistParts(false)}
+                    >
+                      שמירת תוכן כטיוטה
+                    </button>
+                    <button disabled={boundPending} onClick={() => void persistParts(true)}>
+                      פרסום תוכן העמוד
+                    </button>
+                  </div>
+                  <small role="status">{contentNote}</small>
+                </>
+              )}
+              {tab === "מבנה" && (
+                <>
+                  <h3>מבנה העמוד</h3>
+                  <div className="ve-tree">
+                    {scene.roots.map((k) => (
+                      <Tree key={k} scene={scene} id={k} choose={treePick} selected={node?.id} />
+                    ))}
+                  </div>
+                  {node && target && (
+                    <Structure
                       scene={scene}
-                      id={k}
-                      choose={treePick}
-                      selected={node?.id}
-                      legacy={legacy}
+                      scope={scope}
+                      node={node}
+                      patch={patch}
+                      action={(op) => {
+                        edit(op);
+                        if (op.op === "remove") {
+                          select(null);
+                          setTab("מבנה");
+                        }
+                      }}
+                      target={target}
                     />
-                  ))}
-                </div>
-                {node && target && (
-                  <Structure
+                  )}
+                </>
+              )}
+              {tab === "הוספה" && node && (
+                <Library
+                  scene={scene}
+                  scope={scope}
+                  node={node}
+                  frame={frame}
+                  insert={(op) => {
+                    edit(op);
+                    const seed = op.op === "insert" ? op.seed : "";
+                    if (seed) setTab("מבנה");
+                  }}
+                />
+              )}
+              {tab === "אלמנט" && node && target && (
+                <>
+                  {scope === pageScope && (node.tag === "h1" || node.binding === "summary") && (
+                    <BoundField
+                      key={node.id}
+                      doc={editedDoc}
+                      field={node.tag === "h1" ? "title" : "summary"}
+                      pending={setBoundPending}
+                      save={saveContent}
+                    />
+                  )}
+                  <ElementPanel
                     node={node}
+                    scope={scope}
+                    ops={ops}
+                    device={device}
+                    patch={patch}
+                    images={images}
+                    activity={uploadActivity}
+                    content={() => leaveEditor("תוכן")}
+                  />
+                  {scope === pageScope && (
+                    <button
+                      type="button"
+                      className="ve-link"
+                      onClick={() => {
+                        openPart(
+                          node.attributes["data-content-control"] ||
+                            node.attributes["data-editor-photo"] ||
+                            (node.tag === "form" ? "form" : node.tag === "img" ? "cover" : "faq"),
+                        );
+                        setTab("תוכן");
+                      }}
+                    >
+                      תמונה ראשית, גלריה, שאלות וטפסים
+                    </button>
+                  )}
+                  {scope === pageScope && gallery?.slides && (
+                    <SlideControls
+                      activity={uploadActivity}
+                      slides={gallery.slides}
+                      save={(value) =>
+                        edit({
+                          op: "edit",
+                          target: gallery.addresses[scope]!,
+                          patch: { field: "slides", value },
+                        })
+                      }
+                    />
+                  )}
+                  <Structure
+                    scene={scene}
+                    scope={scope}
+                    node={node}
+                    target={target}
                     patch={patch}
                     action={(op) => {
                       edit(op);
@@ -429,279 +641,226 @@ function Workspace({
                         setTab("מבנה");
                       }
                     }}
-                    target={target}
                   />
-                )}
-              </>
-            )}
-            {tab === "הוספה" && node && (
-              <Library
-                scene={scene}
-                scope={scope}
-                node={node}
-                frame={frame}
-                insert={(op) => {
-                  edit(op);
-                  const seed = op.op === "insert" ? op.seed : "";
-                  if (seed) setTab("מבנה");
-                }}
-              />
-            )}
-            {tab === "אלמנט" && node && target && (
-              <>
-                {scope === pageScope && (node.tag === "h1" || node.binding === "summary") && (
-                  <BoundField
-                    key={node.id}
-                    doc={doc}
-                    field={node.tag === "h1" ? "title" : "summary"}
-                    pending={setBoundPending}
-                    save={saveContent}
-                  />
-                )}
-                <ElementPanel
-                  node={node}
-                  scope={scope}
-                  ops={ops}
-                  device={device}
-                  patch={patch}
-                  images={images}
-                  content={() => leaveEditor("תוכן")}
-                />
-                {scope === pageScope && gallery?.slides && (
-                  <SlideControls
-                    slides={gallery.slides}
-                    save={(value) =>
-                      edit({
-                        op: "edit",
-                        target: gallery.addresses[scope]!,
-                        patch: { field: "slides", value },
-                      })
-                    }
-                  />
-                )}
-                <Structure
-                  node={node}
-                  target={target}
-                  patch={patch}
-                  action={(op) => {
-                    edit(op);
-                    if (op.op === "remove") {
-                      select(null);
-                      setTab("מבנה");
-                    }
-                  }}
-                />
-              </>
-            )}
-            {tab === "עמוד" && (
-              <>
-                <h3>הגדרות העמוד</h3>
-                <dl className="ve-data">
-                  <dt>כותרת</dt>
-                  <dd>{doc.title}</dd>
-                  <dt>כתובת</dt>
-                  <dd dir="ltr">{doc.path}</dd>
-                  <dt>תבנית</dt>
-                  <dd>{bundle.document.template}</dd>
-                </dl>
-                <button
-                  className="ve-link"
-                  disabled={session.pending}
-                  onClick={() => leaveEditor("תוכן")}
-                >
-                  עריכת שם ותוכן העמוד
-                </button>
-                <button
-                  className="ve-link"
-                  disabled={session.pending}
-                  onClick={() => leaveEditor("קידום ושיתוף")}
-                >
-                  עריכת כתובת, SEO ושיתוף
-                </button>
-                <button
-                  className="ve-link"
-                  onClick={() => {
-                    const main = scene.roots.find((k) => scene.nodes[k]?.tag === "main");
-                    if (main && !legacy) treePick(main);
-                  }}
-                  disabled={legacy}
-                >
-                  עיצוב רקע העמוד
-                </button>
-                <h4>חלקים משותפים</h4>
-                {!legacy && rootId && (
-                  <div className="ve-fields">
-                    {(["header", "mobile", "footer"] as const).map((part) => {
-                      const pageOps = session.local[pageScope] ?? session.records[pageScope]!.draft;
-                      const recent = pageOps
-                        .slice()
-                        .reverse()
-                        .find(
-                          (v) =>
-                            v.op === "edit" &&
-                            v.patch.field === "part" &&
-                            v.patch.value.part === part,
-                        );
-                      const variant =
-                        recent?.op === "edit" && recent.patch.field === "part"
-                          ? recent.patch.value.variant
-                          : "inherit";
-                      return (
-                        <label key={part}>
-                          {
-                            {
-                              header: "כותרת עליונה בעמוד",
-                              mobile: "תפריט נייד בעמוד",
-                              footer: "פוטר בעמוד",
-                            }[part]
-                          }
-                          <select
-                            value={variant}
-                            onChange={(e) => {
-                              setScope(pageScope);
-                              session.edit(pageScope, {
-                                op: "edit",
-                                target: scene.nodes[rootId]!.addresses[pageScope]!,
-                                patch: {
-                                  field: "part",
-                                  value: {
-                                    part,
-                                    variant: e.target.value as "inherit" | "compact" | "hidden",
-                                  },
-                                },
-                              });
-                            }}
-                          >
-                            <option value="inherit">עיצוב האתר</option>
-                            <option value="compact">תצוגה מקוצרת</option>
-                            <option value="hidden">מוסתר בעמוד הזה</option>
-                          </select>
-                        </label>
-                      );
-                    })}
-                  </div>
-                )}
-                {["part:header", "part:menu", "part:footer"].map((k) => (
+                </>
+              )}
+              {tab === "עמוד" && (
+                <>
+                  <h3>הגדרות העמוד</h3>
+                  <dl className="ve-data">
+                    <dt>כותרת</dt>
+                    <dd>{doc.title}</dd>
+                    <dt>כתובת</dt>
+                    <dd dir="ltr">{doc.path}</dd>
+                    <dt>תבנית</dt>
+                    <dd>{bundle.document.template}</dd>
+                  </dl>
                   <button
-                    key={k}
-                    className="ve-part"
+                    className="ve-link"
+                    disabled={session.pending}
+                    onClick={() => leaveEditor("תוכן")}
+                  >
+                    עריכת שם ותוכן העמוד
+                  </button>
+                  <button
+                    className="ve-link"
+                    disabled={session.pending}
+                    onClick={() => leaveEditor("קידום ושיתוף")}
+                  >
+                    עריכת כתובת, SEO ושיתוף
+                  </button>
+                  <button
+                    className="ve-link"
                     onClick={() => {
-                      chooseScope(k);
-                      setTab("אלמנט");
+                      const main = scene.roots.find((k) => scene.nodes[k]?.tag === "main");
+                      if (main) treePick(main);
                     }}
                   >
-                    <PanelTop size={16} />
-                    {scopeName(k)}
-                    <ChevronLeft size={14} />
+                    עיצוב רקע העמוד
                   </button>
-                ))}
-                <h4>גרסאות עיצוב</h4>
-                {record.history.length ? (
-                  record.history.map((h) => (
-                    <div className="ve-version" key={h.revision}>
-                      <span>
-                        גרסה {h.revision} · {h.action === "publish" ? "פרסום" : "טיוטה"}
-                      </span>
-                      <button
-                        disabled={session.busy || session.pending || record.revision === h.revision}
-                        onClick={() => void session.send("restore", scope, h.revision)}
-                      >
-                        שחזור לטיוטה
-                      </button>
+                  <h4>חלקים משותפים</h4>
+                  {rootId && (
+                    <div className="ve-fields">
+                      {(["header", "mobile", "footer"] as const).map((part) => {
+                        const pageOps =
+                          session.local[pageScope] ?? session.records[pageScope]!.draft;
+                        const recent = pageOps
+                          .slice()
+                          .reverse()
+                          .find(
+                            (v) =>
+                              v.op === "edit" &&
+                              v.patch.field === "part" &&
+                              v.patch.value.part === part,
+                          );
+                        const variant =
+                          recent?.op === "edit" && recent.patch.field === "part"
+                            ? recent.patch.value.variant
+                            : "inherit";
+                        return (
+                          <label key={part}>
+                            {
+                              {
+                                header: "כותרת עליונה בעמוד",
+                                mobile: "תפריט נייד בעמוד",
+                                footer: "פוטר בעמוד",
+                              }[part]
+                            }
+                            <select
+                              value={variant}
+                              onChange={(e) => {
+                                setScope(pageScope);
+                                session.edit(pageScope, {
+                                  op: "edit",
+                                  target: scene.nodes[rootId]!.addresses[pageScope]!,
+                                  patch: {
+                                    field: "part",
+                                    value: {
+                                      part,
+                                      variant: e.target.value as "inherit" | "compact" | "hidden",
+                                    },
+                                  },
+                                });
+                              }}
+                            >
+                              <option value="inherit">עיצוב האתר</option>
+                              <option value="compact">תצוגה מקוצרת</option>
+                              <option value="hidden">מוסתר בעמוד הזה</option>
+                            </select>
+                          </label>
+                        );
+                      })}
                     </div>
-                  ))
-                ) : (
-                  <p>הגרסה הראשונה תופיע אחרי השמירה.</p>
-                )}
-              </>
-            )}
-          </div>
-        </aside>
-        <section className="ve-stage">
-          <div className="ve-stage-head">
-            <span>
-              <Eye size={16} /> תצוגת עריכה
-            </span>
-            <bdi>{device} px</bdi>
-          </div>
-          <VisualFrame
-            base={bundle.document}
-            scene={scene}
-            selected={node?.id ?? null}
-            device={device}
-            select={selectNode}
-            frameRef={frame}
-          />
-          <div className="ve-status" role={session.error ? "alert" : "status"}>
-            <span>
-              <Check size={15} />
-              {session.busy
-                ? "שומרים…"
-                : session.message ||
-                  (record.revision === 0
-                    ? "העיצוב הקיים באתר"
-                    : record.live === record.revision
-                      ? "גרסה מפורסמת"
-                      : "טיוטה שמורה")}
-            </span>
-            <span>{scopeName(scope)}</span>
-          </div>
-          {session.error && (
-            <div className="ve-conflict">
-              <button onClick={() => void session.send("draft", scope)}>ניסיון שמירה נוסף</button>
-              <button onClick={() => void session.refresh(scope, true)}>
-                טעינת הגרסה העדכנית ושמירת העריכה שלי במסך
-              </button>
-              <button
-                onClick={() => {
-                  if (window.confirm("לוותר על העריכה המקומית ולטעון את הגרסה השמורה?"))
-                    void session.refresh(scope, false);
-                }}
-              >
-                חזרה לגרסה השמורה
-              </button>
-            </div>
-          )}
-        </section>
-      </div>
-      {publish && (
-        <div className="ve-shade">
-          <section role="dialog" aria-modal="true" aria-label="פרסום העיצוב" className="ve-dialog">
-            <Globe size={24} />
-            <h3>פרסום העיצוב</h3>
-            <p>השינוי יחול על {impact}.</p>
-            {impactPages ? (
-              <details>
-                <summary>{impactPages.length} עמודים מחוברים</summary>
-                <ul>
-                  {impactPages.map((p) => (
-                    <li key={p.path}>{p.title}</li>
+                  )}
+                  {["part:header", "part:menu", "part:footer"].map((k) => (
+                    <button
+                      key={k}
+                      className="ve-part"
+                      onClick={() => {
+                        chooseScope(k);
+                        setTab("אלמנט");
+                      }}
+                    >
+                      <PanelTop size={16} />
+                      {scopeName(k)}
+                      <ChevronLeft size={14} />
+                    </button>
                   ))}
-                </ul>
-              </details>
-            ) : (
-              <small role="status">
-                {impactError ? "רשימת העמודים לא נטענה" : "בודקים אילו עמודים מחוברים…"}
-              </small>
-            )}
-            <div>
-              <button autoFocus onClick={() => setPublish(false)}>
-                חזרה לעריכה
-              </button>
-              <button
-                className="ve-publish"
-                onClick={() => {
-                  setPublish(false);
-                  void session.send("publish", scope);
-                }}
-              >
-                אישור פרסום
-              </button>
+                  <h4>גרסאות עיצוב</h4>
+                  {record.history.length ? (
+                    record.history.map((h) => (
+                      <div className="ve-version" key={h.revision}>
+                        <span>
+                          גרסה {h.revision} · {h.action === "publish" ? "פרסום" : "טיוטה"}
+                        </span>
+                        <button
+                          disabled={
+                            session.busy || session.pending || record.revision === h.revision
+                          }
+                          onClick={() => void session.send("restore", scope, h.revision)}
+                        >
+                          שחזור לטיוטה
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <p>הגרסה הראשונה תופיע אחרי השמירה.</p>
+                  )}
+                </>
+              )}
             </div>
+          </aside>
+          <section className="ve-stage">
+            <div className="ve-stage-head">
+              <span>
+                <Eye size={16} /> תצוגת עריכה
+              </span>
+              <bdi>{device} px</bdi>
+            </div>
+            <VisualFrame
+              base={baseDocument}
+              scene={scene}
+              selected={node?.id ?? null}
+              device={device}
+              select={selectNode}
+              frameRef={frame}
+            />
+            <div className="ve-status" role={session.error ? "alert" : "status"}>
+              <span>
+                <Check size={15} />
+                {session.busy
+                  ? "שומרים…"
+                  : session.message ||
+                    (record.revision === 0
+                      ? "העיצוב הקיים באתר"
+                      : record.live === record.revision
+                        ? "גרסה מפורסמת"
+                        : "טיוטה שמורה")}
+              </span>
+              <span>{scopeName(scope)}</span>
+            </div>
+            {session.error && (
+              <div className="ve-conflict">
+                <button onClick={() => void session.send("draft", scope)}>ניסיון שמירה נוסף</button>
+                <button onClick={() => void session.refresh(scope, true)}>
+                  טעינת הגרסה העדכנית ושמירת העריכה שלי במסך
+                </button>
+                <button
+                  onClick={() => {
+                    if (window.confirm("לוותר על העריכה המקומית ולטעון את הגרסה השמורה?"))
+                      void session.refresh(scope, false);
+                  }}
+                >
+                  חזרה לגרסה השמורה
+                </button>
+              </div>
+            )}
           </section>
         </div>
-      )}
-    </div>
+        {publish && (
+          <div className="ve-shade">
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-label="פרסום העיצוב"
+              className="ve-dialog"
+            >
+              <Globe size={24} />
+              <h3>פרסום העיצוב</h3>
+              <p>השינוי יחול על {impact}.</p>
+              {impactPages ? (
+                <details>
+                  <summary>{impactPages.length} עמודים מחוברים</summary>
+                  <ul>
+                    {impactPages.map((p) => (
+                      <li key={p.path}>{p.title}</li>
+                    ))}
+                  </ul>
+                </details>
+              ) : (
+                <small role="status">
+                  {impactError ? "רשימת העמודים לא נטענה" : "בודקים אילו עמודים מחוברים…"}
+                </small>
+              )}
+              <div>
+                <button autoFocus onClick={() => setPublish(false)}>
+                  חזרה לעריכה
+                </button>
+                <button
+                  className="ve-publish"
+                  onClick={() => {
+                    setPublish(false);
+                    void session.send("publish", scope);
+                  }}
+                >
+                  אישור פרסום
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+      </div>
+    </DragContext.Provider>
   );
 }
 function BoundField({
@@ -776,16 +935,15 @@ function Tree({
   id,
   selected,
   choose,
-  legacy,
 }: {
   scene: Scene;
   id: string;
   selected: string | undefined;
   choose: (k: string) => void;
-  legacy: boolean;
 }) {
   const n = scene.nodes[id]!,
     main = n.tag === "main";
+  const drop = useDropElement();
   const [open, setOpen] = useState(main);
   useEffect(() => {
     let at = selected;
@@ -798,10 +956,34 @@ function Tree({
       at = parent ?? undefined;
     }
   }, [selected, scene, id]);
-  if (main && legacy) return <p>את תוכן כלי התכנון עורכים בלשונית תוכן.</p>;
   return (
     <div className="ve-branch">
-      <div>
+      <div
+        data-layer-id={id}
+        draggable={n.canMove}
+        onDragStart={(e) => {
+          writeDrag(e, { node: id });
+          e.stopPropagation();
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          e.currentTarget.dataset["drop"] = placement(
+            n,
+            e.currentTarget.getBoundingClientRect(),
+            e.clientY,
+          );
+        }}
+        onDragLeave={(e) => delete e.currentTarget.dataset["drop"]}
+        onDrop={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          delete e.currentTarget.dataset["drop"];
+          const item = readDrag(e.dataTransfer);
+          if (item)
+            drop(item, id, placement(n, e.currentTarget.getBoundingClientRect(), e.clientY));
+        }}
+      >
         <button
           title={open ? "כיווץ" : "הרחבה"}
           disabled={!n.children.length}
@@ -810,6 +992,17 @@ function Tree({
         >
           {open ? <ChevronDown size={14} /> : <ChevronLeft size={14} />}
         </button>
+        {n.canMove && (
+          <button
+            className="ve-touch-grip"
+            type="button"
+            aria-label={"גרירת " + n.name}
+            title="גרירה"
+            onPointerDown={(e) => touchDrag(e, { node: id }, scene, drop)}
+          >
+            ⠿
+          </button>
+        )}
         <button aria-current={selected === id ? "true" : undefined} onClick={() => choose(id)}>
           {n.name}
           {n.name !== tagNames[n.tag] && <small>{tagNames[n.tag]}</small>}
@@ -817,25 +1010,79 @@ function Tree({
       </div>
       {open &&
         n.children.map((k) => (
-          <Tree key={k} scene={scene} id={k} choose={choose} selected={selected} legacy={legacy} />
+          <Tree key={k} scene={scene} id={k} choose={choose} selected={selected} />
         ))}
     </div>
   );
 }
 function Structure({
+  scene,
+  scope,
   node,
   target,
   patch,
   action,
 }: {
+  scene: Scene;
+  scope: string;
   node: PickNode;
   target: string;
   patch: (p: VisualPatch) => void;
   action: (o: VisualOp) => void;
 }) {
+  const drop = useDropElement(),
+    [to, chooseTo] = useState(""),
+    [where, put] = useState<Placement>("inside");
+  const destinations = node.canMove
+    ? Object.values(scene.nodes).filter(
+        (d) =>
+          d.addresses[scope] &&
+          !isDescendant(d, node.id, scene.nodes) &&
+          (where === "inside" ? d.canInsert : !!d.parent),
+      )
+    : [];
   return (
     <details className="ve-structure" key={node.id}>
       <summary>פעולות במבנה</summary>
+      {node.canMove && (
+        <div className="cms-meta">
+          <label>
+            מיקום ביחס ליעד
+            <select
+              value={where}
+              onChange={(e) => {
+                put(e.target.value as Placement);
+                chooseTo("");
+              }}
+            >
+              <option value="inside">בתוך האזור</option>
+              <option value="before">לפני הרכיב</option>
+              <option value="after">אחרי הרכיב</option>
+            </select>
+          </label>
+          <label>
+            יעד להעברה
+            <select value={to} onChange={(e) => chooseTo(e.target.value)}>
+              <option value="">בחירת יעד</option>
+              {destinations.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            disabled={!to}
+            onClick={() => {
+              drop({ node: node.id }, to, where);
+              chooseTo("");
+            }}
+          >
+            העברת הרכיב
+          </button>
+        </div>
+      )}
       <label>
         שם במבנה
         <input
@@ -952,6 +1199,7 @@ function Library({
 }) {
   const [query, search] = useState(""),
     [level, filter] = useState("אלמנטים");
+  const drop = useDropElement();
   const target = node.addresses[scope];
   const container = node.canInsert,
     place = container ? "inside" : "after";
@@ -1034,7 +1282,14 @@ function Library({
               (!kind.startsWith("menu") || scope === "part:menu"),
           )
           .map(([kind, label]) => (
-            <button disabled={!enabled} key={kind} onClick={() => add(kind, level)}>
+            <button
+              draggable
+              onDragStart={(e) => writeDrag(e, { kind })}
+              onPointerDown={(e) => touchDrag(e, { kind }, scene, drop)}
+              aria-disabled={!enabled}
+              key={kind}
+              onClick={() => enabled && add(kind, level)}
+            >
               <Miniature
                 model={scene.doc}
                 title={label}
@@ -1055,6 +1310,8 @@ function Library({
               <button
                 disabled={!enabled}
                 key={o.id}
+                draggable
+                onDragStart={(e) => writeDrag(e, { kind: "container", source: o.addresses[scope] })}
                 onClick={() => add("container", level, o.addresses[scope])}
               >
                 <Miniature

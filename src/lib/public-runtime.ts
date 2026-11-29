@@ -155,6 +155,8 @@ document.addEventListener("click", (e) => {
   dialog.querySelector<HTMLElement>("[data-close-popup]")?.focus();
 });
 navigation();
+if (document.querySelector("[data-managed-form]"))
+  void import("./public-form").then((m) => m.bindPageForms());
 all(document, ".p-hero-slides").forEach(slides);
 all(document, ".route-interactive").forEach(itinerary);
 all(document, ".hub-filters button").forEach(

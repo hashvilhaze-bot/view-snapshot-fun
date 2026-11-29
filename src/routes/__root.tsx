@@ -1,6 +1,9 @@
 import { loadManagedChrome } from "@/lib/visual-chrome";
 import { appPages } from "@/lib/public-address";
 import { ManagedHeader } from "@/components/managed-header";
+import { ManagedForm } from "@/components/managed-form";
+import { LivePageParts } from "@/components/live-page-parts";
+import { hash } from "@/lib/visual-scene";
 import { usesPublicDocument } from "@/lib/public-address";
 import { currentPreview } from "@/lib/current-preview";
 import runtimeUrl from "@/lib/public-runtime.ts?worker&url";
@@ -168,7 +171,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient, cms, chrome } = Route.useRouteContext();
+  const { queryClient, cms, chrome, item } = Route.useRouteContext();
   // The /pilot design preview renders its own chrome.
   const isPilot = useRouterState({ select: (st) => st.location.pathname.startsWith("/pilot") });
   const pathname = useRouterState({ select: (st) => st.location.pathname });
@@ -233,9 +236,31 @@ function RootComponent() {
           // The pilot layout renders its own single <main>.
           <Outlet />
         ) : (
-          <main id="main-content" tabIndex={-1} className="flex-1">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1"
+            data-ve-id={chrome?.page ? "n" + hash(pathname) : undefined}
+            data-explicit-share={
+              item?.doc.seo.image || cms?.pages[pathname]?.image ? "true" : undefined
+            }
+          >
+            {item?.doc.presentation && (
+              <template data-editor-presentation={JSON.stringify(item.doc.presentation)} />
+            )}
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
+            {appPages.has(pathname) && item?.doc.presentation && (
+              <LivePageParts settings={item.doc.presentation} />
+            )}
+            {pathname !== "/contact" && item?.doc.presentation?.form?.enabled && (
+              <section className="site-frame p-section">
+                <ManagedForm
+                  config={item.doc.presentation.form}
+                  sitekey={cms.integrations.turnstile || ""}
+                />
+              </section>
+            )}
           </main>
         )}
         {!isPilot && !isAdmin && cms && (

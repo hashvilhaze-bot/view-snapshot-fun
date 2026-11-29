@@ -52,6 +52,18 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const path = new URL(request.url).pathname;
+    if (path === "/api/admin/media-catalog") {
+      const { mediaCatalog } = await import("./lib/media-catalog.server");
+      return mediaCatalog(request);
+    }
+    if (path === "/api/admin/media") {
+      const { finishUpload } = await import("./lib/media-storage.server");
+      return finishUpload(request);
+    }
+    if (path.startsWith("/media/files/")) {
+      const { serveMedia } = await import("./lib/media-storage.server");
+      return serveMedia(request, path.slice("/media/files/".length));
+    }
     if (path === "/api/admin/visual" || path === "/api/admin/visual-read") {
       const { visualWrite } = await import("./lib/visual-api.server");
       return visualWrite(request);

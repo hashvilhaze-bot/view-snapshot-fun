@@ -8,6 +8,7 @@ import { useSave, useSection } from "@/hooks/use-operations";
 import { FetchState, Module } from "@/components/admin/operations";
 import { libraryRows } from "@/lib/library";
 import { useAuth } from "@/hooks/use-auth";
+import { MediaUpload } from "@/components/admin/media-upload";
 export const Route = createFileRoute("/admin/seo")({ component: SeoPage });
 async function getDefaults(path: string) {
   const response = await fetch(path, {
@@ -103,6 +104,7 @@ function SeoEditor({
   dirty: (v: boolean) => void;
   reload: () => Promise<unknown>;
 }) {
+  const [uploads, setUploads] = useState(0);
   const [form, setForm] = useState(initial),
     save = useSave(),
     client = useQueryClient(),
@@ -135,6 +137,7 @@ function SeoEditor({
         className="ops-panel"
         onSubmit={(e) => {
           e.preventDefault();
+          if (uploads) return;
           void save.run(async () => {
             await editCms("seo", path, version, form);
             dirty(false);
@@ -181,6 +184,12 @@ function SeoEditor({
             onChange={(e) => update({ ...form, image: e.target.value })}
           />
         </label>
+        <MediaUpload
+          use="image"
+          share
+          activity={(delta) => setUploads((n) => n + delta)}
+          apply={(url) => update({ ...form, image: new URL(url, PUBLIC_ORIGIN).href })}
+        />
         <label className="ops-check">
           <input
             type="checkbox"
@@ -190,7 +199,7 @@ function SeoEditor({
           להסתיר את העמוד ממנועי חיפוש ולהסיר אותו ממפת האתר
         </label>
         <small>שדה ריק משתמש בברירת המחדל של העמוד.</small>
-        <button disabled={save.saving}>שמירת הגדרות SEO</button>
+        <button disabled={save.saving || uploads > 0}>שמירת הגדרות SEO</button>
         <p role="status">{save.message}</p>
       </form>
       <aside className="ops-panel">

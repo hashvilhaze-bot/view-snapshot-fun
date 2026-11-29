@@ -1,0 +1,183 @@
+.cms-upload {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.cms-upload input[hidden] {
+  display: none !important;
+}
+.cms-upload button.cms-upload-button,
+.ve-workspace .cms-upload button.cms-upload-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  font-weight: 600;
+  color: #1c3446;
+  background: #eaf0f2;
+  border: 1px solid #cbd5db;
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+.cms-upload button.cms-upload-button:hover,
+.cms-upload button.cms-upload-button:focus-visible,
+.ve-workspace .cms-upload button.cms-upload-button:is(:hover, :focus-visible) {
+  background: #e1e9eb;
+  border-color: #526577;
+}
+.cms-upload small {
+  color: #425b69;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cms-upload [role="alert"] {
+  color: #923618;
+}
+.cms-upload-spin {
+  animation: cms-upload-turn 1.1s linear infinite;
+}
+@keyframes cms-upload-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cms-meta,
+.cms-browser {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.cms-meta label,
+.cms-browser label {
+  display: grid;
+  gap: 0.3rem;
+}
+.cms-assets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.55rem;
+}
+.cms-assets button {
+  display: grid !important;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border: 1px solid #cfdbde !important;
+  border-radius: 0.6rem;
+  text-align: start;
+  overflow: hidden;
+}
+.cms-assets img,
+.cms-asset-preview {
+  width: 100%;
+  aspect-ratio: 1.7;
+  object-fit: cover;
+  border-radius: 0.4rem;
+}
+.cms-assets strong {
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cms-upload-spin {
+    animation: none;
+  }
+}
+
+.cms-parts,
+.cms-fold[open],
+.cms-picture,
+.cms-rows,
+.cms-rows details[open] {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.cms-parts fieldset {
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.cms-parts .cms-picture > img {
+  width: min(100%, 20rem);
+  max-height: 12rem;
+  object-fit: contain;
+  background: #eaf0f2;
+  border-radius: 0.5rem;
+}
+.cms-parts summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.cms-parts label {
+  display: grid;
+  gap: 0.3em;
+}
+.cms-parts label.ops-check {
+  display: flex;
+  align-items: center;
+}
+.cms-row {
+  border-block-end: 1px solid #d4dfe1;
+  padding-block: 0.4rem;
+}
+.cms-row-tools {
+  display: flex;
+  gap: 0.4rem;
+  margin-block: 0.4rem;
+}
+.cms-row-tools button {
+  min-height: 2rem;
+}
+.cms-row-tools [draggable] {
+  cursor: grab;
+}
+.ve-touch-grip,
+.ve-shelf button[draggable="true"] {
+  touch-action: none;
+}
+.ve-touch-grip {
+  cursor: grab;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+}
+.cms-fold {
+  margin: 0;
+}
+.content-admin .ve-inline {
+  position: relative;
+  inset: auto;
+  min-height: 45rem;
+  height: 74vh;
+  z-index: 1;
+}
+.ve-inline .ve-layout {
+  min-height: 0;
+}
+.content-admin .ve-tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.ve-branch [draggable="true"] {
+  cursor: grab;
+}
+.ve-branch [data-drop="before"] {
+  box-shadow: inset 0 3px #ae582d;
+}
+.ve-branch [data-drop="after"] {
+  box-shadow: inset 0 -3px #ae582d;
+}
+.ve-branch [data-drop="inside"] {
+  outline: 2px dashed #ae582d;
+}
+@media (max-width: 740px) {
+  .content-admin .ve-inline {
+    height: auto;
+    min-height: 36rem;
+  }
+  .cms-parts .cms-fold {
+    padding: 0.7rem;
+  }
+}

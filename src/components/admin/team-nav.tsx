@@ -10,6 +10,7 @@ import {
   Home,
   LayoutDashboard,
   LibraryBig,
+  Images,
   Menu,
   Mountain,
   Palette,
@@ -24,6 +25,7 @@ import { canOpen, roles, usePermissions } from "@/lib/team";
 const icons = {
   "/admin": LayoutDashboard,
   "/admin/content": LibraryBig,
+  "/admin/media": Images,
   "/admin/users": Users,
   "/admin/leads": ClipboardList,
   "/admin/reports": ChartColumn,

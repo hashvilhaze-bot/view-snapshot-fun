@@ -37,7 +37,10 @@ export function RichParagraph({ text }: { text: string }) {
 function Photo({ id, cover = false }: { id: PhotoKey; cover?: boolean }) {
   const photo: JournalPhoto = journalPhotos[id];
   return (
-    <figure className={cover ? "jr-cover" : "jr-photo"}>
+    <figure
+      data-editor-photo={cover ? "cover" : "gallery"}
+      className={cover ? "jr-cover" : "jr-photo"}
+    >
       <img
         src={photo.src}
         srcSet={photo.srcSet}

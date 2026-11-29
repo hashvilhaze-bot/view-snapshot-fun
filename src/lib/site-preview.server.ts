@@ -1,4 +1,5 @@
 import { visualScene } from "./visual-scene";
+import { inventoryFor } from "./page-assets";
 import { normalizeLayers, type LayerRecord } from "./visual-rules";
 import { publishedVisual } from "./visual-api.server";
 import { isContentAddress } from "./public-address";
@@ -14,6 +15,7 @@ const payload = z
     kind: kindSchema,
     doc: docSchema,
     visual: z.boolean().optional(),
+    inventory: z.boolean().optional(),
   })
   .strict();
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
@@ -69,6 +71,7 @@ export async function previewRequest(req: Request, render: (req: Request) => Pro
       if (res.status !== 200) return fail(422);
       const document = importSiteDocument(await res.text(), path, source || id || path);
       if (!document.parts.page) return fail(422);
+      if (parsed.data.inventory) return Response.json(inventoryFor(document), { headers });
       let draftLayers;
       if (id && access.role !== "content_editor") {
         const reply = await teamRpc(auth, "visual_read", { item_id: id });

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { useRouteContext } from "@tanstack/react-router";
 import { LibrarySections } from "./library-sections";
+import { appPages } from "@/lib/public-address";
+import { LivePhoto } from "./live-page-parts";
 
 import { FaqList } from "./renewed/faq";
 import { cn } from "@/lib/utils";
@@ -20,7 +22,7 @@ const WIDTH: Record<SectionSize, string> = {
   xwide: "site-frame",
 };
 
-export function PageHero({
+export function PageHeroMarkup({
   kicker,
   title,
   lead,
@@ -29,6 +31,7 @@ export function PageHero({
   size = "default",
   actions,
   managed = true,
+  item,
 }: {
   kicker?: string;
   title: string;
@@ -38,14 +41,16 @@ export function PageHero({
   size?: SectionSize;
   actions?: ReactNode;
   managed?: boolean;
+  item?: { kind: string; doc: import("@/lib/library").LibraryDoc } | null | undefined;
 }) {
-  const { item } = useRouteContext({ from: "__root__" });
   const doc =
     managed && (item?.kind === "page" || item?.kind === "destination") ? item.doc : undefined;
+  const customCover = doc && appPages.has(doc.path) ? doc.presentation?.cover : undefined;
+  const hasImage = customCover === undefined ? !!image : !!customCover?.src;
   return (
     <>
       <section className="inner-hero">
-        <div className={WIDTH[size] + " inner-hero-grid" + (image ? " has-image" : "")}>
+        <div className={WIDTH[size] + " inner-hero-grid" + (hasImage ? " has-image" : "")}>
           <div className="inner-hero-copy">
             {(doc?.fields["kicker"] ?? kicker) && (
               <p className="p-kicker">{doc?.fields["kicker"] ?? kicker}</p>
@@ -60,15 +65,22 @@ export function PageHero({
             )}
             {actions && <div className="hero-actions">{actions}</div>}
           </div>
-          {image && (
-            <img
-              src={image}
-              alt={imageAlt ?? ""}
-              width={1000}
-              height={700}
-              fetchPriority="high"
-              className="inner-hero-photo"
-            />
+          {customCover !== undefined ? (
+            customCover?.src ? (
+              <LivePhoto photo={customCover} />
+            ) : null
+          ) : (
+            image && (
+              <img
+                data-editor-photo="cover"
+                src={image}
+                alt={imageAlt ?? ""}
+                width={1000}
+                height={700}
+                fetchPriority="high"
+                className="inner-hero-photo"
+              />
+            )
           )}
         </div>
       </section>
@@ -77,6 +89,10 @@ export function PageHero({
   );
 }
 
+export function PageHero(props: Omit<Parameters<typeof PageHeroMarkup>[0], "item">) {
+  const { item } = useRouteContext({ from: "__root__" });
+  return PageHeroMarkup({ ...props, item });
+}
 export function Section({
   title,
   kicker,

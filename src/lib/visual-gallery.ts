@@ -19,6 +19,10 @@ export function slidesOf(n: SiteElement): VisualSlide[] {
     .filter((x) => x.tag === "img")
     .map((image, i) => ({
       src: image.attributes["src"]!,
+      ...(image.attributes["title"] ? { title: image.attributes["title"] } : {}),
+      ...(image.attributes["aria-description"]
+        ? { description: image.attributes["aria-description"] }
+        : {}),
       alt: image.attributes["alt"] || "",
       name: buttons[i]?.attributes["title"] || image.attributes["alt"] || "",
       position: (image.attributes["class"]?.match(
@@ -38,6 +42,8 @@ export function applySlides(n: SiteElement, slides: VisualSlide[]) {
       class: "p-hero-image p-hero-" + s.position,
       src: s.src,
       alt: s.alt,
+      ...(s.title ? { title: s.title } : {}),
+      ...(s.description ? { "aria-description": s.description } : {}),
       "data-active": String(i === 0),
       "aria-hidden": String(i !== 0),
       fetchpriority: i === 0 ? "high" : "low",

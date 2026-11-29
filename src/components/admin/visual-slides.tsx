@@ -1,11 +1,14 @@
 import { useState } from "react";
+import { MediaUpload } from "./media-upload";
 import { ArrowUp, ArrowDown, Plus, Trash2 } from "lucide-react";
 import { safeAddress, type VisualSlide } from "@/lib/visual-rules";
 export function SlideControls({
   slides,
+  activity,
   save,
 }: {
   slides: VisualSlide[];
+  activity: (delta: number) => void;
   save: (slides: VisualSlide[]) => void;
 }) {
   const [index, select] = useState(0),
@@ -37,7 +40,24 @@ export function SlideControls({
           </button>
         ))}
       </div>
-      <div key={i + "-" + s.src}>
+      <div key={i}>
+        <MediaUpload
+          use="image"
+          activity={activity}
+          apply={(src, a) =>
+            change(
+              a
+                ? {
+                    src,
+                    alt: a.meta.decorative ? "" : a.meta.alt,
+                    title: a.meta.title,
+                    description: a.meta.description,
+                    name: a.meta.title || s.name,
+                  }
+                : { src },
+            )
+          }
+        />
         <label>
           שם הצילום
           <input
@@ -60,6 +80,7 @@ export function SlideControls({
           קובץ צילום
           <input
             dir="ltr"
+            key={s.src}
             defaultValue={s.src}
             onBlur={(e) => {
               if (safeAddress(e.target.value, true)) change({ src: e.target.value });

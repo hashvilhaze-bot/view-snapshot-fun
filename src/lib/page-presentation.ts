@@ -1,0 +1,61 @@
+import { z } from "zod";
+import { safeAddress } from "./safe-address";
+import { photoMeta } from "./photo-meta";
+export const pictureSchema = photoMeta.extend({
+  id: z.string().max(96),
+  src: z
+    .string()
+    .max(1800)
+    .refine((v) => !v || safeAddress(v, true)),
+  licenseUrl: z
+    .string()
+    .max(1800)
+    .refine((v) => !v || safeAddress(v, true))
+    .default(""),
+});
+export type Picture = z.infer<typeof pictureSchema>;
+export const questionSchema = z.object({
+  id: z.string().max(96),
+  question: z.string().max(400),
+  answer: z.string().max(4500),
+});
+export type Question = z.infer<typeof questionSchema>;
+export const formField = z.object({
+  key: z.string().regex(/^[\w-]{1,75}$/),
+  label: z.string().max(160),
+  placeholder: z.string().max(240).default(""),
+  required: z.boolean().default(false),
+  type: z.enum(["text", "tel", "email", "textarea", "select"]),
+  options: z.array(z.string().max(160)).max(40).default([]),
+});
+export const formSchema = z.object({
+  enabled: z.boolean(),
+  title: z.string().max(180),
+  submit: z.string().max(120),
+  success: z.string().max(450),
+  fields: z.array(formField).max(24),
+});
+export type FormSettings = z.infer<typeof formSchema>;
+export function defaultForm(enabled = false): FormSettings {
+  return {
+    enabled,
+    title: "שליחת פנייה",
+    submit: "שליחת הפנייה",
+    success: "הפנייה נשלחה לאוהד. תודה שכתבתם.",
+    fields: [
+      ["name", "שם", "text"],
+      ["phone", "טלפון לחזרה", "tel"],
+      ["email", "דוא״ל (רשות)", "email"],
+      ["note", "מה תרצו לשאול?", "textarea"],
+    ].map(([key, label, type]) => formField.parse({ key, label, type, required: key !== "email" })),
+  };
+}
+export const presentationSchema = z.object({
+  cover: pictureSchema.nullable().optional(),
+  gallery: z.array(pictureSchema).max(80).optional(),
+  faq: z.array(questionSchema).max(65).optional(),
+  form: formSchema.optional(),
+  interfaceText: z.record(z.string().max(160), z.string().max(900)).optional(),
+});
+export type Presentation = z.infer<typeof presentationSchema>;
+export type Inventory = { cover: Picture | null; gallery: Picture[]; faq: Question[] };

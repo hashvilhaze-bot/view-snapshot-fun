@@ -1,3 +1,4 @@
+import { LivePage } from "@/components/live-page";
 import { publishedCatalog } from "@/lib/published-catalog";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -45,7 +46,13 @@ const LABELS: Record<StepId, string> = {
 };
 
 function MatchPage() {
-  const { choices } = publishedCatalog(Route.useRouteContext().cms);
+  const tree = useNativePage();
+  return <LivePage>{tree}</LivePage>;
+}
+function useNativePage() {
+  const { cms, item } = Route.useRouteContext(),
+    copy = item?.doc.presentation?.interfaceText ?? {};
+  const { choices } = publishedCatalog(cms);
   const navigate = useNavigate();
   const [answers, setAnswers] = useState<MatchAnswers>({ interests: [] });
   const [step, setStep] = useState(0);
@@ -295,8 +302,11 @@ function MatchPage() {
         </div>
 
         <div className="mt-5 flex min-h-[20rem] flex-col justify-center sm:mt-7 sm:min-h-[18.75rem] sm:rounded-2xl sm:bg-parchment/70 sm:p-10 sm:ring-1 sm:ring-ink/8 lg:min-h-[21.25rem] lg:p-12">
-          <h2 className="font-display text-[1.3125rem] leading-snug font-bold sm:text-[2rem]">
-            {LABELS[current]}
+          <h2
+            key={current}
+            className="font-display text-[1.3125rem] leading-snug font-bold sm:text-[2rem]"
+          >
+            {copy[current] ?? LABELS[current]}
           </h2>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -320,7 +330,7 @@ function MatchPage() {
                   }`}
                 >
                   {on && <span className="me-1.5">✓</span>}
-                  {opt}
+                  {copy["option." + opt] ?? opt}
                 </button>
               );
             })}
@@ -343,7 +353,7 @@ function MatchPage() {
                 disabled={!answered}
                 className="rounded-xl bg-saffron px-5 py-3 text-[0.90625rem] font-semibold text-parchment disabled:opacity-45"
               >
-                להמשיך
+                {copy["next"] ?? "להמשיך"}
               </button>
             )}
           </div>

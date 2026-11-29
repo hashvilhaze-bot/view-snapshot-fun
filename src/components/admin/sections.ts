@@ -1,4 +1,10 @@
 export const adminSections = [
+  {
+    to: "/admin/media",
+    name: "ספריית מדיה",
+    section: "תוכן",
+    description: "תמונות, מסמכים, כיתובים וקרדיטים.",
+  },
   { to: "/admin", name: "סקירה", section: "מערכת" },
   {
     to: "/admin/content",

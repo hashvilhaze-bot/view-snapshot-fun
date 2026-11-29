@@ -1,4 +1,6 @@
 import { appPages } from "./public-address";
+import { applyPageAssets } from "./page-assets";
+import { presentationSchema, type Presentation } from "./page-presentation";
 import { captureCard, expandCard } from "./site-card-template";
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import type {
@@ -51,10 +53,20 @@ export function importSiteDocument(html: string, path: string, stablePage = path
               ? "דף הבית"
               : "עמוד";
   let runtime: string | undefined;
+  let presentation: Presentation | undefined;
   function convert(n: HtmlNode, key: string): SiteChild | null {
     if (!isElement(n)) return n.nodeName === "#text" && "value" in n ? n.value : null;
     const tag = n.tagName,
       a: Record<string, string> = {};
+    const marker = tag === "template" && n.attrs.find((v) => v.name === "data-editor-presentation");
+    if (marker) {
+      try {
+        presentation = presentationSchema.parse(JSON.parse(marker.value));
+      } catch {
+        /* Old documents use their original content. */
+      }
+      return null;
+    }
     for (const at of n.attrs) {
       const k = at.prefix ? at.prefix + ":" + at.name : at.name;
       if (!k.startsWith("on") && !/^data-(tsd|source|react)/.test(k)) a[k] = at.value;
@@ -88,7 +100,10 @@ export function importSiteDocument(html: string, path: string, stablePage = path
       a["data-site-bind"] ??
       (a["data-site-list"] ? "collection." + a["data-site-list"] : undefined);
     const node: SiteElement = {
-      id: "n" + hash(scope),
+      id:
+        a["data-editor-live"] && /^l[a-z0-9]{1,12}$/.test(a["data-editor-live"]!)
+          ? a["data-editor-live"]!
+          : "n" + hash(scope),
       tag,
       attributes: a,
       children,
@@ -110,7 +125,9 @@ export function importSiteDocument(html: string, path: string, stablePage = path
   const root = parsed.childNodes.find(isElement);
   if (!root) throw Error("Missing document root");
   const converted = convert(root, "document") as SiteElement;
-  return { path, template, parts, cards, root: converted, ...(runtime ? { runtime } : {}) };
+  const doc = { path, template, parts, cards, root: converted, ...(runtime ? { runtime } : {}) };
+  if (presentation && !appPages.has(path)) applyPageAssets(doc, presentation);
+  return doc;
 }
 export { renderSiteDocument } from "./site-html";
 export function outlineOf(doc: SiteDocument): OutlineItem[] {

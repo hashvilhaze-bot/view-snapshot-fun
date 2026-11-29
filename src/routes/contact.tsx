@@ -1,10 +1,11 @@
-import { ContactFields } from "@/components/contact-fields";
-import { FormVerification } from "@/components/form-verification";
+import { ManagedForm } from "@/components/managed-form";
+import { defaultForm } from "@/lib/page-presentation";
+
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+
 import { PageHero } from "@/components/page";
 import { MatchPrompt } from "@/components/content-navigation";
-import { CONTACT_EMAIL, CONTACT_PHONE, whatsappHref, useLeadSubmission } from "@/lib/leads";
+import { CONTACT_EMAIL, CONTACT_PHONE, whatsappHref } from "@/lib/leads";
 import { managedMeta, PUBLIC_ORIGIN } from "@/lib/public-meta";
 import { structuredData } from "@/lib/navigation-meta";
 import portrait from "@/assets/ohad-coffee-portrait.jpg.asset.json";
@@ -39,53 +40,8 @@ export const Route = createFileRoute("/contact")({
   component: Contact,
 });
 function Contact() {
-  const { submitLead, attempt } = useLeadSubmission("contact");
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const { item, cms } = Route.useRouteContext();
   const wa = whatsappHref();
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
-  const busy = useRef(false);
-  async function send(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (busy.current) return;
-    const form = e.currentTarget;
-    const fields = new FormData(form);
-    const value = (key: string) => String(fields.get(key) ?? "").trim();
-    if (!value("name") || !value("note")) {
-      const missing = form.elements.namedItem(!value("name") ? "name" : "note") as
-        HTMLInputElement | HTMLTextAreaElement;
-      missing.setCustomValidity("נא למלא את השדה");
-      missing.reportValidity();
-      return;
-    }
-    const phone = value("phone");
-    const digits = phone.replace(/\D/g, "");
-    if (!/^[+()0-9 .-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
-      const input = form.elements.namedItem("phone") as HTMLInputElement;
-      input.setCustomValidity("נא להזין מספר טלפון לחזרה");
-      input.reportValidity();
-      return;
-    }
-    busy.current = true;
-    setState("sending");
-    try {
-      const result = await submitLead(
-        {
-          source: "contact-page",
-          name: value("name"),
-          phone: value("phone"),
-          note: value("note"),
-          email: value("email"),
-        },
-        form,
-      );
-      setState(result === "sent" ? "sent" : "failed");
-    } catch {
-      setState("failed");
-    } finally {
-      busy.current = false;
-    }
-  }
   return (
     <>
       <PageHero
@@ -106,43 +62,12 @@ function Contact() {
         lead="יש לכם שאלה על טרק, עונה או רעיון לטיול? אפשר לכתוב כאן גם אם עדיין אין לכם תאריכים או מסלול."
       />
       <div className="site-frame contact-layout">
-        <section id="contact-form" className="contact-form-panel">
-          <h2 className="p-h2">שליחת פנייה</h2>
-          {state === "sent" ? (
-            <p role="status">הפנייה נשלחה לאוהד. תודה שכתבתם.</p>
-          ) : (
-            <form
-              method="post"
-              aria-busy={state === "sending"}
-              onSubmit={send}
-              onInput={(e) => {
-                const input = e.target as HTMLInputElement | HTMLTextAreaElement;
-                input.setCustomValidity("");
-                if (state === "failed") setState("idle");
-              }}
-            >
-              <noscript>
-                אפשר לפנות לאוהד בטלפון, בדוא״ל או בוואטסאפ באמצעות הקישורים בעמוד.
-              </noscript>
-              <fieldset disabled={!ready || state === "sending"}>
-                <ContactFields />
-                <p className="contact-policy">
-                  הפרטים ישמשו למענה לפנייה. <Link to="/privacy">פרטיות ופרטי הפנייה</Link>
-                </p>
-                <FormVerification attempt={attempt} />
-                <button
-                  className="p-btn p-btn-primary"
-                  type="submit"
-                  disabled={state === "sending"}
-                >
-                  {state === "sending" ? "הפנייה נשלחת…" : "שליחת הפנייה"}
-                </button>
-              </fieldset>
-              {state === "failed" && (
-                <p role="alert">הפנייה לא נשלחה. אפשר לנסות שוב או לפנות ישירות לאוהד.</p>
-              )}
-            </form>
-          )}
+        <section id="contact-form">
+          <ManagedForm
+            config={item?.doc.presentation?.form ?? defaultForm(true)}
+            sitekey={cms.integrations.turnstile || ""}
+            contact
+          />
         </section>
         <aside className="contact-direct">
           <img

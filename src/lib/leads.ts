@@ -24,6 +24,21 @@ export function whatsappHref(message: string = WHATSAPP_DEFAULT_MESSAGE): string
 export type LeadPayload = Record<string, string> & { source: string };
 
 export type LeadResult = "sent" | "failed";
+export async function deliverLead(
+  kind: "contact" | "quote",
+  ticket: string,
+  payload: LeadPayload,
+  challenge: string,
+) {
+  const args = { ticket, form_kind: kind, ...formAttribution(), fields: payload, challenge };
+  for (let i = 0; i < 14; i++) {
+    const { data, error } = await supabase.rpc("cms_receive_lead", args);
+    if (error) throw error;
+    if (data === true) return;
+    await new Promise((r) => setTimeout(r, 900));
+  }
+  throw Error("Verification timed out");
+}
 
 export function useLeadSubmission(kind: "contact" | "quote") {
   const last = useRef<{ key: string; id: string } | null>(null);
@@ -37,17 +52,9 @@ export function useLeadSubmission(kind: "contact" | "quote") {
     const challenge = String(new FormData(form).get("cf-turnstile-response") ?? "");
     const send = async (): Promise<LeadResult> => {
       try {
-        const args = { ticket, form_kind: kind, ...formAttribution(), fields: payload, challenge };
-        for (let poll = 0; poll < 14; poll++) {
-          const { data, error } = await supabase.rpc("cms_receive_lead", args);
-          if (error) throw error;
-          if (data === true) {
-            last.current = null;
-            return "sent";
-          }
-          await new Promise((resolve) => setTimeout(resolve, 900));
-        }
-        throw new Error("Verification timed out");
+        await deliverLead(kind, ticket, payload, challenge);
+        last.current = null;
+        return "sent";
       } catch {
         setAttempt((n) => n + 1);
         return "failed";

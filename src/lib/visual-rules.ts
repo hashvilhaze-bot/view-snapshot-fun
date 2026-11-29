@@ -1,7 +1,20 @@
+import { safeAddress } from "./safe-address";
+import { photoMeta } from "./photo-meta";
 import { z } from "zod";
 export const devices = ["desktop", "tablet", "mobile"] as const;
 export const states = ["base", "hover", "before", "after"] as const;
 export const designProps = {
+  position: "שיטת מיקום",
+  insetBlockStart: "מרחק מלמעלה",
+  insetBlockEnd: "מרחק מלמטה",
+  insetInlineStart: "מרחק מתחילת השורה",
+  insetInlineEnd: "מרחק מסוף השורה",
+  zIndex: "סדר שכבות",
+  alignSelf: "יישור הרכיב",
+  justifySelf: "יישור אופקי ברשת",
+  order: "סדר בפריסה",
+  marginInlineStart: "מרווח בתחילת השורה",
+  marginInlineEnd: "מרווח בסוף השורה",
   color: "צבע טקסט",
   backgroundColor: "צבע רקע",
   fontFamily: "גופן",
@@ -38,6 +51,9 @@ export const designProps = {
 } as const;
 export type Prop = keyof typeof designProps;
 export const choices: Partial<Record<Prop, string[]>> = {
+  position: ["static", "relative", "absolute", "sticky"],
+  alignSelf: ["auto", "start", "center", "end", "stretch"],
+  justifySelf: ["auto", "start", "center", "end", "stretch"],
   fontFamily: ['"Pompei Block FS"', "inherit", "system-ui"],
   fontWeight: ["300", "400", "600", "900"],
   textAlign: ["start", "center", "end"],
@@ -53,6 +69,7 @@ export const choices: Partial<Record<Prop, string[]>> = {
 };
 export const palette = ["#1c3446", "#a64d19", "#f8f7f2", "#eaf0f2", "#ffffff", "#526577"];
 export function validStyle(prop: Prop, value: string) {
+  if ((prop === "zIndex" || prop === "order") && value !== "") return /^-?\d{1,3}$/.test(value);
   if (value === "") return true;
   if (choices[prop]) return choices[prop]!.includes(value);
   if (["color", "backgroundColor", "borderColor"].includes(prop))
@@ -62,21 +79,10 @@ export function validStyle(prop: Prop, value: string) {
   return (
     value === "0" ||
     (/^-?\d{1,4}(?:\.\d{1,3})?(vw|vh|rem|em|px|%)$/.test(value) &&
-      (prop.startsWith("margin") || !value.startsWith("-")))
+      (prop.startsWith("margin") || prop.startsWith("inset") || !value.startsWith("-")))
   );
 }
-export function safeAddress(value: string, media = false) {
-  if (!value || value.includes("\\") || Array.from(value).some((char) => char.charCodeAt(0) <= 32))
-    return false;
-  if (/^\/(?!\/)/.test(value)) return true;
-  if (!media && /^(#[\w-]+|mailto:[^<>\s]+|tel:\+?[\d()-]+)$/.test(value)) return true;
-  try {
-    const u = new URL(value);
-    return u.protocol === "https:" && !u.username && !u.password;
-  } catch {
-    return false;
-  }
-}
+export { safeAddress } from "./safe-address";
 const url = z
   .string()
   .max(1800)
@@ -98,8 +104,10 @@ export const spanSchema = z
 export type RichSpan = z.infer<typeof spanSchema>;
 export const slideSchema = z
   .object({
+    title: z.string().max(200).optional(),
+    description: z.string().max(1200).optional(),
     src: media,
-    alt: z.string().min(1).max(450),
+    alt: z.string().max(450),
     name: z.string().trim().min(1).max(140),
     position: z.enum(["village", "lake", "mountain", "center", "left", "right", "top", "bottom"]),
   })
@@ -138,6 +146,10 @@ const patch = z.discriminatedUnion("field", [
   z.object({ field: z.literal("href"), value: url }).strict(),
   z.object({ field: z.literal("blank"), value: z.boolean() }).strict(),
   z.object({ field: z.literal("src"), value: media }).strict(),
+  z.object({ field: z.literal("image"), value: photoMeta.extend({ src: media }) }).strict(),
+  z.object({ field: z.literal("placeholder"), value: z.string().max(240) }).strict(),
+  z.object({ field: z.literal("labelText"), value: z.string().max(500) }).strict(),
+  z.object({ field: z.literal("poster"), value: media }).strict(),
   z.object({ field: z.literal("alt"), value: z.string().max(400) }).strict(),
   z.object({ field: z.literal("slides"), value: z.array(slideSchema).min(1).max(8) }).strict(),
   z
@@ -163,11 +175,18 @@ export const opSchema = z.discriminatedUnion("op", [
       seed,
       kind: z.enum(blockKinds),
       source: target.optional(),
-      place: z.enum(["inside", "after"]),
+      place: z.enum(["inside", "after", "before"]),
     })
     .strict(),
   z.object({ op: z.literal("copy"), target, seed }).strict(),
-  z.object({ op: z.literal("move"), target, by: z.enum(["up", "down"]) }).strict(),
+  z
+    .object({
+      op: z.literal("move"),
+      target,
+      by: z.enum(["up", "down", "before", "after", "inside"]),
+      to: target.optional(),
+    })
+    .strict(),
   z.object({ op: z.literal("remove"), target }).strict(),
 ]);
 export const operationsSchema = z.array(opSchema).max(500);

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { presentationSchema } from "./page-presentation";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -65,6 +66,7 @@ const seo = z.object({
   focus: z.string().optional(),
 });
 export const docSchema = z.object({
+  presentation: presentationSchema.optional(),
   title: z.string(),
   path: z.string(),
   summary: z.string(),

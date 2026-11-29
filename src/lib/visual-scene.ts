@@ -21,6 +21,13 @@ export const hash = (s: string) => {
 export const nodeText = (n: Node): string =>
   n.children.map((c) => (typeof c === "string" ? c : isNode(c) ? nodeText(c) : "")).join("");
 export const tagNames: Record<string, string> = {
+  form: "טופס",
+  label: "תווית שדה",
+  input: "שדה",
+  textarea: "שדה טקסט",
+  select: "רשימת בחירה",
+  fieldset: "קבוצת שדות",
+  aside: "תוכן משלים",
   main: "עמוד",
   section: "אזור",
   article: "כתבה",
@@ -58,6 +65,7 @@ export interface PickNode {
   addresses: Record<string, string>;
   canText: boolean;
   canArrange: boolean;
+  canMove: boolean;
   canInsert: boolean;
   value: string;
   rich?: RichSpan[];
@@ -408,6 +416,12 @@ export function visualScene(
             addresses,
             canText: text,
             canArrange: arrange,
+            canMove:
+              !!parent &&
+              !locked &&
+              !widget &&
+              parent.tag !== "picture" &&
+              !["summary", "input", "select", "textarea", "option"].includes(n.tag),
             canInsert: container && !widget,
             value,
             ...(galleryOwner ? { galleryOwner } : {}),
@@ -421,7 +435,7 @@ export function visualScene(
           nextAncestor = n.id;
         }
       }
-      if (["svg", "form", "button", "video"].includes(n.tag)) return;
+      if (["svg", "video"].includes(n.tag)) return;
       const counts: Record<string, number> = {};
       for (const c of n.children) {
         if (!isNode(c)) continue;
@@ -484,6 +498,47 @@ export function visualScene(
             n.children = richChildren(n.id, spans);
             rich.set(n.id, spans);
           } else if (!scope.startsWith("card:") && !scope.startsWith("template:")) {
+            if (p.field === "placeholder" && ["input", "textarea"].includes(n.tag))
+              n.attributes["placeholder"] = p.value;
+            if (p.field === "labelText" && ["label", "button", "option"].includes(n.tag)) {
+              const i = n.children.findIndex((c) => typeof c === "string" && c.trim());
+              if (i < 0) n.children.unshift(p.value);
+              else n.children[i] = p.value;
+            }
+            if (p.field === "image" && n.tag === "img") {
+              const m = p.value,
+                prior = n.attributes["src"];
+              Object.assign(n.attributes, {
+                src: m.src,
+                alt: m.decorative ? "" : m.alt,
+                title: m.title,
+                "aria-description": m.description,
+              });
+              delete n.attributes["srcset"];
+              if (ref.parent?.tag === "picture")
+                ref.parent.children = ref.parent.children.filter(
+                  (c) => !isNode(c) || c.tag !== "source",
+                );
+              if (
+                ref.parent?.tag === "figure" &&
+                (prior !== m.src || m.caption || m.credit || m.license)
+              ) {
+                const fig = ref.parent;
+                fig.children = fig.children.filter((c) => !isNode(c) || c.tag !== "figcaption");
+                if (m.caption || m.credit || m.license)
+                  fig.children.push(
+                    element(n.id + "cap", "figcaption", [
+                      m.caption,
+                      " ",
+                      m.source
+                        ? element(n.id + "credit", "a", [m.credit || m.license], { href: m.source })
+                        : m.credit,
+                      " ",
+                      m.license,
+                    ]),
+                  );
+              }
+            }
             if (p.field === "href" && n.tag === "a" && !n.attributes["data-site-key"])
               n.attributes["href"] = p.value;
             if (p.field === "blank" && n.tag === "a") {
@@ -501,10 +556,13 @@ export function visualScene(
                 );
             }
             if (p.field === "alt" && n.tag === "img") n.attributes["alt"] = p.value;
+            if (p.field === "poster" && n.tag === "video") n.attributes["poster"] = p.value;
           }
         } else if (
           op.op === "insert" &&
-          (op.place === "inside" ? ref.container : ref.arrange && !!ref.parent)
+          (op.place === "inside"
+            ? ref.container
+            : !!ref.parent && ref.part === tree.refs.find((r) => r.node === ref.parent)?.part)
         ) {
           const source = op.source
             ? tree.refs.find((r) => r.addresses[scope] === op.source && r.arrange)
@@ -524,7 +582,60 @@ export function visualScene(
           child.attributes["data-ve-key"] = child.id;
           child.attributes["data-ve-created"] = op.seed;
           if (op.place === "inside") n.children.push(child);
-          else ref.parent!.children.splice(at + 1, 0, child);
+          else ref.parent!.children.splice(at + (op.place === "before" ? 0 : 1), 0, child);
+        } else if (
+          op.op === "move" &&
+          op.to &&
+          ref.parent &&
+          !["input", "textarea", "select", "summary"].includes(n.tag)
+        ) {
+          const destination = tree.refs.find(
+            (r) => r.part === ref.part && r.addresses[scope] === op.to,
+          );
+          if (
+            !destination ||
+            destination.node === n ||
+            !["inside", "before", "after"].includes(op.by)
+          )
+            continue;
+          const parent = op.by === "inside" ? destination.node : destination.parent;
+          function includes(node: Node, child: Node): boolean {
+            return node === child || node.children.some((c) => isNode(c) && includes(c, child));
+          }
+          if (
+            !parent ||
+            includes(n, parent) ||
+            (op.by === "inside" && !destination.container) ||
+            ![
+              "main",
+              "section",
+              "article",
+              "div",
+              "nav",
+              "footer",
+              "header",
+              "aside",
+              "li",
+              "blockquote",
+              "fieldset",
+              "ul",
+              "ol",
+              "figure",
+            ].includes(parent.tag)
+          )
+            continue;
+          if ((parent.tag === "ol" || parent.tag === "ul") !== (n.tag === "li")) continue;
+          const crossesForm = tree.refs.some(
+            ({ node: form }) =>
+              form.tag === "form" && form !== n && includes(form, n) !== includes(form, parent),
+          );
+          if (crossesForm) continue;
+          ref.parent.children.splice(at, 1);
+          const index =
+            op.by === "inside"
+              ? parent.children.length
+              : parent.children.indexOf(destination.node) + (op.by === "after" ? 1 : 0);
+          parent.children.splice(index, 0, n);
         } else if (ref.arrange && ref.parent && at >= 0) {
           const list = ref.parent.children;
           if (op.op === "remove") list.splice(at, 1);
@@ -534,7 +645,7 @@ export function visualScene(
             cloned.attributes["data-ve-created"] = op.seed;
             list.splice(at + 1, 0, cloned);
           }
-          if (op.op === "move") {
+          if (op.op === "move" && (op.by === "up" || op.by === "down")) {
             let to = at + (op.by === "up" ? -1 : 1);
             while (to >= 0 && to < list.length && typeof list[to] === "string")
               to += op.by === "up" ? -1 : 1;

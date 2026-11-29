@@ -1,4 +1,4 @@
-export const appPages = new Set(["/treks/compare", "/quote", "/contact", "/match"]);
+export const appPages = new Set(["/treks/compare", "/quote", "/match"]);
 export function isContentAddress(path: string) {
   return (
     path === "/" ||

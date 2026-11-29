@@ -1,6 +1,12 @@
 import type { SiteDocument, SiteElement } from "./site-document";
 const elements = (n: SiteElement) =>
   n.children.filter((v): v is SiteElement => typeof v !== "string" && "tag" in v);
+function containsField(n: SiteElement): boolean {
+  return ["form", "input", "select", "textarea"].includes(n.tag) || elements(n).some(containsField);
+}
+export function isFaqGroup(n: SiteElement): boolean {
+  return !!n.attributes["class"]?.split(" ").includes("site-faq") && !containsField(n);
+}
 const text = (n: SiteElement): string =>
   n.children
     .map((c) => (typeof c === "string" ? c : "tag" in c ? text(c) : ""))
@@ -16,7 +22,7 @@ export function synchronizeFaq(doc: SiteDocument) {
     acceptedAnswer: { "@type": "Answer"; text: string };
   }[] = [];
   function walk(n: SiteElement, faq = false) {
-    faq ||= n.attributes["class"]?.split(" ").includes("site-faq") ?? false;
+    faq ||= isFaqGroup(n);
     if (n.tag === "details" && faq) {
       const nodes = elements(n),
         q = nodes.find((c) => c.tag === "summary"),

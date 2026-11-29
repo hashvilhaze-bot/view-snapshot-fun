@@ -43,7 +43,7 @@ export function renderFragment(
         : "";
     const previewHead =
       options.preview && tag === "head"
-        ? '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src &apos;self&apos; https: data:; style-src &apos;self&apos; &apos;unsafe-inline&apos;; font-src &apos;self&apos; data:; form-action &apos;none&apos;; base-uri &apos;none&apos;"><meta name="robots" content="noindex,nofollow">'
+        ? '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src &apos;self&apos; https: data:; media-src &apos;self&apos; https:; style-src &apos;self&apos; &apos;unsafe-inline&apos;; font-src &apos;self&apos; data:; form-action &apos;none&apos;; base-uri &apos;none&apos;"><meta name="robots" content="noindex,nofollow">'
         : "";
     return (
       open +

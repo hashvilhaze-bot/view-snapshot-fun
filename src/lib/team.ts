@@ -60,6 +60,7 @@ export function canOpen(path: string, access: Permissions) {
     case "/admin":
       return true;
     case "/admin/content":
+    case "/admin/media":
       return access.role !== "content_editor" || access.types.length > 0;
     case "/admin/treks":
       return access.role !== "content_editor" || access.types.includes("trek");

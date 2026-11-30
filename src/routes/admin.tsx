@@ -1,4 +1,5 @@
-import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -6,7 +7,32 @@ import { canOpen, TeamContext, teamRequest, permissionsSchema } from "@/lib/team
 import { TeamNav } from "@/components/admin/team-nav";
 import { TeamInvite } from "@/components/admin/team-invite";
 import { readInvite, forgetInvite } from "@/lib/team-invite-storage";
+
+const requestOrigin = createIsomorphicFn()
+  .server(
+    async () => new URL((await import("@tanstack/react-start/server")).getRequest().url).origin,
+  )
+  .client(() => window.location.origin);
+
 export const Route = createFileRoute("/admin")({
+  beforeLoad: async ({ location }) => {
+    if (!import.meta.env.DEV || !/^\/admin\/(content|home|treks)\/?$/.test(location.pathname))
+      return;
+    const legacyPort = import.meta.env["VITE_LEGACY_LIBRARY_PORT"];
+    const currentPort = import.meta.env["VITE_CURRENT_LIBRARY_PORT"];
+    if (!legacyPort || !/^\d{1,5}$/.test(currentPort ?? "") || currentPort === legacyPort) return;
+    const origin = await requestOrigin();
+    if (
+      origin === "http://127.0.0.1:" + legacyPort ||
+      origin === "http://localhost:" + legacyPort
+    ) {
+      throw redirect({
+        href: "http://127.0.0.1:" + currentPort + location.href,
+        reloadDocument: true,
+        statusCode: 307,
+      });
+    }
+  },
   head: () => ({
     meta: [{ title: "ניהול האתר | השביל הזה" }, { name: "robots", content: "noindex, nofollow" }],
   }),

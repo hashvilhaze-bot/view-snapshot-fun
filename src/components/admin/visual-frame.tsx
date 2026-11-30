@@ -49,6 +49,8 @@ export function VisualFrame({
   selected,
   device,
   select,
+  openMenu,
+  dismissMenu,
   frameRef,
 }: {
   base: SiteDocument;
@@ -56,6 +58,8 @@ export function VisualFrame({
   selected: string | null;
   device: number;
   select: (id: string) => void;
+  openMenu: (id: string, x: number, y: number) => void;
+  dismissMenu: () => void;
   frameRef: React.RefObject<HTMLIFrameElement | null>;
 }) {
   const host = useRef<HTMLDivElement>(null),
@@ -114,26 +118,40 @@ export function VisualFrame({
     };
     const click = (e: Event) => {
       stop(e);
+      dismissMenu();
       const target = e.target as HTMLElement | null;
       const id = target?.closest?.("[data-ve-id]")?.getAttribute("data-ve-id");
       if (id) select(id);
     };
+    const context = (e: MouseEvent | KeyboardEvent) => {
+      const el = (e.target as Element | null)?.closest<HTMLElement>("[data-ve-id]");
+      const iframe = frameRef.current;
+      if (!el || !iframe) return;
+      stop(e);
+      const box = iframe.getBoundingClientRect();
+      const scale = box.width / iframe.offsetWidth;
+      const point = el.getBoundingClientRect();
+      const x = "clientX" in e && e.button === 2 ? e.clientX : point.right;
+      const y = "clientY" in e && e.button === 2 ? e.clientY : point.top;
+      openMenu(el.dataset["veId"]!, box.left + x * scale, box.top + y * scale);
+    };
     const keydown = (e: KeyboardEvent) => {
+      if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) return context(e);
       if (e.key === "Enter" || e.key === " ") {
         click(e);
       }
     };
-    for (const event of ["submit", "auxclick", "contextmenu"])
-      d.addEventListener(event, stop, true);
+    d.addEventListener("contextmenu", context, true);
+    for (const event of ["submit", "auxclick"]) d.addEventListener(event, stop, true);
     d.addEventListener("click", click, true);
     d.addEventListener("keydown", keydown, true);
     return () => {
-      for (const event of ["submit", "auxclick", "contextmenu"])
-        d.removeEventListener(event, stop, true);
+      d.removeEventListener("contextmenu", context, true);
+      for (const event of ["submit", "auxclick"]) d.removeEventListener(event, stop, true);
       d.removeEventListener("click", click, true);
       d.removeEventListener("keydown", keydown, true);
     };
-  }, [select, loaded, frameRef]);
+  }, [select, openMenu, dismissMenu, loaded, frameRef]);
   useEffect(() => {
     const d = frameRef.current?.contentDocument;
     if (!d || !loaded) return;

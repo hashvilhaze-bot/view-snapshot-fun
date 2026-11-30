@@ -38,6 +38,7 @@ export const Route = createFileRoute("/knowledge/$slug")({
       );
       const body = original?.journal
         ? {
+            introFormats: intro?.formats,
             intro: intro?.blocks.filter((b): b is string => typeof b === "string") ?? [],
             sections: d.sections.filter((s) => s !== intro),
           }

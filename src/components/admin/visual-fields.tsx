@@ -1,5 +1,5 @@
-import { useRef, useState, useLayoutEffect } from "react";
-import { Bold, Italic, Link as LinkIcon, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { RotateCcw } from "lucide-react";
 import {
   choices,
   designProps,
@@ -9,206 +9,14 @@ import {
   safeAddress,
   validStyle,
   type Prop,
-  type RichSpan,
   type VisualPatch,
   type VisualOp,
 } from "@/lib/visual-rules";
 import type { PickNode } from "@/lib/visual-scene";
+import { ParagraphEditor } from "./paragraph-editor";
 import { MediaUpload } from "./media-upload";
 const deviceNames = { desktop: "מחשב", tablet: "טאבלט", mobile: "נייד" },
   stateNames = { base: "רגיל", hover: "ריחוף", before: "לפני", after: "אחרי" };
-function parseText(root: HTMLElement): RichSpan[] {
-  const result: RichSpan[] = [];
-  function walk(n: Node, format: Omit<RichSpan, "text">) {
-    if (n.nodeType === 3) {
-      if (n.textContent) result.push({ ...format, text: n.textContent });
-      return;
-    }
-    if (!(n instanceof HTMLElement)) return;
-    const next = { ...format };
-    if (["STRONG", "B"].includes(n.tagName)) next.bold = true;
-    if (["EM", "I"].includes(n.tagName)) next.italic = true;
-    if (n.tagName === "A" && safeAddress(n.getAttribute("href") || ""))
-      next.href = n.getAttribute("href")!;
-    if (n.dataset["color"]) next.color = n.dataset["color"] as RichSpan["color"];
-    if (n.dataset["size"]) next.size = n.dataset["size"] as RichSpan["size"];
-    if (n.tagName === "BR") result.push({ text: "\n" });
-    else {
-      if (n.tagName === "DIV" && result.length) result.push({ text: "\n" });
-      n.childNodes.forEach((c) => walk(c, next));
-    }
-  }
-  root.childNodes.forEach((n) => walk(n, {}));
-  return result;
-}
-function richDom(spans: RichSpan[]) {
-  const frag = document.createDocumentFragment();
-  for (const s of spans) {
-    let node: Node = document.createTextNode(s.text);
-    const wrap = (tag: string) => {
-      const el = document.createElement(tag);
-      el.append(node);
-      node = el;
-      return el;
-    };
-    if (s.bold) wrap("strong");
-    if (s.italic) wrap("em");
-    if (s.href) wrap("a").setAttribute("href", s.href);
-    if (s.color || s.size) {
-      const el = wrap("span");
-      if (s.color) el.dataset["color"] = s.color;
-      if (s.size) el.dataset["size"] = s.size;
-    }
-    frag.append(node);
-  }
-  return frag;
-}
-function RichField({
-  node,
-  onPatch,
-  activity,
-}: {
-  node: PickNode;
-  onPatch: (p: VisualPatch) => void;
-  activity: (delta: number) => void;
-}) {
-  const el = useRef<HTMLDivElement>(null),
-    range = useRef<Range | null>(null),
-    last = useRef(""),
-    [link, setLink] = useState(""),
-    [showLink, toggle] = useState(false);
-  const content = node.rich ?? [{ text: node.value }],
-    key = JSON.stringify(content);
-  useLayoutEffect(() => {
-    if (el.current && last.current !== key) {
-      el.current.replaceChildren(richDom(JSON.parse(key)));
-      last.current = key;
-      range.current = null;
-    }
-  }, [key]);
-  function save() {
-    if (!el.current) return;
-    const value = parseText(el.current);
-    last.current = JSON.stringify(value);
-    onPatch({ field: "rich", value });
-    remember();
-  }
-  function remember() {
-    const s = getSelection();
-    if (s?.rangeCount && el.current?.contains(s.anchorNode) && el.current.contains(s.focusNode))
-      range.current = s.getRangeAt(0).cloneRange();
-  }
-  function format(cmd: string, value?: string) {
-    const target = el.current;
-    if (!target) return;
-    target.focus();
-    const s = getSelection();
-    if (range.current && s && target.contains(range.current.commonAncestorContainer)) {
-      s.removeAllRanges();
-      s.addRange(range.current);
-    }
-    if (cmd === "size" || cmd === "color") {
-      if (s?.rangeCount && !s.isCollapsed) {
-        const r = s.getRangeAt(0);
-        const span = document.createElement("span");
-        span.dataset[cmd] = value || "";
-        span.append(r.extractContents());
-        r.insertNode(span);
-        r.selectNodeContents(span);
-        s.removeAllRanges();
-        s.addRange(r);
-      }
-    } else document.execCommand(cmd, false, value);
-    save();
-  }
-  return (
-    <div className="ve-rich">
-      <span>טקסט</span>
-      <div className="ve-rich-tools">
-        <button
-          type="button"
-          title="מודגש"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => format("bold")}
-        >
-          <Bold size={16} />
-        </button>
-        <button
-          type="button"
-          title="נטוי"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => format("italic")}
-        >
-          <Italic size={16} />
-        </button>
-        <button
-          type="button"
-          title="קישור בטקסט"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => toggle(!showLink)}
-        >
-          <LinkIcon size={16} />
-        </button>
-        <select
-          aria-label="גודל הטקסט המסומן"
-          value=""
-          onChange={(e) => format("size", e.target.value)}
-        >
-          <option value="">גודל</option>
-          <option value="small">קטן</option>
-          <option value="large">גדול</option>
-          <option value="larger">גדול מאוד</option>
-        </select>
-        <select
-          aria-label="צבע הטקסט המסומן"
-          value=""
-          onChange={(e) => format("color", e.target.value)}
-        >
-          <option value="">צבע</option>
-          <option value="ink">דיו</option>
-          <option value="accent">חמרה</option>
-          <option value="muted">אפור</option>
-        </select>
-      </div>
-      {showLink && (
-        <div>
-          <input
-            aria-label="כתובת הקישור בטקסט"
-            dir="ltr"
-            value={link}
-            onChange={(e) => setLink(e.target.value)}
-          />
-          <MediaUpload use="file" activity={activity} apply={(url) => setLink(url)} />
-          <button
-            disabled={!safeAddress(link)}
-            onClick={() => {
-              format("createLink", link);
-              toggle(false);
-            }}
-          >
-            החלת קישור
-          </button>
-        </div>
-      )}
-      <div
-        ref={el}
-        role="textbox"
-        aria-label="עריכת טקסט"
-        aria-multiline="true"
-        contentEditable
-        suppressContentEditableWarning
-        onInput={save}
-        onKeyUp={remember}
-        onMouseUp={remember}
-        onBlur={remember}
-        onPaste={(e) => {
-          e.preventDefault();
-          document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
-        }}
-      />
-    </div>
-  );
-}
 function Address({
   name,
   value,
@@ -304,7 +112,14 @@ export function ElementPanel({
         </label>
       )}
       {textScope && node.canText && (
-        <RichField key={node.id} node={node} onPatch={patch} activity={activity} />
+        <ParagraphEditor
+          key={node.id}
+          label="עריכת טקסט"
+          runs={node.rich ?? [{ text: node.value }]}
+          change={(value) => patch({ field: "rich", value })}
+          activity={activity}
+          sizes
+        />
       )}
       {(node.binding || node.tag === "h1") && (
         <button className="ve-link" onClick={content}>

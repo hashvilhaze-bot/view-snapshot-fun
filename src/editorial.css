@@ -99,3 +99,6 @@ figure[data-media-size] img {
     inline-size: 100%;
   }
 }
+
+.guide-task { margin-block:1rem; }
+.guide-task h3 { font-size:1.08rem; margin-block-end:.35rem; }

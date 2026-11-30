@@ -1,3 +1,5 @@
+import { FormattedText } from "../formatted-text";
+import type { RichSpan } from "@/lib/inline-text";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import { ContactCtas } from "./contact-ctas";
@@ -6,10 +8,12 @@ import { DEFAULT_HOME, type HomeContent } from "@/lib/home-content";
 
 export function HomeHero({
   children,
+  summaryRich,
   content = DEFAULT_HOME,
   heading: Heading = "h1",
 }: {
   children?: ReactNode;
+  summaryRich?: RichSpan[] | undefined;
   content?: HomeContent;
   heading?: "h1" | "h2";
 }) {
@@ -125,7 +129,7 @@ export function HomeHero({
             {content.titleEnd && <> {content.titleEnd}</>}
           </Heading>
           <p data-site-bind="summary" className="p-hero-intro">
-            {content.intro}
+            <FormattedText text={content.intro} runs={summaryRich} />
           </p>
           <div className="p-hero-ctas">{children ?? <ContactCtas />}</div>
         </div>

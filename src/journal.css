@@ -124,12 +124,12 @@
   font-weight: 700;
   text-wrap: balance;
 }
-.jr-body h3 {
+.jr-body :is(h3,h4,h5,h6) {
   font-size: clamp(1.22rem, 1.6vw, 1.55rem);
   line-height: 1.32;
   font-weight: 600;
 }
-.jr-body h3 {
+.jr-body :is(h3,h4,h5,h6) {
   margin-block: 1.45em 0.4em;
 }
 .jr-body strong {

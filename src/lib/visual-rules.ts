@@ -1,3 +1,4 @@
+import { spanSchema } from "./inline-text";
 import { safeAddress } from "./safe-address";
 import { photoMeta } from "./photo-meta";
 import { z } from "zod";
@@ -91,17 +92,7 @@ const media = z
   .string()
   .max(1800)
   .refine((v) => safeAddress(v, true));
-export const spanSchema = z
-  .object({
-    text: z.string().max(5000),
-    bold: z.boolean().optional(),
-    italic: z.boolean().optional(),
-    href: url.optional(),
-    color: z.enum(["ink", "accent", "muted"]).optional(),
-    size: z.enum(["small", "large", "larger"]).optional(),
-  })
-  .strict();
-export type RichSpan = z.infer<typeof spanSchema>;
+export { spanSchema, type RichSpan } from "./inline-text";
 export const slideSchema = z
   .object({
     title: z.string().max(200).optional(),
@@ -175,10 +166,11 @@ export const opSchema = z.discriminatedUnion("op", [
       seed,
       kind: z.enum(blockKinds),
       source: target.optional(),
+      snapshot: seed.optional(),
       place: z.enum(["inside", "after", "before"]),
     })
     .strict(),
-  z.object({ op: z.literal("copy"), target, seed }).strict(),
+  z.object({ op: z.literal("copy"), target, seed, detached: z.literal(true).optional() }).strict(),
   z
     .object({
       op: z.literal("move"),

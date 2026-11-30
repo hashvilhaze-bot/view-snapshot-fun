@@ -1,4 +1,5 @@
 import { synchronizeFaq } from "./visual-faq";
+import { spanColor } from "./inline-text";
 import { slidesOf, applySlides } from "./visual-gallery";
 import { safeAddress, type VisualSlide } from "./visual-rules";
 import type { SiteDocument, SiteChild, SiteElement, DocumentPart } from "./site-document";
@@ -53,6 +54,8 @@ export const tagNames: Record<string, string> = {
   h2: "כותרת",
   h3: "כותרת משנה",
   h4: "כותרת משנה",
+  h5: "כותרת משנה",
+  h6: "כותרת משנה",
   blockquote: "ציטוט",
   button: "כפתור",
 };
@@ -86,11 +89,12 @@ export function richChildren(id: string, spans: RichSpan[]): SiteChild[] {
     const key = id + "r" + i;
     if (s.bold) item = element(key + "b", "strong", [item]);
     if (s.italic) item = element(key + "i", "em", [item]);
+    if (s.underline) item = element(key + "u", "u", [item]);
     if (s.href) item = element(key + "a", "a", [item], { href: s.href });
     if (s.color || s.size)
       item = element(key + "s", "span", [item], {
         style: [
-          s.color && "color:" + { ink: "#1c3446", accent: "#a64d19", muted: "#526577" }[s.color],
+          s.color && "color:" + spanColor(s.color),
           s.size && "font-size:" + { small: ".85em", large: "1.25em", larger: "1.5em" }[s.size],
         ]
           .filter(Boolean)
@@ -182,6 +186,7 @@ function originalRuns(n: Node): RichSpan[] {
     const next = { ...marks };
     if (child.tag === "strong" || child.tag === "b") next.bold = true;
     if (child.tag === "i" || child.tag === "em") next.italic = true;
+    if (child.tag === "u") next.underline = true;
     if (child.tag === "a" && child.attributes["href"] && safeAddress(child.attributes["href"]))
       next.href = child.attributes["href"];
     if (child.tag === "br") spans.push({ ...marks, text: "\n" });
@@ -206,7 +211,7 @@ function regionName(n: Node): string {
   }
   return "";
 }
-const inline = new Set(["a", "span", "em", "strong", "b", "i", "br", "small", "bdi"]);
+const inline = new Set(["a", "span", "em", "strong", "b", "i", "u", "br", "small", "bdi"]);
 function editableText(n: Node): boolean {
   return (
     [
@@ -221,6 +226,8 @@ function editableText(n: Node): boolean {
       "h2",
       "h3",
       "h4",
+      "h5",
+      "h6",
       "figcaption",
       "blockquote",
     ].includes(n.tag) &&
@@ -464,6 +471,7 @@ export function visualScene(
     (a, b) => Number(a === pageScope) - Number(b === pageScope),
   );
   for (const scope of scopeOrder) {
+    const snapshots = new Map<string, Node>();
     const inheritedStyles = new Map(
       Array.from(styles, ([id, values]) => [id, new Map(values)] as const),
     );
@@ -567,9 +575,10 @@ export function visualScene(
           const source = op.source
             ? tree.refs.find((r) => r.addresses[scope] === op.source && r.arrange)
             : undefined;
-          if (op.source && !source) continue;
-          let child = source
-            ? duplicate(source.node, scope + op.seed)
+          const original = op.snapshot ? snapshots.get(op.snapshot) : source?.node;
+          if ((op.snapshot || op.source) && !original) continue;
+          let child = original
+            ? duplicate(original, scope + op.seed)
             : block(op.kind, scope + op.seed);
           if (op.place === "inside" && n.tag === "main" && op.kind !== "section") {
             child = element(
@@ -641,6 +650,10 @@ export function visualScene(
           if (op.op === "remove") list.splice(at, 1);
           if (op.op === "copy") {
             const cloned = duplicate(n, scope + op.seed);
+            if (op.detached) {
+              snapshots.set(op.seed, cloned);
+              continue;
+            }
             cloned.attributes["data-ve-key"] = cloned.id;
             cloned.attributes["data-ve-created"] = op.seed;
             list.splice(at + 1, 0, cloned);

@@ -1,3 +1,5 @@
+import { ParagraphEditor } from "./paragraph-editor";
+import { storedRuns, textOf } from "@/lib/inline-text";
 import { ContentFields } from "./content-form";
 import { SlideControls } from "./visual-slides";
 import { PageParts } from "./page-parts";
@@ -48,6 +50,7 @@ import {
   type VisualPatch,
 } from "@/lib/visual-rules";
 import { VisualFrame } from "./visual-frame";
+import { VisualContextMenu, type MenuPoint, type MenuCommand } from "./visual-context-menu";
 import { ElementPanel } from "./visual-fields";
 import { designRequest, useVisualSession } from "./visual-session";
 import logo from "@/assets/hashvil-haze-logo.png.asset.json";
@@ -292,6 +295,94 @@ function Workspace({
       select(Object.values(scene.nodes).find((n) => n.addresses[next])?.id ?? null);
   }
   const added = useRef<string | null>(null);
+  const [menu, setMenu] = useState<MenuPoint | null>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const [clip, setClip] = useState<{
+    scope: string;
+    prefix: VisualOp[];
+    capture: Extract<VisualOp, { op: "copy" }>;
+    tag: string;
+  } | null>(null);
+  const [clipboardNote, setClipboardNote] = useState("");
+  const dismissMenu = useCallback(() => setMenu(null), []);
+  const closeMenu = useCallback(() => {
+    setMenu(null);
+    menuTrigger.current?.focus({ preventScroll: true });
+  }, []);
+  const openMenu = (key: string, x: number, y: number) => {
+    const pick = scene.nodes[key];
+    if (!pick || boundPending || session.busy) return;
+    if (!pick.addresses[scope]) setScope(Object.keys(pick.addresses)[0]!);
+    select(key);
+    setMenu({ id: key, x, y });
+  };
+  const menuNode = menu ? scene.nodes[menu.id] : undefined;
+  const menuTarget = menuNode?.addresses[scope];
+  let region = menuNode?.parent ? scene.nodes[menuNode.parent] : undefined;
+  while (region && !["section", "article"].includes(region.tag))
+    region = region.parent ? scene.nodes[region.parent] : undefined;
+  const captured =
+    clip?.scope === scope &&
+    ops.some((op) => op.op === "copy" && op.detached && op.seed === clip.capture.seed);
+  const matchesPrefix =
+    clip?.scope === scope &&
+    clip.prefix.length <= ops.length &&
+    clip.prefix.every((op, i) => op === ops[i] || JSON.stringify(op) === JSON.stringify(ops[i]));
+  const boundary = matchesPrefix && !captured ? clip!.prefix.length : 0;
+  const canPaste = !!clip && (captured || matchesPrefix) && !!menuTarget;
+  const parentNode = menuNode?.parent ? scene.nodes[menuNode.parent] : undefined;
+  const accepts = (parent?: PickNode) =>
+    !!clip &&
+    !!parent &&
+    (["ul", "ol"].includes(parent.tag)
+      ? clip.tag === "li"
+      : parent.canInsert &&
+        clip.tag !== "li" &&
+        !["figcaption", "legend", "option", "source", "tr", "td", "th"].includes(clip.tag));
+  function menuAction(command: MenuCommand) {
+    if (!menuNode || !menuTarget || boundPending || session.busy) return;
+    if (command === "region" && region && menu) {
+      openMenu(region.id, menu.x, menu.y);
+      return;
+    }
+    closeMenu();
+    if (command === "copy" && menuNode.canArrange) {
+      setClip({
+        scope,
+        prefix: ops,
+        tag: menuNode.tag,
+        capture: { op: "copy", target: menuTarget, seed: crypto.randomUUID(), detached: true },
+      });
+      setClipboardNote("הועתק: " + menuNode.name);
+    } else if (command === "duplicate" && menuNode.canArrange) {
+      edit({ op: "copy", target: menuTarget, seed: crypto.randomUUID() });
+    } else if (command === "remove" && menuNode.canArrange) {
+      edit({ op: "remove", target: menuTarget });
+      select(menuNode.parent);
+    } else if (
+      (command === "inside" || command === "after") &&
+      clip &&
+      canPaste &&
+      accepts(command === "inside" ? menuNode : parentNode)
+    ) {
+      const seed = crypto.randomUUID();
+      added.current = seed;
+      session.edit(
+        scope,
+        {
+          op: "insert",
+          target: menuTarget,
+          seed,
+          snapshot: clip.capture.seed,
+          kind: clip.tag === "section" || clip.tag === "article" ? "section" : "container",
+          place: command,
+        },
+        boundary,
+        captured ? undefined : clip.capture,
+      );
+      setClipboardNote("העותק הודבק");
+    }
+  }
   useEffect(() => {
     if (!added.current) return;
     const created = Object.values(scene.nodes).find(
@@ -309,7 +400,7 @@ function Workspace({
   const edit = (op: VisualOp) => {
     if (contentPending) return;
     if (op.op === "copy" || op.op === "insert") added.current = op.seed;
-    session.edit(scope, op);
+    session.edit(scope, op, boundary);
   };
   const gallery = node?.galleryOwner ? scene.nodes[node.galleryOwner] : undefined;
   const target = node?.addresses[scope];
@@ -550,7 +641,16 @@ function Workspace({
               {tab === "מבנה" && (
                 <>
                   <h3>מבנה העמוד</h3>
-                  <div className="ve-tree">
+                  <div
+                    className="ve-tree"
+                    onContextMenu={(e) => {
+                      const row = (e.target as Element).closest<HTMLElement>("[data-layer-id]");
+                      if (row) {
+                        e.preventDefault();
+                        openMenu(row.dataset["layerId"]!, e.clientX, e.clientY);
+                      }
+                    }}
+                  >
                     {scene.roots.map((k) => (
                       <Tree key={k} scene={scene} id={k} choose={treePick} selected={node?.id} />
                     ))}
@@ -718,17 +818,21 @@ function Workspace({
                               value={variant}
                               onChange={(e) => {
                                 setScope(pageScope);
-                                session.edit(pageScope, {
-                                  op: "edit",
-                                  target: scene.nodes[rootId]!.addresses[pageScope]!,
-                                  patch: {
-                                    field: "part",
-                                    value: {
-                                      part,
-                                      variant: e.target.value as "inherit" | "compact" | "hidden",
+                                session.edit(
+                                  pageScope,
+                                  {
+                                    op: "edit",
+                                    target: scene.nodes[rootId]!.addresses[pageScope]!,
+                                    patch: {
+                                      field: "part",
+                                      value: {
+                                        part,
+                                        variant: e.target.value as "inherit" | "compact" | "hidden",
+                                      },
                                     },
                                   },
-                                });
+                                  pageScope === scope ? boundary : 0,
+                                );
                               }}
                             >
                               <option value="inherit">עיצוב האתר</option>
@@ -783,6 +887,25 @@ function Workspace({
               <span>
                 <Eye size={16} /> תצוגת עריכה
               </span>
+              <button
+                ref={menuTrigger}
+                className="ve-context-trigger"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={!!menu}
+                disabled={!node || boundPending || session.busy}
+                onClick={(e) => {
+                  if (menu) {
+                    closeMenu();
+                    return;
+                  }
+                  const box = e.currentTarget.getBoundingClientRect();
+                  if (node) openMenu(node.id, box.right, box.bottom);
+                }}
+              >
+                <Layers size={15} />
+                פעולות על הבחירה
+              </button>
               <bdi>{device} px</bdi>
             </div>
             <VisualFrame
@@ -791,6 +914,8 @@ function Workspace({
               selected={node?.id ?? null}
               device={device}
               select={selectNode}
+              openMenu={openMenu}
+              dismissMenu={dismissMenu}
               frameRef={frame}
             />
             <div className="ve-status" role={session.error ? "alert" : "status"}>
@@ -805,7 +930,7 @@ function Workspace({
                         ? "גרסה מפורסמת"
                         : "טיוטה שמורה")}
               </span>
-              <span>{scopeName(scope)}</span>
+              <span>{clipboardNote || scopeName(scope)}</span>
             </div>
             {session.error && (
               <div className="ve-conflict">
@@ -825,6 +950,19 @@ function Workspace({
             )}
           </section>
         </div>
+        {menu && menuNode && (
+          <VisualContextMenu
+            point={menu}
+            title={menuNode.name}
+            scope={scopeName(scope)}
+            arrange={menuNode.canArrange && !!menuTarget}
+            inside={!!canPaste && menuNode.canInsert && accepts(menuNode)}
+            after={!!canPaste && accepts(parentNode)}
+            region={!!region}
+            run={menuAction}
+            close={closeMenu}
+          />
+        )}
         {publish && (
           <div className="ve-shade">
             <section
@@ -886,7 +1024,10 @@ function BoundField({
     [working, setWorking] = useState(false),
     [message, setMessage] = useState(""),
     [confirm, setConfirm] = useState(false),
-    dirty = value !== doc[field];
+    [runs, setRuns] = useState(doc.summaryRich),
+    dirty =
+      value !== doc[field] ||
+      (field === "summary" && JSON.stringify(runs) !== JSON.stringify(doc.summaryRich));
   useEffect(() => {
     pending(dirty || working);
     return () => pending(false);
@@ -895,7 +1036,10 @@ function BoundField({
     if (!value.trim()) return;
     setWorking(true);
     try {
-      await save({ ...doc, [field]: value }, publish);
+      await save(
+        { ...doc, [field]: value, ...(field === "summary" ? { summaryRich: runs } : {}) },
+        publish,
+      );
       setConfirm(false);
       setMessage(publish ? "תוכן הפריט פורסם" : "התוכן נשמר בטיוטת הפריט");
     } catch {
@@ -906,18 +1050,30 @@ function BoundField({
   }
   return (
     <div className="ve-bound">
-      <label>
-        {field === "title" ? "כותרת הפריט" : "פתיח הפריט"}
-        <textarea
-          aria-label={field === "title" ? "כותרת הפריט" : "פתיח הפריט"}
-          rows={3}
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value);
+      {field === "summary" ? (
+        <ParagraphEditor
+          label="פתיח הפריט"
+          runs={storedRuns(value, runs) ?? [{ text: value }]}
+          change={(v) => {
+            setValue(textOf(v));
+            setRuns(v);
             setMessage("");
           }}
         />
-      </label>
+      ) : (
+        <label>
+          כותרת הפריט
+          <textarea
+            aria-label={field === "title" ? "כותרת הפריט" : "פתיח הפריט"}
+            rows={3}
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setMessage("");
+            }}
+          />
+        </label>
+      )}
       <div className="ve-tool-group">
         <button disabled={working || !dirty || !value.trim()} onClick={() => void apply(false)}>
           שמירת תוכן כטיוטה
@@ -925,7 +1081,16 @@ function BoundField({
         <button disabled={working || !value.trim()} onClick={() => setConfirm(true)}>
           פרסום תוכן הפריט
         </button>
-        {dirty && <button onClick={() => setValue(doc[field])}>ביטול</button>}
+        {dirty && (
+          <button
+            onClick={() => {
+              setValue(doc[field]);
+              setRuns(doc.summaryRich);
+            }}
+          >
+            ביטול
+          </button>
+        )}
       </div>
       {confirm && (
         <div>

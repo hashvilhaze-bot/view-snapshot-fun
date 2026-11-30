@@ -97,7 +97,10 @@ function Home() {
   return (
     <>
       {/* HERO */}
-      <HomeHero content={Route.useLoaderData()} />
+      <HomeHero
+        content={Route.useLoaderData()}
+        summaryRich={Route.useRouteContext().item?.doc.summaryRich}
+      />
       <LibrarySections sections={Route.useRouteContext().item?.doc.sections ?? []} />
 
       {/* INTRO */}

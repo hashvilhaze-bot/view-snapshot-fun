@@ -219,6 +219,7 @@ export function PageParts({
   change,
   activity,
   section,
+  group,
 }: {
   doc: LibraryDoc;
   kind: Kind;
@@ -226,6 +227,7 @@ export function PageParts({
   change: (s: Presentation) => void;
   activity: (d: number) => void;
   section?: string | undefined;
+  group?: "media" | "interaction" | undefined;
 }) {
   const [inventory, received] = useState(empty),
     [loadState, setLoad] = useState<"loading" | "done" | "error">("loading"),
@@ -265,12 +267,14 @@ export function PageParts({
     formChange = (v: Partial<FormSettings>) => patch({ form: { ...form, ...v } });
   const builtIns = interfaceLabels(doc.path),
     texts = s.interfaceText ?? {};
-  const fold = (key: string, title: string, body: React.ReactNode) => (
-    <details className="ops-panel cms-fold" {...(section === key ? { open: true } : {})}>
-      <summary>{title}</summary>
-      {body}
-    </details>
-  );
+  const fold = (key: string, title: string, body: React.ReactNode) =>
+    group &&
+    (["cover", "gallery", "related"].includes(key) ? "media" : "interaction") !== group ? null : (
+      <details className="ops-panel cms-fold" {...(section === key ? { open: true } : {})}>
+        <summary>{title}</summary>
+        {body}
+      </details>
+    );
   const loading = loadState !== "done";
   return (
     <div className="cms-parts">

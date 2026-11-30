@@ -141,13 +141,18 @@ export function useVisualSession(
     setError(false);
     setMessage("יש שינויים לשמירה");
   }
-  function edit(scope: string, op: VisualOp) {
+  function edit(scope: string, op: VisualOp, boundary = 0, capture?: VisualOp) {
     const previous = current(scope);
     setHistory((h) => ({
       ...h,
       [scope]: { past: [...(h[scope]?.past ?? []).slice(-49), previous], future: [] },
     }));
-    update(scope, compactEdit(previous, op));
+    // Keep the copied version intact when compacting subsequent edits to the same node.
+    update(scope, [
+      ...previous.slice(0, boundary),
+      ...(capture ? [capture] : []),
+      ...compactEdit(previous.slice(boundary), op),
+    ]);
   }
   function travel(scope: string, back: boolean) {
     const h = history[scope];

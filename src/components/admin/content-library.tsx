@@ -13,6 +13,8 @@ import {
   BookOpen,
   ChevronLeft,
   FileText,
+  PanelRightOpen,
+  X,
   Globe,
   Layers,
   MapPin,
@@ -279,6 +281,11 @@ function EntryEditor({
 }) {
   const access = usePermissions();
   const [visualPending, setVisualPending] = useState(false);
+  const [contentArea, setContentArea] = useState<"writing" | "media" | "interaction" | "details">(
+    "writing",
+  );
+  const [previewAnchor, setPreviewAnchor] = useState("");
+  const [livePreview, setLivePreview] = useState(false);
   const [inlineLayout, openLayout] = useState(false);
   const [uploadCount, setUploadCount] = useState(0);
   const [recordId] = useState(() => (id === "new" ? crypto.randomUUID() : id)),
@@ -501,41 +508,116 @@ function EntryEditor({
             )}
             {tab === "תוכן" && (
               <>
-                {(copy || !systemPage) && access.role !== "content_editor" && (
-                  <section className="ops-panel">
-                    <label>
-                      סוג התוכן
-                      <select
-                        aria-label="סוג התוכן"
-                        value={kind}
-                        onChange={(e) => void convert(e.target.value as Kind)}
+                <div className="writing-controls">
+                  <button
+                    type="button"
+                    className="live-trigger"
+                    aria-expanded={livePreview}
+                    aria-controls="live-content-preview"
+                    onClick={() => setLivePreview(!livePreview)}
+                  >
+                    <PanelRightOpen size={17} />
+                    {livePreview ? "סגירת תצוגה חיה" : "פתיחת תצוגה חיה"}
+                  </button>
+                  <div className="content-areas" role="group" aria-label="בחירת חלק לעריכה">
+                    {(
+                      [
+                        ["writing", "כתיבה"],
+                        ["media", "מדיה וקישורים"],
+                        ["interaction", "שאלות וטפסים"],
+                        ["details", kind === "trek" ? "פרטי המסלול" : "פרטי התוכן"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        type="button"
+                        key={key}
+                        disabled={visualPending}
+                        aria-pressed={contentArea === key}
+                        onClick={() => setContentArea(key)}
                       >
-                        {Object.entries(singular).map(([k, v]) => (
-                          <option key={k} value={k}>
-                            {v}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <small>
-                      הכתובת המוצעת היא <bdi>{form.path}</bdi>. סוג התוכן והכתובת הציבורית מתעדכנים
-                      בפרסום. כתובת שפורסמה בעבר תמשיך להפנות לעמוד.
-                    </small>
-                  </section>
-                )}
-                <PageParts
-                  id={isNew ? null : recordId}
-                  kind={kind}
-                  doc={form}
-                  change={(presentation) => change({ ...form, presentation })}
-                  activity={(delta) => setUploadCount((n) => n + delta)}
-                />
-                <ContentFields
-                  kind={kind}
-                  doc={form}
-                  change={change}
-                  activity={(d) => setUploadCount((n) => n + d)}
-                />
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className={livePreview ? "writing-layout has-preview" : "writing-layout"}>
+                  {livePreview && (
+                    <aside id="live-content-preview" aria-label="תצוגה חיה">
+                      <button
+                        className="live-close"
+                        type="button"
+                        aria-label="סגירת חלונית התצוגה"
+                        onClick={() => {
+                          setLivePreview(false);
+                          document.querySelector<HTMLButtonElement>(".live-trigger")?.focus();
+                        }}
+                      >
+                        <X size={18} />
+                      </button>
+                      <SitePreview
+                        kind={kind}
+                        id={isNew ? null : recordId}
+                        doc={form}
+                        live
+                        anchor={previewAnchor}
+                      />
+                    </aside>
+                  )}
+                  <div
+                    className="writing-fields"
+                    onFocusCapture={(e) => {
+                      const anchor =
+                        e.target.closest<HTMLElement>("[data-preview-anchor]")?.dataset[
+                          "previewAnchor"
+                        ];
+                      if (anchor) setPreviewAnchor(anchor);
+                    }}
+                  >
+                    {contentArea === "details" &&
+                      (copy || !systemPage) &&
+                      access.role !== "content_editor" && (
+                        <section className="ops-panel">
+                          <label>
+                            סוג התוכן
+                            <select
+                              aria-label="סוג התוכן"
+                              value={kind}
+                              onChange={(e) => void convert(e.target.value as Kind)}
+                            >
+                              {Object.entries(singular).map(([k, v]) => (
+                                <option key={k} value={k}>
+                                  {v}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <small>
+                            הכתובת המוצעת היא <bdi>{form.path}</bdi>. סוג התוכן והכתובת הציבורית
+                            מתעדכנים בפרסום. כתובת שפורסמה בעבר תמשיך להפנות לעמוד.
+                          </small>
+                        </section>
+                      )}
+                    {(contentArea === "media" || contentArea === "interaction") && (
+                      <PageParts
+                        group={contentArea}
+                        id={isNew ? null : recordId}
+                        kind={kind}
+                        doc={form}
+                        change={(presentation) => change({ ...form, presentation })}
+                        activity={(delta) => setUploadCount((n) => n + delta)}
+                      />
+                    )}
+                    {(contentArea === "writing" || contentArea === "details") && (
+                      <ContentFields
+                        detailsOnly={contentArea === "details"}
+                        kind={kind}
+                        doc={form}
+                        change={change}
+                        activity={(d) => setUploadCount((n) => n + d)}
+                      />
+                    )}
+                  </div>
+                </div>
                 {!isNew && access.role !== "content_editor" && (
                   <>
                     <button

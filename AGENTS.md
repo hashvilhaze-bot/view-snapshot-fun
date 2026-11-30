@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Whenever a CMS feature, permission, or editing workflow changes, update its Hebrew instructions and add a dated entry to the change list in src/lib/admin-guide.ts in the same change. Keep examples and links consistent with the actual UI. New admin sections must have a guide entry; verify that its steps and permitted links work before delivery.
+- Whenever a CMS feature, permission, or editing workflow changes, update the relevant task instructions in src/lib/admin-guide.ts in the same change. Write for a first-time site manager, with actionable steps in the relevant topic. Keep release notes out of the user guide. Keep examples and links consistent with the actual UI. New admin sections must have a guide entry; verify that its steps and permitted links work before delivery.
 
 - Keep pilot itinerary examples and FAQ data in a pilot-only module; do not mutate the shared production catalog.
 - Store editor overrides locally under a pilot-specific slug key and read them after hydration; SSR must retain accessible default stages.

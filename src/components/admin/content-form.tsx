@@ -5,6 +5,15 @@ import { STAGE_LABELS } from "@/lib/treks/itineraries";
 import { PUBLIC_ORIGIN } from "@/lib/public-meta";
 import { elementNames, newBlock } from "@/lib/editorial-blocks";
 import { BlockFields } from "./block-fields";
+import { ParagraphEditor } from "./paragraph-editor";
+import {
+  journalRuns,
+  storedRuns,
+  textOf,
+  headingLevel,
+  type HeadingLevel,
+} from "@/lib/inline-text";
+import { FormattedText } from "../formatted-text";
 import { MediaUpload } from "./media-upload";
 
 function Field({
@@ -36,15 +45,55 @@ function Field({
     </label>
   );
 }
-function Fold({ title, children }: { title: string; children: ReactNode }) {
+function Fold({
+  title,
+  children,
+  autoOpen,
+  anchor,
+}: {
+  title: string;
+  children: ReactNode;
+  autoOpen?: boolean;
+  anchor?: string;
+}) {
   return (
-    <details className="library-fold">
+    <details className="library-fold" data-preview-anchor={anchor} open={autoOpen || undefined}>
       <summary>
-        {title}
-        <ChevronDown size={16} aria-hidden="true" />
+        <span>{title}</span>
+        <span className="fold-affordance">
+          <span className="fold-edit">עריכה</span>
+          <span className="fold-close">סגירה</span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </span>
       </summary>
       <div className="library-fold-body">{children}</div>
     </details>
+  );
+}
+function HeadingSelect({
+  value,
+  change,
+  label,
+}: {
+  value: HeadingLevel;
+  change: (v: HeadingLevel) => void;
+  label: string;
+}) {
+  return (
+    <label>
+      {label}
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => change(e.target.value as HeadingLevel)}
+      >
+        {headingLevel.options.map((v) => (
+          <option key={v} value={v}>
+            {v.toUpperCase()}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 function reorder<T>(rows: T[], index: number, by: number) {
@@ -54,28 +103,39 @@ function reorder<T>(rows: T[], index: number, by: number) {
   return result;
 }
 function RowActions({
+  item,
   index,
   size,
   move,
   remove,
 }: {
+  item: string;
   index: number;
   size: number;
   move: (by: number) => void;
   remove: () => void;
 }) {
   return (
-    <div className="admin-actions row-tools">
-      <button type="button" disabled={!index} onClick={() => move(-1)}>
+    <select
+      className="row-tools"
+      aria-label={"פעולות " + item}
+      value=""
+      onChange={(e) => {
+        const action = e.target.value;
+        if (action === "up") move(-1);
+        if (action === "down") move(1);
+        if (action === "remove") remove();
+      }}
+    >
+      <option value="">פעולות {item}</option>
+      <option value="up" disabled={!index}>
         הזזה למעלה
-      </button>
-      <button type="button" disabled={index + 1 === size} onClick={() => move(1)}>
+      </option>
+      <option value="down" disabled={index + 1 === size}>
         הזזה למטה
-      </button>
-      <button type="button" onClick={remove}>
-        הסרה מהטיוטה
-      </button>
-    </div>
+      </option>
+      <option value="remove">הסרה מהטיוטה</option>
+    </select>
   );
 }
 export function ContentFields({
@@ -84,24 +144,32 @@ export function ContentFields({
   change,
   activity,
   chaptersOnly = false,
+  detailsOnly = false,
 }: {
   activity: (n: number) => void;
   chaptersOnly?: boolean;
+  detailsOnly?: boolean;
   kind: Kind;
   doc: LibraryDoc;
   change: (d: LibraryDoc) => void;
 }) {
   const patch = (p: Partial<LibraryDoc>) => change({ ...doc, ...p });
   const [editing, setEditing] = useState(!doc.title);
+  const [newChapter, setNewChapter] = useState("");
+  const journal =
+    kind === "article" &&
+    ["/knowledge/nepal-planning", "/knowledge/nepal-close-up", "/knowledge/himalayas"].includes(
+      doc.path,
+    );
   return (
     <>
-      {!chaptersOnly && (
+      {!chaptersOnly && !detailsOnly && (
         <>
-          <section className="ops-panel library-intro">
+          <section className="ops-panel library-intro" data-preview-anchor="@hero">
             <div className="library-panel-head">
-              <h3>שם ופתיח</h3>
+              <h3>כותרת ופתיח</h3>
               <button onClick={() => setEditing(!editing)} aria-expanded={editing}>
-                {editing ? "סיום העריכה" : "שינוי"}
+                {editing ? "סיום העריכה" : "עריכת הכותרת והפתיח"}
               </button>
             </div>
             {editing ? (
@@ -127,21 +195,26 @@ export function ContentFields({
                 ) : (
                   <Field label="כותרת" value={doc.title} change={(title) => patch({ title })} />
                 )}
-                <Field
+                <ParagraphEditor
                   label="פסקת פתיחה"
-                  value={doc.summary}
-                  change={(summary) => patch({ summary })}
-                  lines
+                  runs={storedRuns(doc.summary, doc.summaryRich) ?? [{ text: doc.summary }]}
+                  change={(summaryRich) => patch({ summary: textOf(summaryRich), summaryRich })}
                 />
               </>
             ) : (
               <>
                 <h4>{doc.title}</h4>
-                <p>{doc.summary}</p>
+                <p>
+                  <FormattedText text={doc.summary} runs={doc.summaryRich} />
+                </p>
               </>
             )}
           </section>
-          <Fold title="פרטי התוכן">
+        </>
+      )}
+      {detailsOnly && (
+        <>
+          <section className="ops-panel">
             {Object.entries(fieldLabels[kind]).map(([key, label]) => (
               <Field
                 key={key}
@@ -151,7 +224,7 @@ export function ContentFields({
                 change={(v) => patch({ fields: { ...doc.fields, [key]: v } })}
               />
             ))}
-          </Fold>
+          </section>
           {kind === "trek" && (
             <>
               <Fold title={"ימי המסלול (" + doc.stages.length + ")"}>
@@ -202,6 +275,7 @@ export function ContentFields({
                         lines
                       />
                       <RowActions
+                        item="ליום"
                         index={i}
                         size={doc.stages.length}
                         move={(by) => patch({ stages: reorder(doc.stages, i, by) })}
@@ -252,6 +326,7 @@ export function ContentFields({
                       />
                     ))}
                     <RowActions
+                      item="להרחבה"
                       index={i}
                       size={doc.extensions.length}
                       move={(by) => patch({ extensions: reorder(doc.extensions, i, by) })}
@@ -273,79 +348,153 @@ export function ContentFields({
           )}
         </>
       )}
-      <Fold title={"פרקי תוכן (" + doc.sections.length + ")"}>
-        {doc.sections.map((s, i) => {
-          const update = (p: Partial<typeof s>) =>
-            patch({ sections: doc.sections.map((a, n) => (n === i ? { ...a, ...p } : a)) });
-          return (
-            <Fold key={s.id} title={s.title || "פרק " + (i + 1)}>
-              <Field label="כותרת הפרק" value={s.title} change={(title) => update({ title })} />
-              {s.blocks.map((b, j) => (
-                <div className="library-block" key={j}>
-                  {typeof b === "object" && "type" in b ? (
-                    <BlockFields
-                      block={b}
-                      activity={activity}
-                      change={(v) => update({ blocks: s.blocks.map((x, n) => (n === j ? v : x)) })}
-                    />
-                  ) : (
-                    <Field
-                      label={typeof b === "string" ? "פסקה " + (j + 1) : "כותרת משנה"}
-                      lines={typeof b === "string"}
-                      value={typeof b === "string" ? b : b.heading}
-                      change={(v) =>
+      {!detailsOnly && (
+        <section className="library-chapters">
+          <h3>פרקי תוכן</h3>
+          {doc.sections.map((s, i) => {
+            const update = (p: Partial<typeof s>) =>
+              patch({ sections: doc.sections.map((a, n) => (n === i ? { ...a, ...p } : a)) });
+            return (
+              <Fold
+                key={s.id}
+                anchor={s.id}
+                autoOpen={s.id === newChapter}
+                title={s.title || "פרק " + (i + 1)}
+              >
+                <div className="chapter-heading">
+                  <Field label="כותרת הפרק" value={s.title} change={(title) => update({ title })} />
+                  <HeadingSelect
+                    label="רמת כותרת הפרק"
+                    value={s.level ?? "h2"}
+                    change={(level) => update({ level })}
+                  />
+                </div>
+                {s.blocks.map((b, j) => (
+                  <div className="library-block" key={j}>
+                    {typeof b === "object" && "type" in b ? (
+                      <BlockFields
+                        block={b}
+                        activity={activity}
+                        change={(v) =>
+                          update({ blocks: s.blocks.map((x, n) => (n === j ? v : x)) })
+                        }
+                      />
+                    ) : typeof b === "string" ? (
+                      <ParagraphEditor
+                        label={"פסקה " + (j + 1)}
+                        runs={
+                          storedRuns(b, s.formats?.[j]) ??
+                          (journal ? journalRuns(b) : [{ text: b }])
+                        }
+                        change={(runs) => {
+                          const formats = s.blocks.map((_, n) =>
+                            n === j ? runs : (s.formats?.[n] ?? null),
+                          );
+                          update({
+                            blocks: s.blocks.map((x, n) => (n === j ? textOf(runs) : x)),
+                            formats,
+                          });
+                        }}
+                      />
+                    ) : (
+                      <div className="chapter-heading">
+                        <Field
+                          label="כותרת משנה"
+                          value={b.heading}
+                          change={(heading) =>
+                            update({
+                              blocks: s.blocks.map((x, n) => (n === j ? { ...b, heading } : x)),
+                            })
+                          }
+                        />
+                        <HeadingSelect
+                          label="רמת כותרת המשנה"
+                          value={b.level ?? "h3"}
+                          change={(level) =>
+                            update({
+                              blocks: s.blocks.map((x, n) => (n === j ? { ...b, level } : x)),
+                            })
+                          }
+                        />
+                      </div>
+                    )}
+                    <RowActions
+                      item={typeof b === "string" ? "לפסקה" : "לרכיב"}
+                      index={j}
+                      size={s.blocks.length}
+                      move={(by) =>
                         update({
-                          blocks: s.blocks.map((x, n) =>
-                            n === j ? (typeof b === "string" ? v : { heading: v }) : x,
-                          ),
+                          blocks: reorder(s.blocks, j, by),
+                          ...(s.formats
+                            ? {
+                                formats: reorder(
+                                  s.blocks.map((_, n) => s.formats?.[n] ?? null),
+                                  j,
+                                  by,
+                                ),
+                              }
+                            : {}),
+                        })
+                      }
+                      remove={() =>
+                        update({
+                          blocks: s.blocks.filter((_, n) => n !== j),
+                          ...(s.formats ? { formats: s.formats.filter((_, n) => n !== j) } : {}),
                         })
                       }
                     />
-                  )}
+                  </div>
+                ))}
+                <div className="chapter-actions">
+                  <select
+                    aria-label="הוספת רכיב לפרק"
+                    value=""
+                    onChange={(e) => {
+                      const choice = e.target.value;
+                      if (choice)
+                        update({
+                          blocks: [
+                            ...s.blocks,
+                            choice === "paragraph"
+                              ? ""
+                              : choice === "heading"
+                                ? { heading: "", level: "h3" }
+                                : newBlock(choice as keyof typeof elementNames),
+                          ],
+                        });
+                    }}
+                  >
+                    <option value="">＋ הוספת רכיב</option>
+                    <option value="paragraph">פסקה</option>
+                    <option value="heading">כותרת משנה</option>
+                    {Object.entries(elementNames).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
                   <RowActions
-                    index={j}
-                    size={s.blocks.length}
-                    move={(by) => update({ blocks: reorder(s.blocks, j, by) })}
-                    remove={() => update({ blocks: s.blocks.filter((_, n) => n !== j) })}
+                    item="לפרק"
+                    index={i}
+                    size={doc.sections.length}
+                    move={(by) => patch({ sections: reorder(doc.sections, i, by) })}
+                    remove={() => patch({ sections: doc.sections.filter((_, n) => n !== i) })}
                   />
                 </div>
-              ))}
-              <div className="admin-actions">
-                {Object.entries(elementNames).map(([type, name]) => (
-                  <button
-                    type="button"
-                    key={type}
-                    onClick={() =>
-                      update({ blocks: [...s.blocks, newBlock(type as keyof typeof elementNames)] })
-                    }
-                  >
-                    הוספת {name}
-                  </button>
-                ))}
-                <button onClick={() => update({ blocks: [...s.blocks, ""] })}>הוספת פסקה</button>
-                <button onClick={() => update({ blocks: [...s.blocks, { heading: "" }] })}>
-                  הוספת כותרת משנה
-                </button>
-              </div>
-              <RowActions
-                index={i}
-                size={doc.sections.length}
-                move={(by) => patch({ sections: reorder(doc.sections, i, by) })}
-                remove={() => patch({ sections: doc.sections.filter((_, n) => n !== i) })}
-              />
-            </Fold>
-          );
-        })}
-        <button
-          onClick={() =>
-            patch({
-              sections: [...doc.sections, { id: crypto.randomUUID(), title: "", blocks: [""] }],
-            })
-          }
-        >
-          <Plus size={16} /> הוספת פרק
-        </button>
-      </Fold>
+              </Fold>
+            );
+          })}
+          <button
+            onClick={() => {
+              const id = crypto.randomUUID();
+              setNewChapter(id);
+              patch({ sections: [...doc.sections, { id, title: "", blocks: [""] }] });
+            }}
+          >
+            <Plus size={16} /> הוספת פרק
+          </button>
+        </section>
+      )}
     </>
   );
 }

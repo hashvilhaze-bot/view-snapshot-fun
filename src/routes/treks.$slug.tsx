@@ -1,3 +1,4 @@
+import { FormattedText } from "@/components/formatted-text";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ContactCtas } from "@/components/renewed/contact-ctas";
 import { treks } from "@/lib/content";
@@ -105,6 +106,7 @@ export const Route = createFileRoute("/treks/$slug")({
 });
 
 function TrekPage() {
+  const { item: pageItem } = Route.useRouteContext();
   const { trek, example, faq, originalSlug, sections } = Route.useLoaderData();
   const reading = publishedCatalog(Route.useRouteContext().cms).articles.filter((a) =>
     a.journal?.treks.includes(originalSlug),
@@ -126,7 +128,9 @@ function TrekPage() {
           <div>
             <p className="p-kicker">טרק בנפאל</p>
             <h1 className="p-h1 mt-2">{trek.name}</h1>
-            <p className="p-lead mt-4">{example.description}</p>
+            <p className="p-lead mt-4">
+              <FormattedText text={example.description} runs={pageItem?.doc.summaryRich} />
+            </p>
             <div className="mt-7">
               <ContactCtas trek={trek.slug} />
             </div>

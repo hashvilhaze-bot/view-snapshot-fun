@@ -19,6 +19,7 @@ export function TechnicalPage({
         kicker={doc?.fields["kicker"] ?? base.kicker}
         lead={doc?.summary ?? base.summary}
         managed={false}
+        item={doc ? { kind: "page", doc } : null}
         actions={
           missing ? (
             <>

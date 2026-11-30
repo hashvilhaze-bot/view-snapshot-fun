@@ -1,5 +1,6 @@
 import { PUBLIC_ORIGIN } from "./public-meta";
 import { editorialBlock } from "./editorial-blocks";
+import { headingLevel, inlineText } from "./inline-text";
 import { z } from "zod";
 import { presentationSchema } from "./page-presentation";
 import { supabase } from "@/integrations/supabase/client";
@@ -73,12 +74,21 @@ export const docSchema = z.object({
   title: z.string(),
   path: z.string(),
   summary: z.string(),
+  summaryRich: inlineText.optional(),
   fields: z.record(z.string(), z.string()),
   sections: z.array(
     z.object({
       id: z.string(),
       title: z.string(),
-      blocks: z.array(z.union([z.string(), z.object({ heading: z.string() }), editorialBlock])),
+      level: headingLevel.optional(),
+      formats: z.array(inlineText.nullable()).optional(),
+      blocks: z.array(
+        z.union([
+          z.string(),
+          z.object({ heading: z.string(), level: headingLevel.optional() }),
+          editorialBlock,
+        ]),
+      ),
     }),
   ),
   stages: z.array(stage),
@@ -196,7 +206,7 @@ export async function writeEntry(
     item_kind: kind,
     expected,
     operation: op,
-    payload: doc as Json,
+    payload: (doc ? docSchema.parse(doc) : null) as Json,
     restore_revision: version ?? null,
   });
   if (error) throw error;

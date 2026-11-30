@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { adminSections } from "@/components/admin/sections";
-import { instructions, guideUpdates } from "@/lib/admin-guide";
+import { instructions, contentTasks } from "@/lib/admin-guide";
 import { canOpen, usePermissions } from "@/lib/team";
 import { Module } from "@/components/admin/operations";
 export const Route = createFileRoute("/admin/guide")({ component: Guide });
@@ -12,7 +12,16 @@ function Guide() {
     (s) =>
       s.to !== "/admin/guide" &&
       canOpen(s.to, access) &&
-      (s.name + " " + instructions[s.to].join(" ")).includes(query.trim()),
+      (
+        s.name +
+        " " +
+        instructions[s.to].join(" ") +
+        (s.to === "/admin/content"
+          ? " " + contentTasks.map((t) => t.title + " " + t.steps.join(" ")).join(" ")
+          : "")
+      )
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
   );
   return (
     <Module title="מדריך למשתמש">
@@ -21,20 +30,6 @@ function Guide() {
         חיפוש במדריך
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
-      {!query && (
-        <details className="ops-panel">
-          <summary>מה חדש במערכת</summary>
-          <ul>
-            {guideUpdates
-              .filter((u) => canOpen(u.section, access))
-              .map((u) => (
-                <li key={u.date + u.section}>
-                  <time dateTime={u.date}>{u.date.split("-").reverse().join(".")}</time> · {u.text}
-                </li>
-              ))}
-          </ul>
-        </details>
-      )}
       <div className="guide-topics">
         {topics.map((s) => (
           <details className="ops-panel" key={s.to}>
@@ -44,6 +39,17 @@ function Guide() {
                 <li key={step}>{step}</li>
               ))}
             </ol>
+            {s.to === "/admin/content" &&
+              contentTasks.map((t) => (
+                <section key={t.title} className="guide-task">
+                  <h3>{t.title}</h3>
+                  <ol>
+                    {t.steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                </section>
+              ))}
             <Link className="p-link" to={s.to}>
               פתיחת {s.name}
             </Link>

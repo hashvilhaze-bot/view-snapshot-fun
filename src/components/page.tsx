@@ -1,3 +1,4 @@
+import { FormattedText } from "./formatted-text";
 import type { ReactNode } from "react";
 import { useRouteContext } from "@tanstack/react-router";
 import { LibrarySections } from "./library-sections";
@@ -60,7 +61,7 @@ export function PageHeroMarkup({
             </h1>
             {(doc?.summary ?? lead) && (
               <p data-site-bind="summary" className="p-lead">
-                {doc?.summary ?? lead}
+                <FormattedText text={doc?.summary ?? lead ?? ""} runs={item?.doc.summaryRich} />
               </p>
             )}
             {actions && <div className="hero-actions">{actions}</div>}

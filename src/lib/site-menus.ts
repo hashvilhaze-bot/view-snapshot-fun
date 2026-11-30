@@ -29,7 +29,7 @@ export const defaultFooter: MenuLink[] = [
   { label: "שאלון הכוונה לטיול", href: "/match" },
   { label: "צור קשר", href: "/contact" },
   { label: "חוויות בנפאל", href: "/experiences" },
-  { label: "עזרה בנגישות האתר", href: "/privacy#accessibility" },
+  { label: "הצהרת נגישות", href: "/accessibility" },
   { label: "לגלות את נפאל", href: "/#nepal" },
   { label: "מי אנחנו", href: "/#about" },
   { label: "איך זה עובד", href: "/#process" },

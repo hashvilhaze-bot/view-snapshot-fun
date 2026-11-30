@@ -15,6 +15,7 @@ const actions: Record<string, string> = {
   visual_draft: "שמירת טיוטת עיצוב",
   visual_restore: "שחזור עיצוב",
   media_metadata: "עדכון פרטי מדיה",
+  library_type: "שינוי סוג תוכן",
   library_draft: "שמירת טיוטה",
   library_publish: "פרסום תוכן",
   library_trash: "העברה לסל המיחזור",

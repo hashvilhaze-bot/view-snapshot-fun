@@ -57,6 +57,7 @@ export async function teamRequest<T>(
 }
 export function canOpen(path: string, access: Permissions) {
   switch (path.replace(/\/$/, "")) {
+    case "/admin/guide":
     case "/admin":
       return true;
     case "/admin/content":

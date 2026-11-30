@@ -1,3 +1,5 @@
+import { designRequest } from "./visual-session";
+import type { Inventory } from "@/lib/page-presentation";
 import { lazy, Suspense } from "react";
 const VisualEditor = lazy(() =>
   import("./visual-editor").then((m) => ({ default: m.VisualEditor })),
@@ -24,6 +26,7 @@ import { usePermissions } from "@/lib/team";
 import { friendlyError } from "@/lib/cms";
 import {
   actionNames,
+  changePostKind,
   emptyDoc,
   kindNames,
   type LibrarySearch,
@@ -257,7 +260,7 @@ export function ContentLibrary({ search, base }: { search: LibrarySearch; base: 
 }
 function EntryEditor({
   id,
-  kind,
+  kind: initialKind,
   entry,
   copy,
   back,
@@ -284,11 +287,16 @@ function EntryEditor({
         ? {
             ...entry.doc,
             title: entry.doc.title + " (עותק)",
-            path: prefixes[kind],
+            path: prefixes[initialKind],
             seo: { ...entry.doc.seo, canonical: "" },
           }
-        : (entry?.doc ?? emptyDoc(kind)),
+        : (entry?.doc ?? emptyDoc(initialKind)),
     );
+  const kind = form.postKind ?? initialKind;
+  const systemPage =
+    !!entry?.source &&
+    (entry.source.split("/").length < 3 ||
+      ["/treks/compare", "/destinations/bhutan", "/destinations/tibet"].includes(entry.source));
   const [revision, setRevision] = useState(copy ? 0 : (entry?.revision ?? 0)),
     [dirty, setDirty] = useState(copy),
     [saving, setBusy] = useState(false),
@@ -313,6 +321,41 @@ function EntryEditor({
     setDirty(true);
     setNote("");
   };
+  async function convert(target: Kind) {
+    const next = changePostKind(form, target),
+      parts = form.presentation ?? {};
+    if (
+      !entry?.source ||
+      (parts.cover !== undefined && parts.gallery !== undefined && parts.faq !== undefined)
+    ) {
+      change(next);
+      return;
+    }
+    setBusy(true);
+    try {
+      const inventory = await designRequest<Inventory>(
+        "site-doc",
+        { id: entry && !isNew ? recordId : null, kind, doc: form, inventory: true },
+        AbortSignal.timeout(12000),
+      );
+      next.presentation = {
+        ...parts,
+        ...(parts.cover === undefined && inventory.cover ? { cover: inventory.cover } : {}),
+        ...(parts.gallery === undefined && inventory.gallery.length
+          ? { gallery: inventory.gallery }
+          : {}),
+        ...(parts.faq === undefined && inventory.faq.length ? { faq: inventory.faq } : {}),
+      };
+      change(next);
+      setFailed(false);
+    } catch {
+      change(next);
+      setFailed(false);
+      setNote("סוג התוכן נבחר. כדאי לבדוק בתצוגה המקדימה את התמונות והשאלות מתבנית העמוד הקודמת.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function saveBoundContent(next: LibraryDoc, publish: boolean) {
     const rev = await writeEntry(recordId, kind, revision, publish ? "publish" : "draft", next);
     setRevision(rev);
@@ -458,6 +501,28 @@ function EntryEditor({
             )}
             {tab === "תוכן" && (
               <>
+                {(copy || !systemPage) && access.role !== "content_editor" && (
+                  <section className="ops-panel">
+                    <label>
+                      סוג התוכן
+                      <select
+                        aria-label="סוג התוכן"
+                        value={kind}
+                        onChange={(e) => void convert(e.target.value as Kind)}
+                      >
+                        {Object.entries(singular).map(([k, v]) => (
+                          <option key={k} value={k}>
+                            {v}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <small>
+                      הכתובת המוצעת היא <bdi>{form.path}</bdi>. סוג התוכן והכתובת הציבורית מתעדכנים
+                      בפרסום. כתובת שפורסמה בעבר תמשיך להפנות לעמוד.
+                    </small>
+                  </section>
+                )}
                 <PageParts
                   id={isNew ? null : recordId}
                   kind={kind}
@@ -465,7 +530,12 @@ function EntryEditor({
                   change={(presentation) => change({ ...form, presentation })}
                   activity={(delta) => setUploadCount((n) => n + delta)}
                 />
-                <ContentFields kind={kind} doc={form} change={change} />
+                <ContentFields
+                  kind={kind}
+                  doc={form}
+                  change={change}
+                  activity={(d) => setUploadCount((n) => n + d)}
+                />
                 {!isNew && access.role !== "content_editor" && (
                   <>
                     <button
@@ -508,9 +578,7 @@ function EntryEditor({
                 activity={(delta) => setUploadCount((n) => n + delta)}
                 doc={form}
                 change={change}
-                lockedPath={
-                  !isNew && !!entry?.source && (kind === "page" || kind === "destination")
-                }
+                lockedPath={!isNew && systemPage}
               />
             )}
             {tab === "תצוגה מקדימה" && (
@@ -576,14 +644,17 @@ function EntryEditor({
                 <button disabled={busy} onClick={() => duplicate(id, kind)}>
                   <Layers size={16} /> שכפול לטיוטה
                 </button>
-                {!!entry?.live && (
-                  <button disabled={busy} onClick={() => void act("unpublish")}>
-                    הסרה מפרסום
+                {!!entry?.live &&
+                  !["/404", "/privacy", "/accessibility"].includes(entry.source ?? "") && (
+                    <button disabled={busy} onClick={() => void act("unpublish")}>
+                      הסרה מפרסום
+                    </button>
+                  )}
+                {!["/404", "/privacy", "/accessibility"].includes(entry?.source ?? "") && (
+                  <button disabled={busy} onClick={() => void act("trash")}>
+                    <Trash2 size={16} /> העברה לסל המיחזור
                   </button>
                 )}
-                <button disabled={busy} onClick={() => void act("trash")}>
-                  <Trash2 size={16} /> העברה לסל המיחזור
-                </button>
               </div>
             </details>
           )}

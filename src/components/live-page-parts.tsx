@@ -2,7 +2,7 @@ import { FaqList } from "@/components/renewed/faq";
 import type { Presentation, Picture } from "@/lib/page-presentation";
 export function LivePhoto({ photo }: { photo: Picture }) {
   return (
-    <figure className="cms-photo">
+    <figure className="cms-photo" data-media-size={photo.size}>
       <img
         src={photo.src}
         alt={photo.decorative ? "" : photo.alt}

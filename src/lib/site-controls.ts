@@ -6,7 +6,7 @@ export const defaultHomeDescription =
   "תכנון טיול אישי בנפאל עם אוהד. מכירים את ההרים, את הכפרים ואת תשעת הטרקים, ובונים יחד דרך שמתאימה לכם.";
 const localPath = /^\/(?!\/)[\p{L}\p{N}/_.~-]*$/u;
 const privatePath =
-  /^\/(?:admin|api|auth|profile|pilot|design-guide|media|assets|fonts|__l5e|journal\/assets|_build|_server|_serverFn|@vite|src|node_modules)(?:\/|$)|^\/(?:sitemap\.xml|robots\.txt|favicon\.[^/]+)$/i;
+  /^\/(?:admin|api|auth|profile|pilot|design-guide|media|assets|fonts|__l5e|journal\/assets|_build|_server|_serverFn|@vite|src|node_modules)(?:\/|$)|^\/(?:404|sitemap\.xml|robots\.txt|favicon\.[^/]+)$/i;
 export function normalizePath(text: string) {
   let path = text.trim();
   try {

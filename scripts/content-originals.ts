@@ -2,6 +2,7 @@ import { articles, experiences, treks } from "../src/lib/content";
 import { examples } from "../src/lib/treks/itineraries";
 import { loadJournal } from "../src/lib/journal/load";
 import { sitePages } from "../src/lib/site-pages";
+import technical from "../src/lib/technical-pages.json";
 import type { Kind, LibraryDoc } from "../src/lib/library";
 import { DEFAULT_HOME } from "../src/lib/home-defaults";
 export async function originals(
@@ -53,6 +54,14 @@ export async function originals(
     entries.push(e);
   }
   for (const p of sitePages.filter((p) => !entries.some((e) => e.doc.path === p.path))) {
+    const tech = technical[p.path as keyof typeof technical];
+    if (tech) {
+      const e = base("page", p.path, tech.title, tech.summary);
+      e.doc.fields = { kicker: tech.kicker };
+      e.doc.sections = tech.sections;
+      entries.push(e);
+      continue;
+    }
     const item = fixed[p.path];
     if (!item) throw Error("Missing original: " + p.path);
     const k = ["/nepal", "/destinations/bhutan", "/destinations/tibet"].includes(p.path)

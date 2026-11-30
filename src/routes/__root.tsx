@@ -3,6 +3,8 @@ import { redirectTarget, siteName } from "@/lib/site-controls";
 import { appPages } from "@/lib/public-address";
 import { ManagedHeader } from "@/components/managed-header";
 import { ManagedForm } from "@/components/managed-form";
+import { TechnicalPage } from "@/components/technical-page";
+import { SelectedRelated } from "@/components/selected-related";
 import { LivePageParts } from "@/components/live-page-parts";
 import { hash } from "@/lib/visual-scene";
 import { usesPublicDocument } from "@/lib/public-address";
@@ -37,24 +39,11 @@ import { useSiteMotion } from "@/components/renewed/site-motion";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <>
       <title>העמוד לא נמצא | השביל הזה</title>
-      <div className="max-w-md text-center">
-        <p className="text-7xl font-bold text-foreground">404</p>
-        <h1 className="mt-4 text-xl font-semibold text-foreground">לא מצאנו את העמוד</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          אפשר לחזור לדף הבית ולבחור משם מסלול או מדריך.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            לדף הבית
-          </Link>
-        </div>
-      </div>
-    </div>
+      <meta name="robots" content="noindex,follow" />
+      <TechnicalPage path="/404" />
+    </>
   );
 }
 
@@ -279,6 +268,13 @@ function RootComponent() {
             )}
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
+            {item?.doc.presentation?.related && (
+              <SelectedRelated
+                cms={cms}
+                paths={item.doc.presentation.related}
+                current={item.doc.path}
+              />
+            )}
             {appPages.has(pathname) && item?.doc.presentation && (
               <LivePageParts settings={item.doc.presentation} />
             )}

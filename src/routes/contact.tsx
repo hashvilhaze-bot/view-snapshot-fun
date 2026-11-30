@@ -94,6 +94,15 @@ function Contact() {
       </div>
       <div className="site-frame contact-match">
         <MatchPrompt />
+        <p>
+          <a className="p-link" href="/accessibility">
+            הצהרת נגישות
+          </a>{" "}
+          ·{" "}
+          <a className="p-link" href="/privacy">
+            מדיניות פרטיות
+          </a>
+        </p>
       </div>
     </>
   );

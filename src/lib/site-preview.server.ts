@@ -46,11 +46,17 @@ export async function previewRequest(req: Request, render: (req: Request) => Pro
       const entry = await teamRpc(auth, "library_read", { item_id: id });
       if (!entry.ok) return fail(entry.status);
       const stored = await entry.json();
-      if (!stored || stored.kind !== kind) return fail(403);
+      if (!stored || (stored.kind !== kind && access.role === "content_editor")) return fail(403);
       source = stored.source ?? null;
     }
     const prefix = prefixes[kind];
-    const candidate = source || doc.path;
+    const candidate =
+      source &&
+      (kind === "page"
+        ? source === doc.path
+        : source.startsWith(prefix) || (kind === "destination" && source === "/nepal"))
+        ? source
+        : doc.path;
     const valid =
       !(kind === "page" && !source && candidate === "/") &&
       isContentAddress(candidate) &&

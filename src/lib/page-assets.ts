@@ -119,6 +119,7 @@ export function applyPageAssets(doc: SiteDocument, settings: Presentation) {
       [img, ...(label.some(Boolean) ? [node(id + "cap", "figcaption", label)] : [])],
       {
         class: old?.el.tag === "figure" ? (old.el.attributes["class"] ?? "cms-photo") : "cms-photo",
+        ...(p.size ? { "data-media-size": p.size } : {}),
         "data-editor-photo": role,
         "data-content-control": role,
       },

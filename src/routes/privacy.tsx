@@ -1,77 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageHero, Section } from "@/components/page";
-import { CONTACT_EMAIL } from "@/lib/leads";
 import { managedMeta } from "@/lib/public-meta";
-
+import data from "@/lib/technical-pages.json";
+import { TechnicalPage } from "@/components/technical-page";
+const path = "/privacy" as const;
 export const Route = createFileRoute("/privacy")({
-  head: ({ match }) =>
-    managedMeta(
+  head: ({ match }) => {
+    const head = managedMeta(
       match.context.cms,
-      "פרטיות ופרטי הפנייה | השביל הזה",
-      "מה עובר לאוהד כשמבקשים הצעה, איך נשמרות העדפות הטיול ואיך לפנות בנוגע למידע שלכם.",
-      "/privacy",
-    ),
-  component: Privacy,
+      data[path].title + " | השביל הזה",
+      data[path].summary,
+      path,
+    );
+    return head;
+  },
+  component: Page,
 });
-
-function Privacy() {
-  return (
-    <>
-      <PageHero
-        kicker="פרטיות"
-        title="מה קורה לפרטים שלכם?"
-        lead="אפשר לקרוא על הטרקים והחוויות בלי לפתוח חשבון. כשתרצו לתכנן טיול יחד, אתם בוחרים אילו פרטים לשתף."
-      />
-      <Section title="כששולחים בקשה להצעה">
-        <p>
-          כדי שאוהד יוכל לחזור אליכם, הטופס מבקש שם וטלפון. אפשר להוסיף דוא״ל, תאריכים, מספר נוסעים
-          והערה. אם בחרתם מסלולים או מילאתם שאלון התאמה, הבחירות מצורפות לפנייה יחד עם המקור שלה.
-          הפרטים נשמרים במערכת ניהול הפניות של האתר, ונשלחים באמצעות Make לצוות המטפל. נשמרים גם סוג הטופס, העמוד המפנה ומקור ההגעה, כדי לטפל בפנייה ולהבין אילו תכנים עוזרים למטיילים.
-        </p>
-      </Section>
-      <Section title="כשמשאירים הודעה בעמוד צור קשר">
-        <p>
-          כדי לענות על השאלה שלכם אנחנו מבקשים שם, טלפון והודעה. אפשר להוסיף גם כתובת דוא״ל. הפנייה
-          נשמרת באותה מערכת ניהול ונשלחת לאוהד באמצעות Make. רק חשבונות שהורשו לטפל בפניות יכולים לראות את הפרטים.
-        </p>
-      </Section>
-      <Section title="כשפונים בוואטסאפ">
-        <p>
-          הכפתור פותח שיחה בוואטסאפ עם הודעה מוכנה. תוכלו לערוך אותה ולהחליט אם לשלוח. ההודעה שתשלחו
-          תטופל גם על ידי שירות WhatsApp.
-        </p>
-      </Section>
-      <Section title="הבחירות שלכם והאזור האישי">
-        <p>
-          במהלך הביקור הדפדפן זוכר את התשובות לשאלון ואת המסלולים שסימנתם כדי שתוכלו לעבור לטופס בלי
-          למלא הכול מחדש. המידע הזה נשמר בלשונית במהלך הביקור. בחשבון רשום נשמרים גם פרטי הפרופיל
-          והעדפות שבחרתם לשמור. האתר משתמש ב־Lovable לאחסון וב־Supabase לניהול הכניסה והחשבון.
-        </p>
-      </Section>
-      <Section title="נתוני ביקור">
-        <p>
-          בלוח הניהול של Lovable מוצגים נתונים על השימוש באתר, ובהם עמודים שנצפו, מקורות הגעה,
-          מדינות וסוגי מכשירים. כאשר מופעלים Google Analytics או Meta Pixel, האתר מציע לבחור אם לאפשר את המדידה. אפשר לשנות את הבחירה בעמוד הזה. אם מופעל אימות אנושי בטפסים, Cloudflare Turnstile בודק את הבקשה בעת השליחה. המידע עוזר לנו להבין אילו עמודים משמשים את המטיילים.
-        </p>
-      </Section>
-      <Section title="שאלה על המידע שלכם?">
-        <p>
-          לבירור, לעדכון פרטים או לבקשת מחיקה, אפשר לפנות לאוהד בכתובת{" "}
-          <a className="p-link" href={"mailto:" + CONTACT_EMAIL}>
-            <bdi>{CONTACT_EMAIL}</bdi>
-          </a>
-          .
-        </p>
-      </Section>
-      <section id="accessibility" className="site-frame inner-section">
-        <h2 className="p-h2 inner-section-title">עזרה בנגישות האתר</h2>
-        <p className="mt-4">
-          אם נתקלתם בקושי בקריאת מאמר, בבחירת מסלול או במילוי טופס, אפשר לכתוב לאוהד
-          דרך <a className="p-link" href="/contact">עמוד צור קשר</a> או בדוא״ל{" "}
-          <a className="p-link" href={"mailto:" + CONTACT_EMAIL}><bdi>{CONTACT_EMAIL}</bdi></a>.
-          כדאי לצרף את כתובת העמוד ולספר מה ניסיתם לעשות, כדי שנוכל לעזור.
-        </p>
-      </section>
-    </>
-  );
+function Page() {
+  const { item } = Route.useRouteContext();
+  return <TechnicalPage path={path} doc={item?.doc} />;
 }

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { RelatedPicker } from "./related-picker";
+import { mediaSizes } from "@/lib/editorial-blocks";
 import { GripVertical, ArrowUp, ArrowDown, Trash2 } from "lucide-react";
 import type { Kind, LibraryDoc } from "@/lib/library";
 import { blankMeta, type MediaAsset } from "@/lib/media-catalog";
@@ -52,11 +54,25 @@ function Photo({
   activity: (d: number) => void;
 }) {
   const replace = (src: string, a?: MediaAsset) =>
-    change({ ...blankPicture(), ...a?.meta, id: p.id, src });
+    change({ ...blankPicture(), ...a?.meta, ...(p.size ? { size: p.size } : {}), id: p.id, src });
   return (
     <div className="cms-picture">
       {p.src && <img loading="lazy" src={p.src} alt={p.alt} />}
       <MediaUpload use="image" apply={replace} activity={activity} />
+      <label>
+        גודל התמונה
+        <select
+          value={p.size ?? ""}
+          onChange={(e) => change({ ...p, size: (e.target.value || undefined) as Picture["size"] })}
+        >
+          <option value="">לפי העיצוב של העמוד</option>
+          {Object.entries(mediaSizes).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
       <Text label="כותרת התמונה" value={p.title} change={(title) => change({ ...p, title })} />
       <Text
         label="טקסט חלופי (ALT)"
@@ -258,6 +274,16 @@ export function PageParts({
   const loading = loadState !== "done";
   return (
     <div className="cms-parts">
+      {fold(
+        "related",
+        "תכנים קשורים",
+        <RelatedPicker
+          path={doc.path}
+          sourceId={id}
+          value={s.related}
+          change={(related) => patch({ related })}
+        />,
+      )}
       {loading && (
         <small role="status">
           {loadState === "loading" ? (

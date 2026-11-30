@@ -1,7 +1,9 @@
+import { mediaSize } from "./editorial-blocks";
 import { z } from "zod";
 import { safeAddress } from "./safe-address";
 import { photoMeta } from "./photo-meta";
 export const pictureSchema = photoMeta.extend({
+  size: mediaSize.optional(),
   id: z.string().max(96),
   src: z
     .string()
@@ -46,6 +48,15 @@ export function defaultForm(enabled = false): FormSettings {
   };
 }
 export const presentationSchema = z.object({
+  related: z
+    .array(
+      z
+        .string()
+        .max(240)
+        .regex(/^\/(?!\/)[a-z0-9/-]*$/),
+    )
+    .max(40)
+    .optional(),
   cover: pictureSchema.nullable().optional(),
   gallery: z.array(pictureSchema).max(80).optional(),
   faq: z.array(questionSchema).max(65).optional(),

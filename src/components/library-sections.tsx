@@ -1,3 +1,4 @@
+import { EditorialElement } from "./editorial-element";
 import type { LibraryDoc } from "@/lib/library";
 export function LibrarySections({ sections }: { sections: LibraryDoc["sections"] }) {
   return (
@@ -14,6 +15,8 @@ export function LibrarySections({ sections }: { sections: LibraryDoc["sections"]
           {s.blocks.map((b, i) =>
             typeof b === "string" ? (
               <p key={i}>{b}</p>
+            ) : "type" in b ? (
+              <EditorialElement key={i} block={b} />
             ) : (
               <h3 className="p-h3" key={i}>
                 {b.heading}

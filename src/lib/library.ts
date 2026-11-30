@@ -1,3 +1,5 @@
+import { PUBLIC_ORIGIN } from "./public-meta";
+import { editorialBlock } from "./editorial-blocks";
 import { z } from "zod";
 import { presentationSchema } from "./page-presentation";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,6 +68,7 @@ const seo = z.object({
   focus: z.string().optional(),
 });
 export const docSchema = z.object({
+  postKind: kindSchema.optional(),
   presentation: presentationSchema.optional(),
   title: z.string(),
   path: z.string(),
@@ -75,7 +78,7 @@ export const docSchema = z.object({
     z.object({
       id: z.string(),
       title: z.string(),
-      blocks: z.array(z.union([z.string(), z.object({ heading: z.string() })])),
+      blocks: z.array(z.union([z.string(), z.object({ heading: z.string() }), editorialBlock])),
     }),
   ),
   stages: z.array(stage),
@@ -101,6 +104,34 @@ export function emptyDoc(kind: Kind): LibraryDoc {
     extensions: [],
     seo: {},
   };
+}
+export function changePostKind(doc: LibraryDoc, kind: Kind): LibraryDoc {
+  const slug = doc.path.split("/").pop() ?? "",
+    path = prefixes[kind] + slug;
+  let sections = doc.sections;
+  if (
+    kind === "article" &&
+    !sections.some((s) => s.blocks.some((b) => typeof b === "string" && b.trim()))
+  ) {
+    const content = doc.stages
+      .filter((s) => s.story.trim())
+      .map((s, i) => ({
+        id: crypto.randomUUID(),
+        title: "יום " + (i + 1) + " · " + s.start + " עד " + s.end,
+        blocks: [s.story],
+      }));
+    sections = [
+      ...sections,
+      ...(content.length
+        ? content
+        : doc.summary
+          ? [{ id: crypto.randomUUID(), title: "", blocks: [doc.summary] }]
+          : []),
+    ];
+  }
+  const seo = { ...doc.seo };
+  if (seo.canonical === PUBLIC_ORIGIN + doc.path) delete seo.canonical;
+  return { ...doc, path, postKind: kind, sections, seo };
 }
 const rowSchema = z.object({
   id: z.string(),

@@ -1,0 +1,101 @@
+.story-media,
+[data-media-size] {
+  margin-block: clamp(1rem, 2vw, 2rem);
+  max-inline-size: 100%;
+  margin-inline: auto;
+}
+.story-media img,
+.story-media video,
+figure[data-media-size] img {
+  display: block;
+  inline-size: 100%;
+  height: auto;
+}
+.story-media figcaption,
+.story-media details,
+.story-quote cite {
+  font-size: 0.95rem;
+  color: var(--p-muted);
+}
+.story-media details p,
+.story-quote p {
+  white-space: pre-line;
+}
+.story-quote {
+  border-inline-start: 0.2rem solid var(--p-cta);
+  padding: 1rem 1.5rem;
+  margin-block: 1.5rem;
+}
+.story-quote p {
+  font-size: 1.2em;
+}
+.selected-related-card > img {
+  inline-size: 100%;
+  aspect-ratio: 1.7;
+  object-fit: cover;
+}
+.selected-related-card > div {
+  padding: 1.2rem;
+}
+.related-options {
+  display: grid;
+  gap: 0.3rem;
+  max-block-size: 17rem;
+  overflow-y: auto;
+}
+.related-options button {
+  text-align: start;
+}
+.related-picker li {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.related-picker li span {
+  margin-inline-end: auto;
+}
+.related-picker {
+  display: grid;
+  gap: 0.7rem;
+}
+.guide-topics {
+  display: grid;
+  gap: 1rem;
+}
+.guide-topics li {
+  margin-block: 0.65rem;
+}
+.guide-topics ol {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+.guide-topics summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.guide-topics details[open] summary {
+  margin-block-end: 0.8rem;
+}
+@media (min-width: 40rem) {
+  figure[data-media-size="small"] {
+    inline-size: 40%;
+  }
+  figure[data-media-size="medium"] {
+    inline-size: 70%;
+  }
+  figure[data-media-size="full"] {
+    inline-size: 100%;
+  }
+}
+@media (max-width: 39.99rem) {
+  figure[data-media-size="small"] {
+    inline-size: 70%;
+  }
+  figure[data-media-size="medium"] {
+    inline-size: 85%;
+  }
+  figure[data-media-size="full"] {
+    inline-size: 100%;
+  }
+}

@@ -1,3 +1,4 @@
+import { ContentFields } from "./content-form";
 import { SlideControls } from "./visual-slides";
 import { PageParts } from "./page-parts";
 import { DragContext, useDropElement } from "./drag-context";
@@ -517,6 +518,13 @@ function Workspace({
               {tab === "תוכן" && (
                 <>
                   <h3>תוכן העמוד</h3>
+                  <ContentFields
+                    kind={kind}
+                    doc={editedDoc}
+                    change={editDoc}
+                    activity={uploadActivity}
+                    chaptersOnly
+                  />
                   <PageParts
                     id={id}
                     kind={kind}

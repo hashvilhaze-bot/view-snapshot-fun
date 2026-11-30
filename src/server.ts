@@ -50,8 +50,16 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function missingResponse(response: Response, method: string) {
+  const result = new Response(method === "HEAD" ? null : response.body, {
+    status: 404,
+    headers: response.headers,
+  });
+  result.headers.set("X-Robots-Tag", "noindex, follow");
+  return result;
+}
 const siteServer = {
-  async fetch(request: Request, env: unknown, ctx: unknown) {
+  async fetch(request: Request, env: unknown, ctx: unknown): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
     // The router trims a trailing slash before its loaders see the original request.
@@ -135,6 +143,7 @@ const siteServer = {
       const redirects = new Set(controls?.site_redirects?.items?.map((row) => row.from));
       const paths = [...new Set([...sitePages.map((p) => p.path), ...Object.keys(library)])].filter(
         (path) =>
+          path !== "/404" &&
           !pages[path]?.noindex &&
           !redirects.has(path) &&
           (!library[path] || library[path]?.state === "published") &&
@@ -162,6 +171,24 @@ const siteServer = {
           () => handler.fetch(request, env, ctx),
         );
       } else response = await handler.fetch(request, env, ctx);
+      if (
+        response.status === 404 &&
+        path !== "/404" &&
+        normalizePath(path) &&
+        (request.method === "GET" || request.method === "HEAD")
+      ) {
+        return missingResponse(
+          await siteServer.fetch(
+            new Request(new URL("/404", url), {
+              method: request.method,
+              headers: { Accept: "text/html" },
+            }),
+            env,
+            ctx,
+          ),
+          request.method,
+        );
+      }
       if (/^\/(admin|auth|profile)(\/|$)/.test(path)) {
         const result = new Response(response.body, response);
         result.headers.set("Cache-Control", "private, no-store");
@@ -219,7 +246,10 @@ const siteServer = {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const response = await siteServer.fetch(request, env, ctx);
-    const result = new Response(response.body, response);
+    const result =
+      new URL(request.url).pathname === "/404" && response.status === 200
+        ? missingResponse(response, request.method)
+        : new Response(response.body, response);
     result.headers.set("X-Content-Type-Options", "nosniff");
     if (!result.headers.has("Referrer-Policy"))
       result.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");

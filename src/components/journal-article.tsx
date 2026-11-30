@@ -1,3 +1,4 @@
+import { EditorialElement } from "./editorial-element";
 import { Fragment, type ReactNode } from "react";
 import "@/journal.css";
 import { Breadcrumbs } from "./content-navigation";
@@ -129,6 +130,8 @@ export function JournalArticle({
               {section.blocks.map((block, i) =>
                 typeof block === "string" ? (
                   <RichParagraph key={i} text={block} />
+                ) : "type" in block ? (
+                  <EditorialElement key={i} block={block} />
                 ) : (
                   <h3 key={i}>{block.heading}</h3>
                 ),

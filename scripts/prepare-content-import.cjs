@@ -14,7 +14,7 @@ require.extensions[".ts"] = (mod, file) =>
   );
 async function prepare() {
   const records = await require("./content-originals.ts").originals(require("./page-intros.json"));
-  if (records.length !== 40 || new Set(records.map((r) => r.doc.path)).size !== records.length)
+  if (records.length !== 42 || new Set(records.map((r) => r.doc.path)).size !== records.length)
     throw Error("Unexpected source inventory");
   const literal = (value) => "'" + value.replaceAll("'", "''") + "'";
   return [

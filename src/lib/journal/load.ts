@@ -1,7 +1,8 @@
+import type { BodyBlock } from "../editorial-blocks";
 export type ArticleChapter = {
   id: string;
   title: string;
-  blocks: (string | { heading: string })[];
+  blocks: BodyBlock[];
 };
 export type JournalBody = { intro: string[]; sections: ArticleChapter[] };
 const loaders: Record<string, () => Promise<{ default: JournalBody }>> = {

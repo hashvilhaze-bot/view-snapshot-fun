@@ -100,7 +100,7 @@ function Overview() {
       {access.role === "content_editor" && (
         <p>סוגי התוכן שהוקצו לך: {access.types.map((t) => contentTypes[t]).join(" ו")}.</p>
       )}
-      {["תוכן", "תוכן האתר", "ניהול"]
+      {["מערכת", "תוכן", "תוכן האתר", "ניהול"]
         .filter((group) => sections.some((s) => s.section === group))
         .map((group) => (
           <section className="ops-group" key={group}>

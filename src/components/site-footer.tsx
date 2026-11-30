@@ -43,8 +43,15 @@ export function SiteFooter({ trek }: { trek?: string }) {
               ))}
             </ul>
             <Link to="/privacy" className="p-link">
-              פרטיות ופרטי הפנייה
+              מדיניות פרטיות
             </Link>
+            {!links.some((l) => l.href === "/accessibility") && (
+              <p>
+                <a className="p-link" href="/accessibility">
+                  הצהרת נגישות
+                </a>
+              </p>
+            )}
             <h2 className="p-h3 mt-5">שומרים על קשר</h2>
             <p className="mt-3">
               <a href={`tel:${CONTACT_PHONE.replace(/-/g, "")}`}>

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
+  BookOpen,
   CalendarDays,
   ChartColumn,
   ClipboardList,
@@ -26,6 +27,7 @@ import { adminSections } from "./sections";
 import { canOpen, roles, usePermissions } from "@/lib/team";
 
 const icons = {
+  "/admin/guide": BookOpen,
   "/admin/menus": ListTree,
   "/admin/settings": Settings,
   "/admin/redirects": CornerDownLeft,

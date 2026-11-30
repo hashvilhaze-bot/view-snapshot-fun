@@ -15,7 +15,9 @@ export const sitePages = [
     "/destinations/bhutan": "בהוטן",
     "/destinations/tibet": "טיבט",
     "/quote": "בקשת הצעה",
-    "/privacy": "פרטיות",
+    "/privacy": "מדיניות פרטיות",
+    "/accessibility": "הצהרת נגישות",
+    "/404": "עמוד לא נמצא (404)",
     "/match": "שאלון הכוונה",
   }).map(([path, name]) => ({ path, name })),
   ...treks.map((t) => ({ path: "/treks/" + t.slug, name: t.name })),
@@ -38,7 +40,7 @@ export function pageName(
 export function publicPages(cms: PublicConfig) {
   const paths = new Set([...sitePages.map((p) => p.path), ...Object.keys(cms.library ?? {})]);
   return Array.from(paths)
-    .filter((p) => !cms.library?.[p] || cms.library[p]?.state === "published")
+    .filter((p) => p !== "/404" && (!cms.library?.[p] || cms.library[p]?.state === "published"))
     .map((path) => ({ path, name: pageName(path, cms.library) }));
 }
 

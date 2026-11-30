@@ -95,7 +95,14 @@ const readingRoutes: Record<string, string[]> = {
   "culture-food": ["langtang-valley", "annapurna-circuit"],
 };
 export function RelatedArchive({ article }: { article: Article }) {
-  const { articles, treks } = publishedCatalog(useRouteContext({ from: "__root__" }).cms);
+  const { cms, item } = useRouteContext({ from: "__root__" });
+  const { articles, treks } = publishedCatalog(cms);
+  if (item?.doc.presentation?.related !== undefined)
+    return (
+      <div className="site-frame">
+        <MatchPrompt />
+      </div>
+    );
   const sourceSlug = articles.find((a) => a.slug === article.slug)?.sourceSlug ?? article.slug;
   const others = articles.filter((a) => a.slug !== article.slug && a.sourceSlug !== article.slug);
   const related = article.journal

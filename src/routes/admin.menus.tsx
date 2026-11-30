@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { ChevronUp, ChevronDown, Trash2, Plus } from "lucide-react";
+import { useMemo, useState, type PointerEvent } from "react";
+import { ChevronUp, ChevronDown, Trash2, Plus, GripVertical } from "lucide-react";
 import { SiteControlPanel, PageOptions } from "@/components/admin/site-control-panel";
 import {
   navSchema,
@@ -10,6 +10,15 @@ import {
   validMenuUrl,
 } from "@/lib/site-controls";
 import { defaultHeader, defaultFooter } from "@/lib/site-menus";
+import { MenuPagePicker } from "@/components/admin/menu-page-picker";
+import { startMenuDrag } from "@/components/admin/menu-drag";
+import {
+  editedItem,
+  menuKey,
+  moveMenuRow,
+  type MenuRow,
+  type MenuGroup,
+} from "@/components/admin/menu-order";
 import { publishedCatalog } from "@/lib/published-catalog";
 import type { PublicConfig } from "@/lib/cms";
 
@@ -50,32 +59,69 @@ function MenuEditor({
   change: (v: Menus) => void;
 }) {
   const [tab, setTab] = useState<"header" | "footer">("header");
-  const defaults =
-    tab === "header" ? defaultHeader(publishedCatalog(cms).destinations) : defaultFooter;
-  const items = value[tab] ?? defaults;
+  const header = useMemo(() => defaultHeader(publishedCatalog(cms).destinations), [cms]);
+  const items = value[tab] ?? (tab === "header" ? header : defaultFooter);
+  const [notice, setNotice] = useState("");
+  function changeRows(rows: MenuItem[]) {
+    change(
+      tab === "header"
+        ? { ...value, header: rows }
+        : { ...value, footer: rows.filter((x): x is MenuLink => "href" in x) },
+    );
+  }
+  function drag(e: PointerEvent<HTMLButtonElement>, source: MenuRow) {
+    startMenuDrag(e, items, source, (to, place) => {
+      const next = moveMenuRow(items, source, to, place);
+      changeRows(next);
+      setNotice("המיקום של " + (source.item.label || "הפריט") + " עודכן.");
+    });
+  }
+  function selectTab(next: "header" | "footer") {
+    setTab(next);
+    setNotice("");
+  }
+
   return (
     <>
       <div className="control-tabs" role="group" aria-label="בחירת תפריט">
-        <button type="button" aria-pressed={tab === "header"} onClick={() => setTab("header")}>
+        <button type="button" aria-pressed={tab === "header"} onClick={() => selectTab("header")}>
           תפריט ראשי
         </button>
-        <button type="button" aria-pressed={tab === "footer"} onClick={() => setTab("footer")}>
+        <button type="button" aria-pressed={tab === "footer"} onClick={() => selectTab("footer")}>
           תפריט תחתון
         </button>
       </div>
-      <section key={tab} className="control-card">
+      <section key={tab} className="control-card" data-menu-tree>
         <h3>{tab === "header" ? "הניווט בראש האתר" : "קישורי ״מכאן ממשיכים״ בפוטר"}</h3>
-        <MenuRows
+        <MenuPagePicker
+          cms={cms}
           items={items}
-          groups={tab === "header"}
-          change={(rows) =>
-            change(
-              tab === "header"
-                ? { ...value, header: rows }
-                : { ...value, footer: rows.filter((x): x is MenuLink => "href" in x) },
-            )
-          }
+          add={(group, link) => {
+            changeRows(
+              group
+                ? items.map((x) =>
+                    x === group
+                      ? editedItem(group, { ...group, children: [...group.children, link] })
+                      : x,
+                  )
+                : [...items, link],
+            );
+            setNotice(
+              "נוסף הקישור ״" +
+                link.label +
+                "״ ל" +
+                (group?.label || (tab === "header" ? "תפריט הראשי" : "תפריט התחתון")) +
+                ".",
+            );
+          }}
         />
+        <p className="menu-order-help">
+          גררו את ידית הנקודות כדי לשנות את הסדר. אפשר גם להשתמש בחצים.
+        </p>
+        <MenuRows items={items} groups={tab === "header"} change={changeRows} drag={drag} />
+        <p className="sr-only" role="status">
+          {notice}
+        </p>
         {value[tab] && (
           <button
             className="ve-link"
@@ -98,23 +144,33 @@ function MenuRows({
   items,
   change,
   groups = false,
+  parent = null,
+  drag,
 }: {
   items: MenuItem[];
   change: (v: MenuItem[]) => void;
   groups?: boolean;
+  parent?: MenuGroup | null;
+  drag: (e: PointerEvent<HTMLButtonElement>, source: MenuRow) => void;
 }) {
   const update = (i: number, item: MenuItem) =>
-    change(items.map((old, k) => (k === i ? item : old)));
+    change(items.map((old, k) => (k === i ? editedItem(old, item) : old)));
   const move = (i: number, j: number) => {
     const next = items.slice();
     next.splice(j, 0, ...next.splice(i, 1));
     change(next);
+    const id = menuKey(items[i]!);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLButtonElement>(`[data-menu-row="${id}"] > .control-menu-line .menu-grip`)
+        ?.focus({ preventScroll: true }),
+    );
   };
   return (
     <>
       <ol className="control-menu-list">
         {items.map((item, i) => (
-          <li key={i} className="control-menu-row">
+          <li key={menuKey(item)} data-menu-row={menuKey(item)} className="control-menu-row">
             <div className="control-menu-line">
               <label>
                 שם בתפריט
@@ -142,6 +198,21 @@ function MenuRows({
                 <span className="control-kind">תת־תפריט</span>
               )}
               <div className="control-order">
+                <button
+                  type="button"
+                  className="menu-grip"
+                  title="גרירה לשינוי הסדר"
+                  aria-label={"גרירת " + (item.label || "פריט")}
+                  onPointerDown={(e) => drag(e, { item, parent })}
+                  onKeyDown={(e) => {
+                    const step = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+                    if (!step) return;
+                    e.preventDefault();
+                    if (i + step >= 0 && i + step < items.length) move(i, i + step);
+                  }}
+                >
+                  <GripVertical aria-hidden="true" />
+                </button>
                 <button
                   type="button"
                   disabled={i === 0}
@@ -174,6 +245,8 @@ function MenuRows({
                 </summary>
                 <MenuRows
                   items={item.children}
+                  parent={item}
+                  drag={drag}
                   change={(rows) =>
                     update(i, { ...item, children: rows.filter((x): x is MenuLink => "href" in x) })
                   }

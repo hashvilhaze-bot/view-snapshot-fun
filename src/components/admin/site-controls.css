@@ -126,6 +126,120 @@
 .control-rule > svg {
   align-self: center;
 }
+.menu-page-picker {
+  display: grid;
+  gap: 0.7rem;
+}
+.menu-search-fields {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.menu-search-fields > label:first-child {
+  flex: 2 1 14rem;
+}
+.menu-search-fields > label:nth-child(2) {
+  flex: 1 1 10rem;
+}
+.menu-search-fields select {
+  min-height: 2.75rem;
+  border: 1px solid #81919a;
+  border-radius: 0.4rem;
+  padding: 0.5rem;
+  background: var(--site-paper);
+}
+.menu-search-input {
+  position: relative;
+}
+.menu-search-input > svg {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--p-muted);
+  pointer-events: none;
+}
+.site-control-form .menu-search-input input {
+  padding-inline-start: 2.4rem;
+}
+.menu-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.75rem;
+  max-block-size: 16rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--p-line);
+  border-radius: 0.45rem;
+}
+.menu-search-results li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.45rem;
+}
+.menu-search-results li + li {
+  border-block-start: 1px solid var(--p-line);
+}
+.menu-search-results li > div {
+  display: grid;
+  min-width: 0;
+}
+.menu-search-results bdi {
+  font-size: 0.85rem;
+  color: var(--p-muted);
+  overflow-wrap: anywhere;
+  text-align: start;
+  justify-self: start;
+}
+.menu-search-results button {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0.55rem;
+  color: var(--p-cta);
+}
+.control-card .menu-order-help {
+  margin: 0;
+}
+.control-order .menu-grip {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  color: var(--p-muted);
+}
+.control-order .menu-grip[data-dragging] {
+  cursor: grabbing;
+  background: var(--site-paper);
+  color: var(--p-cta);
+}
+.control-menu-row {
+  position: relative;
+}
+.control-menu-row:has(> .control-menu-line .menu-grip[data-dragging]) > .control-menu-line {
+  background-color: var(--site-paper);
+  border-radius: 0.4rem;
+}
+.control-menu-row[data-menu-drop]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: 3px solid var(--p-cta);
+  pointer-events: none;
+}
+.control-menu-row[data-menu-drop="before"]::after {
+  inset-block-start: 0;
+}
+.control-menu-row[data-menu-drop="after"]::after {
+  inset-block-end: 0;
+}
+.control-submenu > summary[data-menu-drop="inside"] {
+  outline: 2px solid var(--p-cta);
+  border-radius: 0.35rem;
+}
 .control-submenu {
   margin-block-start: 0.6rem;
   border-inline-start: 0.2rem solid var(--p-line);

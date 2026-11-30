@@ -1,3 +1,4 @@
+import { FormattedText } from "./formatted-text";
 import { FaqList } from "@/components/renewed/faq";
 import type { Presentation, Picture } from "@/lib/page-presentation";
 export function LivePhoto({ photo }: { photo: Picture }) {
@@ -11,7 +12,8 @@ export function LivePhoto({ photo }: { photo: Picture }) {
       />
       {(photo.caption || photo.credit || photo.license) && (
         <figcaption>
-          {photo.caption} {photo.source ? <a href={photo.source}>{photo.credit}</a> : photo.credit}{" "}
+          <FormattedText text={photo.caption} runs={photo.captionRich} />{" "}
+          {photo.source ? <a href={photo.source}>{photo.credit}</a> : photo.credit}{" "}
           {photo.licenseUrl ? <a href={photo.licenseUrl}>{photo.license}</a> : photo.license}
         </figcaption>
       )}
@@ -36,7 +38,12 @@ export function LivePageParts({ settings }: { settings: Presentation }) {
       {questions.length > 0 && (
         <section className="site-frame p-section" data-content-control="faq">
           <h2 className="p-h2">שאלות ותשובות</h2>
-          <FaqList items={questions} />
+          <FaqList
+            items={questions.map((q) => ({
+              ...q,
+              answer: <FormattedText text={q.answer} runs={q.answerRich} />,
+            }))}
+          />
           <script type="application/ld+json">
             {JSON.stringify({
               "@context": "https://schema.org",

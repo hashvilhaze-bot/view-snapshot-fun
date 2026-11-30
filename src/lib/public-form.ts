@@ -1,5 +1,6 @@
 import { deliverLead } from "./leads";
 import { formSchema } from "./page-presentation";
+import { contactPayload } from "./contact-payload";
 export function bindPageForms() {
   for (const host of document.querySelectorAll<HTMLElement>("[data-managed-form]")) {
     const parsed = formSchema.safeParse(JSON.parse(host.dataset["managedForm"] || "null"));
@@ -33,23 +34,10 @@ export function bindPageForms() {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (pending) return;
-      const data = new FormData(form),
-        val = (k: string) => String(data.get(k) ?? "").trim();
-      const note = [
-        val("note"),
-        ...config.fields
-          .filter((f) => !["name", "phone", "email", "note"].includes(f.key) && val(f.key))
-          .map((f) => f.label + ": " + val(f.key)),
-      ]
-        .filter(Boolean)
-        .join("\n");
-      const payload = {
-        source: host.dataset["contact"] === "yes" ? "contact-page" : "page-form",
-        name: val("name"),
-        phone: val("phone"),
-        email: val("email"),
-        note,
-      };
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const payload = contactPayload(data, config, host.dataset["contact"] === "yes");
+      if (!payload) return;
       const key = JSON.stringify(payload);
       if (key !== last) {
         last = key;
@@ -59,7 +47,12 @@ export function bindPageForms() {
       fields.disabled = true;
       form.setAttribute("aria-busy", "true");
       try {
-        await deliverLead("contact", ticket, payload, val("cf-turnstile-response"));
+        await deliverLead(
+          "contact",
+          ticket,
+          payload,
+          String(data.get("cf-turnstile-response") ?? ""),
+        );
         const message = document.createElement("p");
         message.setAttribute("role", "status");
         message.textContent = config.success;

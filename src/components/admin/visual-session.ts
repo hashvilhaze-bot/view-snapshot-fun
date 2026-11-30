@@ -36,6 +36,7 @@ export function useVisualSession(
   id: string,
   initial: Record<string, LayerRecord>,
   pendingChange: (v: boolean) => void,
+  onSaved?: () => void,
 ) {
   const [records, setRecords] = useState(initial),
     ref = useRef(initial);
@@ -112,6 +113,7 @@ export function useVisualSession(
               delete rest[key];
               setChanges(rest);
             } else record(key, ops, action, rev);
+            if (mounted.current) onSaved?.();
           }
           if (mounted.current)
             setMessage(
@@ -133,7 +135,7 @@ export function useVisualSession(
       serial.current = serial.current.then(task, task);
       return serial.current;
     },
-    [id, record, setChanges],
+    [id, record, setChanges, onSaved],
   );
   function update(scope: string, ops: VisualOp[]) {
     holdAutosave.current = false;

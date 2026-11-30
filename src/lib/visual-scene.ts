@@ -90,7 +90,7 @@ export function richChildren(id: string, spans: RichSpan[]): SiteChild[] {
     if (s.bold) item = element(key + "b", "strong", [item]);
     if (s.italic) item = element(key + "i", "em", [item]);
     if (s.underline) item = element(key + "u", "u", [item]);
-    if (s.href) item = element(key + "a", "a", [item], { href: s.href });
+    if (s.href && safeAddress(s.href)) item = element(key + "a", "a", [item], { href: s.href });
     if (s.color || s.size)
       item = element(key + "s", "span", [item], {
         style: [

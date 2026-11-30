@@ -1,3 +1,5 @@
+import { richChildren } from "./visual-scene";
+import { storedRuns, type RichSpan } from "./inline-text";
 import type { SiteDocument, SiteElement as El, SiteChild } from "./site-document";
 import { blankMeta } from "./photo-meta";
 import { isFaqGroup, synchronizeFaq } from "./visual-faq";
@@ -14,6 +16,19 @@ const node = (
   children: SiteChild[] = [],
   attributes: Record<string, string> = {},
 ): El => ({ id, tag, children, attributes });
+function rich(id: string, value: string, runs?: RichSpan[]) {
+  const valid = storedRuns(value, runs);
+  if (!valid) return [value];
+  let index = 0;
+  return valid.flatMap((run) =>
+    run.text
+      .split("\n")
+      .flatMap((part, i) => [
+        ...(i ? [node(id + "br" + index++, "br")] : []),
+        ...richChildren(id + "s" + index++, [{ ...run, text: part }]),
+      ]),
+  );
+}
 type Slot = { el: El; parent: El };
 function mapPage(doc: SiteDocument) {
   const all: Slot[] = [],
@@ -105,7 +120,7 @@ export function applyPageAssets(doc: SiteDocument, settings: Presentation) {
       delete (attr as Record<string, string>)["sizes"];
     }
     const img = node(oldImg?.id ?? id + "im", "img", [], attr);
-    const label: SiteChild[] = [p.caption];
+    const label: SiteChild[] = rich(id + "caption", p.caption, p.captionRich);
     if (p.credit)
       label.push(" ", p.source ? node(id + "by", "a", [p.credit], { href: p.source }) : p.credit);
     if (p.license)
@@ -215,6 +230,7 @@ export function applyPageAssets(doc: SiteDocument, settings: Presentation) {
         const existing = originals.get(q.id);
         if (
           existing &&
+          !q.answerRich &&
           children(existing)
             .filter((c) => c.tag === "summary")
             .map(words)
@@ -230,7 +246,9 @@ export function applyPageAssets(doc: SiteDocument, settings: Presentation) {
           "details",
           [
             node("mq" + q.id + "q", "summary", [q.question]),
-            node("mq" + q.id + "a", "div", [q.answer], { class: "faq-response" }),
+            node("mq" + q.id + "a", "div", rich("mq" + q.id + "answer", q.answer, q.answerRich), {
+              class: "faq-response",
+            }),
           ],
           { class: "p-rule", "data-content-control": "faq" },
         );

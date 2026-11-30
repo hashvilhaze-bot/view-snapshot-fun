@@ -1,9 +1,11 @@
+import { inlineText } from "./inline-text";
 import { mediaSize } from "./editorial-blocks";
 import { z } from "zod";
 import { safeAddress } from "./safe-address";
 import { photoMeta } from "./photo-meta";
 export const pictureSchema = photoMeta.extend({
   size: mediaSize.optional(),
+  captionRich: inlineText.optional(),
   id: z.string().max(96),
   src: z
     .string()
@@ -15,6 +17,7 @@ export const questionSchema = z.object({
   id: z.string().max(96),
   question: z.string().max(400),
   answer: z.string().max(4500),
+  answerRich: inlineText.optional(),
 });
 export type Question = z.infer<typeof questionSchema>;
 export const formField = z.object({

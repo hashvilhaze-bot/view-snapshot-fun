@@ -1,3 +1,4 @@
+import { FormattedText } from "@/components/formatted-text";
 import { Breadcrumbs, MatchPrompt } from "@/components/content-navigation";
 import { breadcrumbData, structuredData } from "@/lib/navigation-meta";
 import { PUBLIC_ORIGIN, managedMeta } from "@/lib/public-meta";
@@ -67,6 +68,7 @@ export const Route = createFileRoute("/experiences/$slug")({
 });
 
 function ExperiencePage() {
+  const formats = Route.useRouteContext().item?.doc.fieldFormats;
   const { item, sections, originalSlug } = Route.useLoaderData();
   const photos = galleries[originalSlug] ?? [];
   const catalogItem = findCatalogItem("experience", item.slug);
@@ -115,7 +117,7 @@ function ExperiencePage() {
       )}
 
       <Section title="מה יש שם">
-        <Insight text={item.surprise} />
+        <Insight text={<FormattedText text={item.surprise} runs={formats?.["surprise"]} />} />
         <ul className="mt-4 space-y-3">
           {item.details.map((d) => (
             <li key={d} className="flex gap-3 text-[0.9375rem] leading-relaxed text-ink/75">
@@ -129,7 +131,9 @@ function ExperiencePage() {
       {sections && <LibrarySections sections={sections} />}
       <Section title="משתלב טוב עם...">
         <Card>
-          <p className="text-[0.9375rem] leading-relaxed text-ink/75">{item.combine}</p>
+          <p className="text-[0.9375rem] leading-relaxed text-ink/75">
+            {<FormattedText text={item.combine} runs={formats?.["combine"]} />}
+          </p>
           <p className="mt-4">
             <Link to="/treks" className="text-[0.84375rem] font-semibold text-saffron">
               לפרטי המסלולים ←

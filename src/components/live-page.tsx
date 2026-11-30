@@ -1,3 +1,4 @@
+import { FormattedText } from "./formatted-text";
 import {
   Children,
   Fragment,
@@ -61,6 +62,7 @@ export function LivePage({ children }: { children: ReactNode }) {
       // These layout functions only compose markup. Expanding them exposes real grid cells
       // and controls to the editor while stateful children keep their own React identity.
       if (
+        type === FormattedText ||
         type === Section ||
         type === Card ||
         type === Accordion ||

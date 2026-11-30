@@ -254,25 +254,46 @@
   gap: 0.9rem;
   margin-block-start: 1.25rem;
 }
-.contact-form-panel :is(input, textarea) {
+.contact-form-panel fieldset > label {
+  display: grid;
+  gap: clamp(0.35rem, 0.5vw, 0.55rem);
+}
+.contact-form-panel :is(input:not([type="checkbox"]), textarea, select) {
   display: block;
   width: 100%;
   padding: 0.65rem 0.9rem;
-  margin-block-start: 0.3rem;
+  margin: 0;
   border: 1px solid #81919a;
   background: white;
   border-radius: 0.4rem;
   font: inherit;
 }
-.contact-form-panel textarea {
-  margin-block-start: -0.6rem;
-}
 .contact-form-panel button {
   justify-self: start;
 }
 .contact-policy {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: var(--site-touch-size, 44px);
   font-size: 0.9rem;
   color: var(--p-muted);
+}
+.contact-policy input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--p-cta);
+  cursor: pointer;
+}
+.contact-policy label {
+  cursor: pointer;
+  padding-block: 0.5rem;
+}
+.contact-policy :is(input, a):focus-visible {
+  outline: 2px solid var(--p-cta);
+  outline-offset: 3px;
 }
 .contact-policy a,
 .contact-direct a {

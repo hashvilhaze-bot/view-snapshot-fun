@@ -5,7 +5,7 @@ const VisualEditor = lazy(() =>
   import("./visual-editor").then((m) => ({ default: m.VisualEditor })),
 );
 import { SitePreview } from "./site-preview";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -280,11 +280,14 @@ function EntryEditor({
   initialTab: string;
 }) {
   const access = usePermissions();
+  const [designRevision, setDesignRevision] = useState(0);
+  const refreshDesign = useCallback(() => setDesignRevision((n) => n + 1), []);
   const [visualPending, setVisualPending] = useState(false);
   const [contentArea, setContentArea] = useState<"writing" | "media" | "interaction" | "details">(
     "writing",
   );
   const [previewAnchor, setPreviewAnchor] = useState("");
+  const [trekFieldOrder, setTrekFieldOrder] = useState<string[]>([]);
   const [livePreview, setLivePreview] = useState(false);
   const [inlineLayout, openLayout] = useState(false);
   const [uploadCount, setUploadCount] = useState(0);
@@ -559,7 +562,9 @@ function EntryEditor({
                         id={isNew ? null : recordId}
                         doc={form}
                         live
+                        designRevision={designRevision}
                         anchor={previewAnchor}
+                        onFieldOrder={kind === "trek" ? setTrekFieldOrder : undefined}
                       />
                     </aside>
                   )}
@@ -610,6 +615,7 @@ function EntryEditor({
                     {(contentArea === "writing" || contentArea === "details") && (
                       <ContentFields
                         detailsOnly={contentArea === "details"}
+                        previewOrder={trekFieldOrder}
                         kind={kind}
                         doc={form}
                         change={change}
@@ -642,6 +648,7 @@ function EntryEditor({
                       <Suspense fallback={<p>טוען מבנה…</p>}>
                         <VisualEditor
                           embedded
+                          onDesignSaved={refreshDesign}
                           id={recordId}
                           kind={kind}
                           doc={form}

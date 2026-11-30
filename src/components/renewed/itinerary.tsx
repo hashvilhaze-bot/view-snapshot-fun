@@ -1,6 +1,8 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight, Clock3, Footprints, Mountain, Route } from "lucide-react";
 import { STAGE_LABELS, type Stage } from "@/lib/treks/itineraries";
+import { FormattedText } from "../formatted-text";
+import type { InlineFields } from "@/lib/inline-text";
 
 const TIME_FALLBACK = {
   acclimatization: "משך הפעילות לפי התכנון האישי",
@@ -20,7 +22,13 @@ function DayTitle({ day }: { day: Stage }) {
   );
 }
 
-export function Itinerary({ stages }: { stages: Stage[] }) {
+export function Itinerary({
+  stages,
+  formats,
+}: {
+  stages: Stage[];
+  formats?: Record<string, InlineFields> | undefined;
+}) {
   const [active, setActive] = useState(0);
   const rail = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -54,7 +62,7 @@ export function Itinerary({ stages }: { stages: Stage[] }) {
   }
 
   return (
-    <div className="route-viewer">
+    <div className="route-viewer" data-trek-field="stages">
       <ul className="route-legend" aria-label="מקרא לסוגי הימים">
         {Object.entries(STAGE_LABELS)
           .filter(([kind]) => stages.some((stage) => stage.kind === kind))
@@ -110,10 +118,15 @@ export function Itinerary({ stages }: { stages: Stage[] }) {
                   </span>
                   <span>
                     <Clock3 aria-hidden="true" />
-                    {stage.time || TIME_FALLBACK[stage.kind]}
+                    <FormattedText
+                      text={stage.time || TIME_FALLBACK[stage.kind]}
+                      runs={formats?.[stage.id]?.["time"]}
+                    />
                   </span>
                 </p>
-                <p>{stage.story}</p>
+                <p>
+                  <FormattedText text={stage.story} runs={formats?.[stage.id]?.["story"]} />
+                </p>
               </section>
             );
           })}
@@ -148,9 +161,15 @@ export function Itinerary({ stages }: { stages: Stage[] }) {
                 יום {n + 1} · <DayTitle day={s} />
               </h3>
               <p className="p-muted">
-                {STAGE_LABELS[s.kind]} · {s.time || TIME_FALLBACK[s.kind]}
+                {STAGE_LABELS[s.kind]} ·{" "}
+                <FormattedText
+                  text={s.time || TIME_FALLBACK[s.kind]}
+                  runs={formats?.[s.id]?.["time"]}
+                />
               </p>
-              <p>{s.story}</p>
+              <p>
+                <FormattedText text={s.story} runs={formats?.[s.id]?.["story"]} />
+              </p>
             </li>
           ))}
         </ol>

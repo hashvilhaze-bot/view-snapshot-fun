@@ -57,6 +57,7 @@ import logo from "@/assets/hashvil-haze-logo.png.asset.json";
 type Bundle = { document: SiteDocument; records: Record<string, LayerRecord> };
 type Props = {
   embedded?: boolean;
+  onDesignSaved?: () => void;
   kind: Kind;
   id: string;
   doc: LibraryDoc;
@@ -121,6 +122,7 @@ export function VisualEditor(props: Props) {
 }
 function Workspace({
   embedded = false,
+  onDesignSaved,
   kind,
   id,
   doc,
@@ -185,7 +187,7 @@ function Workspace({
     pendingChange(designPending || boundPending || partsDirty);
     return () => pendingChange(false);
   }, [designPending, boundPending, pendingChange, partsDirty]);
-  const session = useVisualSession(id, bundle.records, setDesignPending),
+  const session = useVisualSession(id, bundle.records, setDesignPending, onDesignSaved),
     pageScope = "page:" + id;
   const [scope, setScope] = useState(pageScope),
     [selected, select] = useState<string | null>(null),

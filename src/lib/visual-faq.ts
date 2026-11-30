@@ -8,10 +8,9 @@ export function isFaqGroup(n: SiteElement): boolean {
   return !!n.attributes["class"]?.split(" ").includes("site-faq") && !containsField(n);
 }
 const text = (n: SiteElement): string =>
-  n.children
-    .map((c) => (typeof c === "string" ? c : "tag" in c ? text(c) : ""))
-    .join("")
-    .trim();
+  n.tag === "br"
+    ? "\n"
+    : n.children.map((c) => (typeof c === "string" ? c : "tag" in c ? text(c) : "")).join("");
 export function synchronizeFaq(doc: SiteDocument) {
   const page = doc.parts.page,
     head = elements(doc.root).find((n) => n.tag === "head");
@@ -33,8 +32,8 @@ export function synchronizeFaq(doc: SiteDocument) {
       if (q && answer.trim())
         questions.push({
           "@type": "Question",
-          name: text(q),
-          acceptedAnswer: { "@type": "Answer", text: answer },
+          name: text(q).trim(),
+          acceptedAnswer: { "@type": "Answer", text: answer.trim() },
         });
       return;
     }

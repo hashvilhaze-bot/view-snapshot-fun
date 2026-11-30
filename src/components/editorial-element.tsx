@@ -1,11 +1,23 @@
+import type { RichSpan } from "@/lib/inline-text";
+import { FormattedText } from "./formatted-text";
 import type { EditorialBlock } from "@/lib/editorial-blocks";
-export function EditorialElement({ block: b }: { block: EditorialBlock }) {
+export function EditorialElement({
+  block: b,
+  formats,
+}: {
+  block: EditorialBlock;
+  formats?: RichSpan[] | null | undefined;
+}) {
   switch (b.type) {
     case "image":
       return b.src ? (
         <figure className="story-media" data-media-size={b.size}>
           <img src={b.src} alt={b.alt} loading="lazy" decoding="async" />
-          {b.caption && <figcaption>{b.caption}</figcaption>}
+          {b.caption && (
+            <figcaption>
+              <FormattedText text={b.caption} runs={formats} />
+            </figcaption>
+          )}
         </figure>
       ) : null;
     case "video":
@@ -22,7 +34,9 @@ export function EditorialElement({ block: b }: { block: EditorialBlock }) {
           {b.transcript && (
             <details>
               <summary>תמליל הסרטון</summary>
-              <p>{b.transcript}</p>
+              <p>
+                <FormattedText text={b.transcript} runs={formats} />
+              </p>
             </details>
           )}
         </figure>
@@ -30,7 +44,9 @@ export function EditorialElement({ block: b }: { block: EditorialBlock }) {
     case "quote":
       return b.text ? (
         <blockquote className="story-quote">
-          <p>{b.text}</p>
+          <p>
+            <FormattedText text={b.text} runs={formats} />
+          </p>
           {b.credit && <cite>{b.credit}</cite>}
         </blockquote>
       ) : null;

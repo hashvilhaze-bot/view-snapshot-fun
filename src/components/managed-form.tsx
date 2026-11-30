@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLeadSubmission } from "@/lib/leads";
 import { VerificationWidget } from "./verification-widget";
+import { PrivacyConsent } from "./contact-fields";
+import { contactPayload } from "@/lib/contact-payload";
 import { type FormSettings } from "@/lib/page-presentation";
 export function ManagedForm({
   config,
@@ -33,32 +35,15 @@ export function ManagedForm({
           onSubmit={async (e) => {
             e.preventDefault();
             if (state === "sending") return;
-            const form = e.currentTarget,
-              data = new FormData(form),
-              val = (k: string) => String(data.get(k) ?? "").trim();
-            const note = [
-              val("note"),
-              ...config.fields
-                .filter((f) => !["name", "phone", "email", "note"].includes(f.key) && val(f.key))
-                .map((f) => f.label + ": " + val(f.key)),
-            ]
-              .filter(Boolean)
-              .join("\n");
-            if (!val("name") || !val("phone") || !note) {
+            const form = e.currentTarget;
+            if (!form.reportValidity()) return;
+            const payload = contactPayload(new FormData(form), config, contact);
+            if (!payload) {
               set("failed");
               return;
             }
             set("sending");
-            const result = await submitLead(
-              {
-                source: contact ? "contact-page" : "page-form",
-                name: val("name"),
-                phone: val("phone"),
-                email: val("email"),
-                note,
-              },
-              form,
-            );
+            const result = await submitLead(payload, form);
             set(result);
           }}
         >
@@ -101,9 +86,7 @@ export function ManagedForm({
                 )}
               </label>
             ))}
-            <p className="contact-policy">
-              הפרטים ישמשו למענה לפנייה. <a href="/privacy">פרטיות ופרטי הפנייה</a>
-            </p>
+            <PrivacyConsent />
             <VerificationWidget sitekey={sitekey} attempt={attempt} />
             <button className="p-btn p-btn-primary" type="submit">
               {state === "sending" ? "הפנייה נשלחת…" : config.submit}

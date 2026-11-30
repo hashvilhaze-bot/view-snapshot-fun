@@ -1,3 +1,4 @@
+import { RichTextField } from "./paragraph-editor";
 import { useEffect, useRef, useState } from "react";
 import { RelatedPicker } from "./related-picker";
 import { mediaSizes } from "@/lib/editorial-blocks";
@@ -94,26 +95,24 @@ function Photo({
       </label>
       <details>
         <summary>כיתוב, תיאור וקרדיט</summary>
-        {(
-          ["caption", "description", "credit", "source", "license", "licenseUrl", "src"] as const
-        ).map((k, i) => (
-          <Text
-            key={k}
-            label={
-              [
-                "כיתוב באתר",
-                "תיאור",
-                "צלם או יוצרת",
-                "מקור",
-                "שם הרישיון",
-                "קישור לרישיון",
-                "כתובת הקובץ",
-              ][i]!
-            }
-            value={p[k]}
-            change={(v) => change({ ...p, [k]: v })}
-          />
-        ))}
+        <RichTextField
+          label="כיתוב באתר"
+          value={p.caption}
+          formats={p.captionRich}
+          change={(caption, captionRich) => change({ ...p, caption, captionRich })}
+        />
+        {(["description", "credit", "source", "license", "licenseUrl", "src"] as const).map(
+          (k, i) => (
+            <Text
+              key={k}
+              label={
+                ["תיאור", "צלם או יוצרת", "מקור", "שם הרישיון", "קישור לרישיון", "כתובת הקובץ"][i]!
+              }
+              value={p[k]}
+              change={(v) => change({ ...p, [k]: v })}
+            />
+          ),
+        )}
       </details>
     </div>
   );
@@ -345,11 +344,11 @@ export function PageParts({
                   value={q.question}
                   change={(question) => next({ ...q, question })}
                 />
-                <Text
+                <RichTextField
                   label="תשובה"
                   value={q.answer}
-                  long
-                  change={(answer) => next({ ...q, answer })}
+                  formats={q.answerRich}
+                  change={(answer, answerRich) => next({ ...q, answer, answerRich })}
                 />
               </>
             )}

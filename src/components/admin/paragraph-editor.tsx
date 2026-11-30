@@ -1,7 +1,7 @@
 import { useRef, useState, useLayoutEffect } from "react";
 import { Bold, Italic, Underline, Link as LinkIcon } from "lucide-react";
 import { safeAddress } from "@/lib/safe-address";
-import { spanColor, type RichSpan } from "@/lib/inline-text";
+import { spanColor, storedRuns, textOf, type RichSpan } from "@/lib/inline-text";
 import { MediaUpload } from "./media-upload";
 function parseText(root: HTMLElement): RichSpan[] {
   const result: RichSpan[] = [];
@@ -65,6 +65,29 @@ function richDom(spans: RichSpan[]) {
     frag.append(node);
   }
   return frag;
+}
+export function RichTextField({
+  label,
+  value,
+  formats,
+  change,
+  anchor,
+}: {
+  label: string;
+  value: string;
+  formats?: RichSpan[] | null | undefined;
+  change: (text: string, runs: RichSpan[]) => void;
+  anchor?: string | undefined;
+}) {
+  return (
+    <div data-preview-anchor={anchor}>
+      <ParagraphEditor
+        label={label}
+        runs={storedRuns(value, formats) ?? [{ text: value }]}
+        change={(runs) => change(textOf(runs), runs)}
+      />
+    </div>
+  );
 }
 export function ParagraphEditor({
   runs,

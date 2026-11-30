@@ -1,6 +1,6 @@
 import { PUBLIC_ORIGIN } from "./public-meta";
 import { editorialBlock } from "./editorial-blocks";
-import { headingLevel, inlineText } from "./inline-text";
+import { headingLevel, inlineText, inlineFields } from "./inline-text";
 import { z } from "zod";
 import { presentationSchema } from "./page-presentation";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,16 +31,16 @@ export const prefixes: Record<Kind, string> = {
 };
 export const fieldLabels: Record<Kind, Record<string, string>> = {
   trek: {
-    altitude: "גובה מרבי",
-    difference: "משך המסלול",
     effortLabel: "רמת הקושי",
+    altitude: "גובה מרבי",
     character: "אופי המסלול",
     fit: "למי המסלול מתאים",
     notFor: "למי פחות מתאים",
-    combine: "אפשרויות שילוב",
     highlights: "רגעים בולטים",
-    preparation: "מה דורש היערכות",
     insight: "שווה לדעת",
+    preparation: "מה דורש היערכות",
+    combine: "מה גמיש בתכנון",
+    difference: "איך הדרך יכולה להיראות",
   },
   article: { kicker: "כיתוב מקדים", category: "קטגוריה", quickAnswer: "תשובה קצרה" },
   experience: {
@@ -75,6 +75,9 @@ export const docSchema = z.object({
   path: z.string(),
   summary: z.string(),
   summaryRich: inlineText.optional(),
+  fieldFormats: inlineFields.optional(),
+  stageFormats: z.record(z.string(), inlineFields).optional(),
+  extensionFormats: z.array(inlineFields.nullable()).optional(),
   fields: z.record(z.string(), z.string()),
   sections: z.array(
     z.object({

@@ -1,21 +1,27 @@
+import { RichTextField } from "./paragraph-editor";
+import type { RichSpan } from "@/lib/inline-text";
 import { MediaUpload } from "./media-upload";
 import { mediaSizes, type EditorialBlock } from "@/lib/editorial-blocks";
 export function BlockFields({
   block: b,
+  formats,
   change,
   activity,
 }: {
   block: EditorialBlock;
-  change: (b: EditorialBlock) => void;
+  formats?: RichSpan[] | null | undefined;
+  change: (b: EditorialBlock, runs?: RichSpan[]) => void;
   activity: (n: number) => void;
 }) {
   if (b.type === "quote")
     return (
       <>
-        <label>
-          טקסט הציטוט
-          <textarea value={b.text} onChange={(e) => change({ ...b, text: e.target.value })} />
-        </label>
+        <RichTextField
+          label="טקסט הציטוט"
+          value={b.text}
+          formats={formats}
+          change={(value, runs) => change({ ...b, text: value }, runs)}
+        />
         <label>
           שם המצוטט או המקור
           <input value={b.credit} onChange={(e) => change({ ...b, credit: e.target.value })} />
@@ -80,10 +86,12 @@ export function BlockFields({
             טקסט חלופי לתמונה
             <input value={b.alt} onChange={(e) => change({ ...b, alt: e.target.value })} />
           </label>
-          <label>
-            כיתוב מתחת לתמונה
-            <input value={b.caption} onChange={(e) => change({ ...b, caption: e.target.value })} />
-          </label>
+          <RichTextField
+            label="כיתוב מתחת לתמונה"
+            value={b.caption}
+            formats={formats}
+            change={(value, runs) => change({ ...b, caption: value }, runs)}
+          />
         </>
       ) : (
         <>
@@ -91,13 +99,12 @@ export function BlockFields({
             כותרת הסרטון
             <input value={b.title} onChange={(e) => change({ ...b, title: e.target.value })} />
           </label>
-          <label>
-            תמליל הסרטון
-            <textarea
-              value={b.transcript}
-              onChange={(e) => change({ ...b, transcript: e.target.value })}
-            />
-          </label>
+          <RichTextField
+            label="תמליל הסרטון"
+            value={b.transcript}
+            formats={formats}
+            change={(value, runs) => change({ ...b, transcript: value }, runs)}
+          />
         </>
       )}
     </>

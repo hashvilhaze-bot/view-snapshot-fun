@@ -1,3 +1,4 @@
+import { formattedLines } from "@/lib/inline-text";
 import { FormattedText } from "@/components/formatted-text";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ContactCtas } from "@/components/renewed/contact-ctas";
@@ -111,14 +112,26 @@ function TrekPage() {
   const reading = publishedCatalog(Route.useRouteContext().cms).articles.filter((a) =>
     a.journal?.treks.includes(originalSlug),
   );
+  const doc = pageItem?.doc;
+  const format = (key: string, value: string) => (
+    <FormattedText text={value} runs={doc?.fieldFormats?.[key]} />
+  );
+  const items = (key: string, defaults: string[]) =>
+    formattedLines(doc?.fields[key] ?? defaults.join("\n"), doc?.fieldFormats?.[key]).map(
+      (line, i) => (
+        <li key={i}>
+          <FormattedText {...line} />
+        </li>
+      ),
+    );
   const photos = galleries[originalSlug] ?? [];
   const hero = photos[0];
-  const facts: [string, string][] = [
+  const facts: [string, string, string?][] = [
     ["ימי הליכה במסלול המוצע", String(example.stages.filter((s) => s.kind === "walk").length)],
     ["סך ימי המסלול", String(example.stages.length)],
-    ["קושי", trek.effortLabel],
-    ["הנקודה הגבוהה במסלול המוצע", example.altitude],
-    ["אופי האזור", trek.character],
+    ["קושי", trek.effortLabel, "effortLabel"],
+    ["הנקודה הגבוהה במסלול המוצע", example.altitude, "altitude"],
+    ["אופי האזור", trek.character, "character"],
   ];
   return (
     <>
@@ -162,10 +175,10 @@ function TrekPage() {
 
       <section className="p-wrap mt-10">
         <dl className="p-mist m-0 grid gap-x-6 gap-y-4 rounded-[0.625rem] p-6 sm:grid-cols-2 lg:grid-cols-5">
-          {facts.map(([k, v]) => (
-            <div key={k}>
+          {facts.map(([k, v, field]) => (
+            <div key={k} data-trek-field={field}>
               <dt className="p-muted text-[0.875rem]">{k}</dt>
-              <dd className="m-0 mt-1 font-semibold">{v}</dd>
+              <dd className="m-0 mt-1 font-semibold">{field ? format(field, v) : v}</dd>
             </div>
           ))}
         </dl>
@@ -174,10 +187,14 @@ function TrekPage() {
       <section className="p-section">
         <div className="p-wrap grid gap-10 lg:grid-cols-2">
           <div className="p-read">
-            <h2 className="p-h2">למי זה מתאים</h2>
-            <p className="mt-4">{trek.fit}</p>
-            <h3 className="p-h3 mt-6">למי פחות</h3>
-            <p className="p-muted mt-2">{trek.notFor}</p>
+            <h2 className="p-h2" data-trek-field="fit">
+              למי זה מתאים
+            </h2>
+            <p className="mt-4">{format("fit", trek.fit)}</p>
+            <h3 className="p-h3 trek-fit-subheading" data-trek-field="notFor">
+              למי פחות מתאים
+            </h3>
+            <p className="p-muted mt-2">{format("notFor", trek.notFor)}</p>
             <p className="mt-6">
               כל מסלול כאן הוא נקודת התחלה. את הלינות, הקצב והימים מסביב נבנה לפי הזמן והאנשים
               שנוסעים.
@@ -187,15 +204,15 @@ function TrekPage() {
             </div>
           </div>
           <div className="p-read">
-            <h2 className="p-h2">רגעים בולטים</h2>
+            <h2 className="p-h2" data-trek-field="highlights">
+              רגעים בולטים
+            </h2>
             <ul className="p-aligned-list mt-4 space-y-3">
-              {trek.highlights.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
+              {items("highlights", trek.highlights)}
             </ul>
-            <div className="p-card mt-6 p-5">
+            <div className="p-card mt-6 p-5" data-trek-field="insight">
               <p className="p-kicker">שווה לדעת</p>
-              <p className="mt-2">{trek.surprise}</p>
+              <p className="mt-2">{format("insight", trek.surprise)}</p>
             </div>
           </div>
         </div>
@@ -204,20 +221,16 @@ function TrekPage() {
       <section className="p-section p-mist">
         <div className="p-wrap grid gap-10 lg:grid-cols-2">
           <div className="p-read">
-            <h2 className="p-h2">מה דורש היערכות</h2>
-            <ul className="p-aligned-list mt-4 space-y-3">
-              {trek.details.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
+            <h2 className="p-h2" data-trek-field="preparation">
+              מה דורש היערכות
+            </h2>
+            <ul className="p-aligned-list mt-4 space-y-3">{items("preparation", trek.details)}</ul>
           </div>
           <div className="p-read">
-            <h2 className="p-h2">מה גמיש בתכנון</h2>
-            <ul className="p-aligned-list mt-4 space-y-3">
-              {trek.combine.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
+            <h2 className="p-h2" data-trek-field="combine">
+              מה גמיש בתכנון
+            </h2>
+            <ul className="p-aligned-list mt-4 space-y-3">{items("combine", trek.combine)}</ul>
           </div>
         </div>
       </section>
@@ -245,32 +258,55 @@ function TrekPage() {
 
       <section className="p-section p-mist">
         <div className="p-wrap">
-          <h2 className="p-h2">איך הדרך יכולה להיראות</h2>
-          <p className="p-muted mt-4 p-read">{example.difference}</p>
+          <h2 className="p-h2" data-trek-field="difference">
+            איך הדרך יכולה להיראות
+          </h2>
+          <p className="p-muted mt-4 p-read">{format("difference", example.difference)}</p>
           <p className="p-notice mt-5">
             כך אפשר לחלק את הדרך. את התוכנית נבנה יחד לפי הקצב שלכם, הלינות והתנאים בשטח. הזמנים
             משוערים ואינם כוללים את כל העצירות או ימי השהייה בנפאל.
           </p>
-          <Itinerary stages={example.stages} />
+          <Itinerary stages={example.stages} formats={doc?.stageFormats} />
           {example.extensions.length > 0 && (
             <section
               id="route-options"
+              data-trek-field="extensions"
               aria-labelledby="route-options-title"
               className="mt-10 scroll-mt-24"
             >
               <h2 id="route-options-title" className="p-h2">
                 עוד אפשרות לאורך הדרך
               </h2>
-              {example.extensions.map((extension) => (
+              {example.extensions.map((extension, i) => (
                 <article className="p-card mt-5 p-6" key={extension.title}>
-                  <h3 className="p-h3">{extension.title}</h3>
+                  <h3 className="p-h3">
+                    <FormattedText
+                      text={extension.title}
+                      runs={doc?.extensionFormats?.[i]?.["title"]}
+                    />
+                  </h3>
                   <div className="p-read mt-3 space-y-3">
-                    <p>{extension.description}</p>
-                    <p>{extension.timing}</p>
+                    <p>
+                      <FormattedText
+                        text={extension.description}
+                        runs={doc?.extensionFormats?.[i]?.["description"]}
+                      />
+                    </p>
+                    <p>
+                      <FormattedText
+                        text={extension.timing}
+                        runs={doc?.extensionFormats?.[i]?.["timing"]}
+                      />
+                    </p>
                     {extension.stages && (
                       <ol className="list-decimal space-y-2 ps-6">
-                        {extension.stages.map((stage) => (
-                          <li key={stage}>{stage}</li>
+                        {formattedLines(
+                          extension.stages.join("\n"),
+                          doc?.extensionFormats?.[i]?.["stages"],
+                        ).map((line, j) => (
+                          <li key={j}>
+                            <FormattedText {...line} />
+                          </li>
                         ))}
                       </ol>
                     )}

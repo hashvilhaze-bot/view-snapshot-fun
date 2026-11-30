@@ -1,3 +1,4 @@
+import { FormattedText } from "@/components/formatted-text";
 import { coverForArticle } from "@/lib/article-cover";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, notFound } from "@tanstack/react-router";
@@ -95,6 +96,7 @@ export const Route = createFileRoute("/knowledge/$slug")({
 });
 
 function ArticlePage() {
+  const formats = Route.useRouteContext().item?.doc.fieldFormats;
   const { article, body, sections, originalSlug } = Route.useLoaderData();
   if (article.journal && body)
     return <JournalArticle article={article} meta={article.journal} body={body} />;
@@ -111,7 +113,12 @@ function ArticlePage() {
       />
       <div className="site-frame short-reading">
         <div>
-          {article.quickAnswer && <Insight title="בקצרה" text={article.quickAnswer} />}
+          {article.quickAnswer && (
+            <Insight
+              title="בקצרה"
+              text={<FormattedText text={article.quickAnswer} runs={formats?.["quickAnswer"]} />}
+            />
+          )}
           {article.body.map((p, i) => (
             <p key={i}>{p}</p>
           ))}

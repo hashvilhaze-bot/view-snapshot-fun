@@ -22,7 +22,7 @@ export function LibrarySections({ sections }: { sections: LibraryDoc["sections"]
                   <FormattedText text={b} runs={s.formats?.[i]} />
                 </p>
               ) : "type" in b ? (
-                <EditorialElement key={i} block={b} />
+                <EditorialElement key={i} block={b} formats={s.formats?.[i]} />
               ) : (
                 <Sub className={Sub === "h2" ? "p-h2" : "p-h3"} key={i}>
                   {b.heading}

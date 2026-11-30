@@ -25,13 +25,17 @@ export function SitePreview({
   id,
   doc,
   live = false,
+  designRevision,
   anchor,
+  onFieldOrder,
 }: {
   kind: Kind;
   id: string | null;
   doc: LibraryDoc;
   live?: boolean;
+  designRevision?: number;
   anchor?: string | undefined;
+  onFieldOrder?: ((fields: string[]) => void) | undefined;
 }) {
   const [result, setResult] = useState<Preview | null>(null),
     [loading, setLoading] = useState(true),
@@ -76,7 +80,7 @@ export function SitePreview({
       clearTimeout(timer);
       ctl.abort();
     };
-  }, [doc, kind, id, attempt, live]);
+  }, [doc, kind, id, attempt, live, designRevision]);
   if (error && !result)
     return (
       <div role="alert">
@@ -124,7 +128,13 @@ export function SitePreview({
           )}
         </small>
       )}
-      <PreviewFrame html={result.html} device={device} live={live} anchor={anchor} />
+      <PreviewFrame
+        html={result.html}
+        device={device}
+        live={live}
+        anchor={anchor}
+        onFieldOrder={onFieldOrder}
+      />
       {!live && (
         <details className="site-doc-outline">
           <summary>מבנה העמוד</summary>
@@ -143,11 +153,13 @@ function PreviewFrame({
   device,
   live,
   anchor,
+  onFieldOrder,
 }: {
   html: string;
   device: number;
   live: boolean;
   anchor?: string | undefined;
+  onFieldOrder?: ((fields: string[]) => void) | undefined;
 }) {
   const host = useRef<HTMLDivElement>(null),
     [available, setAvailable] = useState(0),
@@ -161,7 +173,9 @@ function PreviewFrame({
     const target =
       anchor === "@hero"
         ? win.document.querySelector("main h1")
-        : win.document.getElementById(anchor);
+        : anchor.startsWith("@trek:")
+          ? win.document.querySelector('[data-trek-field="' + CSS.escape(anchor.slice(6)) + '"]')
+          : win.document.getElementById(anchor);
     if (target) {
       lastAnchor.current = anchor;
       const header =
@@ -197,6 +211,15 @@ function PreviewFrame({
           sandbox="allow-same-origin"
           ref={frame}
           onLoad={() => {
+            const doc = frame.current?.contentDocument;
+            if (doc && onFieldOrder) {
+              onFieldOrder(
+                Array.from(
+                  doc.querySelectorAll<HTMLElement>("main [data-trek-field]"),
+                  (field) => field.dataset["trekField"]!,
+                ),
+              );
+            }
             frame.current?.contentWindow?.scrollTo({ top: offset.current, behavior: "instant" });
             followAnchor();
           }}

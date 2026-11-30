@@ -127,7 +127,7 @@ export function JournalArticle({
                   return typeof block === "string" ? (
                     <RichParagraph key={i} text={block} runs={section.formats?.[i]} />
                   ) : "type" in block ? (
-                    <EditorialElement key={i} block={block} />
+                    <EditorialElement key={i} block={block} formats={section.formats?.[i]} />
                   ) : (
                     <Sub key={i}>{block.heading}</Sub>
                   );

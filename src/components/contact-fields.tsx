@@ -1,3 +1,30 @@
+import { useId } from "react";
+
+export function PrivacyConsent() {
+  const id = useId();
+  return (
+    <div className="contact-policy">
+      <input
+        id={id}
+        name="privacyAccepted"
+        type="checkbox"
+        value="yes"
+        required
+        aria-labelledby={id + "-label " + id + "-policy"}
+      />
+      <span>
+        <label id={id + "-label"} htmlFor={id}>
+          קראתי ואישרתי את
+        </label>{" "}
+        <a id={id + "-policy"} href="/privacy" target="_blank" rel="noopener noreferrer">
+          מדיניות הפרטיות
+        </a>
+        . הפרטים ישמשו למענה לפנייה.
+      </span>
+    </div>
+  );
+}
+
 export function ContactFields({ example = false }: { example?: boolean }) {
   const noteId = example ? "example-contact-note" : "contact-note";
   return (
@@ -28,8 +55,11 @@ export function ContactFields({ example = false }: { example?: boolean }) {
           maxLength={254}
         />
       </label>
-      <label htmlFor={noteId}>מה תרצו לשאול?</label>
-      <textarea id={noteId} name="note" required maxLength={3000} rows={4} />
+      <label htmlFor={noteId}>
+        מה תרצו לשאול?
+        <textarea id={noteId} name="note" required maxLength={3000} rows={4} />
+      </label>
+      <PrivacyConsent />
     </>
   );
 }

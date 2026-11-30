@@ -141,7 +141,7 @@ export function Accordion({
 }
 
 /** A short "didn't know that" note — professionalism shown, not declared. */
-export function Insight({ text, title = "שווה לדעת" }: { text: string; title?: string }) {
+export function Insight({ text, title = "שווה לדעת" }: { text: ReactNode; title?: string }) {
   return (
     <div className="rounded-2xl border-e-4 border-saffron bg-parchment/70 px-5 py-4">
       <p className="text-[0.6875rem] font-semibold tracking-wide text-saffron">{title}</p>

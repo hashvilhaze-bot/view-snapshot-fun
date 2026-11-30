@@ -116,6 +116,9 @@
 .pilot .p-band .p-kicker {
   color: var(--site-warm);
 }
+.pilot .p-band.p-on-photo .p-kicker {
+  color: #ffe1c7;
+}
 .pilot .p-band .p-muted {
   color: rgba(248, 248, 243, 0.78);
 }

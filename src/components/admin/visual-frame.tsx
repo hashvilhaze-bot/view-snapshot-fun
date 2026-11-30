@@ -136,6 +136,16 @@ export function VisualFrame({
       openMenu(el.dataset["veId"]!, box.left + x * scale, box.top + y * scale);
     };
     const keydown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        const exit = frameRef.current
+          ?.closest(".ve-workspace")
+          ?.querySelector<HTMLButtonElement>(".ve-exit:not(:disabled)");
+        if (exit) {
+          e.preventDefault();
+          exit.focus();
+        }
+        return;
+      }
       if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) return context(e);
       if (e.key === "Enter" || e.key === " ") {
         click(e);

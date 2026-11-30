@@ -176,6 +176,7 @@ function AuthPage() {
                         type="password"
                         required
                         minLength={8}
+                        aria-describedby={mode === "signup" ? "signup-password-hint" : undefined}
                         autoComplete={mode === "signup" ? "new-password" : "current-password"}
                         dir="ltr"
                         className={input}
@@ -183,7 +184,9 @@ function AuthPage() {
                         onChange={(e) => setPassword(e.target.value)}
                       />
                       {mode === "signup" && (
-                        <p className="mt-1.5 text-[0.75rem] text-ink/80">לפחות 8 תווים.</p>
+                        <p id="signup-password-hint" className="mt-1.5 text-[0.75rem] text-ink/80">
+                          לפחות 8 תווים.
+                        </p>
                       )}
                     </div>
                     <button
@@ -195,8 +198,16 @@ function AuthPage() {
                     </button>
                   </form>
 
-                  {error && <p className="mt-3 text-[0.8125rem] text-saffron">{error}</p>}
-                  {notice && <p className="mt-3 text-[0.8125rem] text-ink/75">{notice}</p>}
+                  {error && (
+                    <p role="alert" className="mt-3 text-[0.8125rem] text-saffron">
+                      {error}
+                    </p>
+                  )}
+                  {notice && (
+                    <p role="status" className="mt-3 text-[0.8125rem] text-ink/75">
+                      {notice}
+                    </p>
+                  )}
 
                   <button
                     type="button"

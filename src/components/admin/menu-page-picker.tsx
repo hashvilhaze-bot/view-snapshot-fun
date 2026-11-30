@@ -106,6 +106,9 @@ export function MenuPagePicker({
           </label>
         )}
       </div>
+      <span className="sr-only" role="status">
+        {open && query && results.length > 0 ? `נמצאו ${results.length} עמודים` : ""}
+      </span>
       <div id={id} hidden={!open}>
         {list.length >= 40 && (
           <p role="status">

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { canOpen, TeamContext, teamRequest, permissionsSchema } from "@/lib/team";
+import { adminSections } from "@/components/admin/sections";
 import { TeamNav } from "@/components/admin/team-nav";
 import { TeamInvite } from "@/components/admin/team-invite";
 import { readInvite, forgetInvite } from "@/lib/team-invite-storage";
@@ -33,9 +34,24 @@ export const Route = createFileRoute("/admin")({
       });
     }
   },
-  head: () => ({
-    meta: [{ title: "ניהול האתר | השביל הזה" }, { name: "robots", content: "noindex, nofollow" }],
-  }),
+  head: ({ matches }) => {
+    const current = matches.at(-1);
+    const path = current?.pathname.replace(/\/$/, "");
+    const section = adminSections.find((entry) => entry.to === path);
+    const search = current?.search as { id?: string; panel?: string } | undefined;
+    const title =
+      path === "/admin/content" && search?.id
+        ? search.panel === "visual"
+          ? "עורך ויזואלי"
+          : "עריכת תוכן"
+        : section?.name || "ניהול האתר";
+    return {
+      meta: [
+        { title: title + " | ניהול השביל הזה" },
+        { name: "robots", content: "noindex, nofollow" },
+      ],
+    };
+  },
   component: Admin,
 });
 

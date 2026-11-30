@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLeadSubmission } from "@/lib/leads";
 import { VerificationWidget } from "./verification-widget";
 import { PrivacyConsent } from "./contact-fields";
@@ -16,7 +16,11 @@ export function ManagedForm({
   const { submitLead, attempt } = useLeadSubmission("contact"),
     [state, set] = useState("idle"),
     [ready, enable] = useState(false);
+  const feedback = useRef<HTMLParagraphElement>(null);
   useEffect(() => enable(true), []);
+  useEffect(() => {
+    if (state === "sent") feedback.current?.focus();
+  }, [state]);
   if (!config.enabled) return null;
   return (
     <div
@@ -28,7 +32,9 @@ export function ManagedForm({
     >
       <h2 className="p-h2">{config.title}</h2>
       {state === "sent" ? (
-        <p role="status">{config.success}</p>
+        <p role="status" ref={feedback} tabIndex={-1}>
+          {config.success}
+        </p>
       ) : (
         <form
           method="post"

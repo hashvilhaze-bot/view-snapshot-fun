@@ -34,6 +34,9 @@ export function PilotFooter({ trek }: { trek?: string }) {
               <li>
                 <Link to="/pilot">דף הבית</Link>
               </li>
+              <li>
+                <a href="/accessibility">הצהרת נגישות</a>
+              </li>
               {HOME_LINKS.map(([hash, label]) => (
                 <li key={hash}>
                   <Link to="/pilot" hash={hash}>

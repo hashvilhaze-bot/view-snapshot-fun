@@ -258,7 +258,7 @@
   min-height: 2.15em;
 }
 .ve-branch button:first-child {
-  width: 1.5em;
+  width: max(1.5em, 28px);
   flex-shrink: 0;
 }
 .content-admin .ve-branch button:nth-child(2) {

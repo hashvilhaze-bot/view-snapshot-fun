@@ -245,12 +245,40 @@ function Workspace({
     return [...seen.values()];
   }, [scene]);
   useEffect(() => {
+    const modal = publish
+      ? workspace.current?.querySelector<HTMLElement>(".ve-dialog")
+      : !embedded
+        ? workspace.current
+        : null;
+    if (!modal) return;
+    const background: HTMLElement[] = [];
+    for (
+      let node: HTMLElement | null = modal;
+      node?.parentElement && node !== document.body;
+      node = node.parentElement
+    ) {
+      for (const sibling of node.parentElement.children) {
+        if (sibling instanceof HTMLElement && sibling !== node && !sibling.inert) {
+          sibling.inert = true;
+          background.push(sibling);
+        }
+      }
+    }
+    return () => {
+      for (const sibling of background) sibling.inert = false;
+    };
+  }, [embedded, publish]);
+  useEffect(() => {
     if (embedded) return;
+    const opener = document.activeElement;
     const before = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     workspace.current?.focus();
     return () => {
       document.body.style.overflow = before;
+      if (opener instanceof HTMLElement && opener !== document.body && opener.isConnected)
+        opener.focus();
+      else document.querySelector<HTMLButtonElement>(".library-tabs [aria-pressed=true]")?.focus();
     };
   }, [embedded]);
   const selectNode = useCallback(
@@ -455,7 +483,11 @@ function Workspace({
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape" && publish) {
         e.preventDefault();
-        setPublish(false);
+        closePublish();
+        return;
+      }
+      if (e.key === "Escape" && !embedded && !e.defaultPrevented) {
+        root.querySelector<HTMLButtonElement>(".ve-exit:not(:disabled)")?.click();
         return;
       }
       if (e.key !== "Tab" || (embedded && !publish)) return;
@@ -478,6 +510,17 @@ function Workspace({
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [publish, embedded]);
+  function closePublish() {
+    setPublish(false);
+    requestAnimationFrame(() => {
+      const trigger =
+        workspace.current?.querySelector<HTMLButtonElement>(".ve-exit:not(:disabled)");
+      const publishButton = workspace.current?.querySelector<HTMLButtonElement>(
+        ".ve-top .ve-publish:not(:disabled)",
+      );
+      (publishButton ?? trigger ?? workspace.current)?.focus();
+    });
+  }
   function leaveEditor(tab: string) {
     if (
       !session.pending &&
@@ -512,7 +555,7 @@ function Workspace({
             <span>עורך ויזואלי</span>
             <h2>{doc.title}</h2>
           </div>
-          <div className="ve-devices" aria-label="רוחב משטח העריכה">
+          <div className="ve-devices" role="group" aria-label="רוחב משטח העריכה">
             {(
               [
                 [1440, Monitor, "מחשב"],
@@ -991,13 +1034,13 @@ function Workspace({
                 </small>
               )}
               <div>
-                <button autoFocus onClick={() => setPublish(false)}>
+                <button autoFocus onClick={closePublish}>
                   חזרה לעריכה
                 </button>
                 <button
                   className="ve-publish"
                   onClick={() => {
-                    setPublish(false);
+                    closePublish();
                     void session.send("publish", scope);
                   }}
                 >
@@ -1161,6 +1204,7 @@ function Tree({
       >
         <button
           title={open ? "כיווץ" : "הרחבה"}
+          aria-label={(open ? "כיווץ " : "הרחבת ") + n.name}
           disabled={!n.children.length}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
@@ -1175,7 +1219,7 @@ function Tree({
             title="גרירה"
             onPointerDown={(e) => touchDrag(e, { node: id }, scene, drop)}
           >
-            ⠿
+            <span aria-hidden="true">⠿</span>
           </button>
         )}
         <button aria-current={selected === id ? "true" : undefined} onClick={() => choose(id)}>

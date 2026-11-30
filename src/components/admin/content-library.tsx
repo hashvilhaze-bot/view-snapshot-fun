@@ -478,7 +478,7 @@ function EntryEditor({
         </section>
       ) : (
         <>
-          <div className="library-tabs" aria-label="תצוגת העורך">
+          <div className="library-tabs" role="group" aria-label="תצוגת העורך">
             {[
               "תוכן",
               "קידום ושיתוף",
@@ -516,7 +516,7 @@ function EntryEditor({
                     type="button"
                     className="live-trigger"
                     aria-expanded={livePreview}
-                    aria-controls="live-content-preview"
+                    aria-controls={livePreview ? "live-content-preview" : undefined}
                     onClick={() => setLivePreview(!livePreview)}
                   >
                     <PanelRightOpen size={17} />

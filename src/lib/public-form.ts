@@ -56,7 +56,9 @@ export function bindPageForms() {
         const message = document.createElement("p");
         message.setAttribute("role", "status");
         message.textContent = config.success;
+        message.tabIndex = -1;
         form.replaceWith(message);
+        message.focus();
       } catch {
         let error = form.querySelector('[role="alert"]');
         if (!error) {

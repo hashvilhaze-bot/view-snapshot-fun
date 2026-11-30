@@ -81,7 +81,7 @@ function AboutPage() {
             <source media="(min-width: 640px)" srcSet={ohadPortraitAsset.url} />
             <img
               src={ohadWideAsset.url}
-              alt="אוהד הרץ מול פסגות ההימלאיה בנפאל"
+              alt="אוהד הרץ מחזיק כוס אדומה בהפסקה בין העצים"
               loading="lazy"
               className="aspect-[3/2] w-full rounded-2xl object-cover sm:aspect-[4/5]"
             />

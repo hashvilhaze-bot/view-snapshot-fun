@@ -118,6 +118,25 @@ function MenuEditor({
         <p className="menu-order-help">
           גררו את ידית הנקודות כדי לשנות את הסדר. אפשר גם להשתמש בחצים.
         </p>
+        {tab === "header" && items.some((item) => "children" in item) && (
+          <MenuDestination
+            items={items}
+            move={(from, target) => {
+              const to = target ?? from.parent;
+              if (!to) return;
+              changeRows(
+                moveMenuRow(items, from, { item: to, parent: null }, target ? "inside" : "after"),
+              );
+              setNotice(
+                "הקישור " +
+                  from.item.label +
+                  " הועבר אל " +
+                  (target?.label || "התפריט הראשי") +
+                  ".",
+              );
+            }}
+          />
+        )}
         <MenuRows items={items} groups={tab === "header"} change={changeRows} drag={drag} />
         <p className="sr-only" role="status">
           {notice}
@@ -138,6 +157,70 @@ function MenuEditor({
       </section>
       <PageOptions cms={cms} />
     </>
+  );
+}
+function MenuDestination({
+  items,
+  move,
+}: {
+  items: MenuItem[];
+  move: (from: MenuRow, target: MenuGroup | null) => void;
+}) {
+  const [source, setSource] = useState("");
+  const [destination, setDestination] = useState("");
+  const groups = items.filter((item): item is MenuGroup => "children" in item);
+  const links = items.flatMap((item): MenuRow[] =>
+    "children" in item
+      ? item.children.map((child) => ({ item: child, parent: item }))
+      : [{ item, parent: null }],
+  );
+  const selected = links.find((row) => menuKey(row.item) === source);
+  const target = groups.find((group) => menuKey(group) === destination) ?? null;
+  return (
+    <details className="control-submenu">
+      <summary>העברת קישור בין תפריטים</summary>
+      <div className="menu-search-fields">
+        <label>
+          קישור להעברה
+          <select
+            value={source}
+            onChange={(e) => {
+              setSource(e.target.value);
+              const parent = links.find((row) => menuKey(row.item) === e.target.value)?.parent;
+              setDestination(parent ? menuKey(parent) : "");
+            }}
+          >
+            <option value="">בחרו קישור</option>
+            {links.map(({ item, parent }) => (
+              <option key={menuKey(item)} value={menuKey(item)}>
+                {parent ? parent.label + " / " : ""}
+                {item.label || "קישור ללא שם"}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          תפריט יעד
+          <select value={destination} onChange={(e) => setDestination(e.target.value)}>
+            <option value="">תפריט ראשי</option>
+            {groups.map((group) => (
+              <option key={menuKey(group)} value={menuKey(group)}>
+                {group.label || "תת־תפריט ללא שם"}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          disabled={
+            !selected || target === selected.parent || (target?.children ?? items).length >= 40
+          }
+          onClick={() => selected && move(selected, target)}
+        >
+          העברת הקישור
+        </button>
+      </div>
+    </details>
   );
 }
 function MenuRows({

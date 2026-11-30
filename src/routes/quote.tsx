@@ -225,6 +225,15 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
     setState(result);
   }
 
+  useEffect(() => {
+    if (state !== "sent") return;
+    const heading = document.querySelector<HTMLElement>("main h1");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+  }, [state]);
+
   if (state === "sent") {
     return (
       <>
@@ -493,7 +502,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
           {/* WhatsApp appears only as a technical fallback when sending fails. */}
           {state === "failed" && (
             <Card>
-              <p className="text-[0.875rem] leading-relaxed text-ink/75">
+              <p role="alert" className="text-[0.875rem] leading-relaxed text-ink/75">
                 השליחה לא עברה. אפשר לנסות שוב, או לשלוח לנו את הפרטים בוואטסאפ.
               </p>
               <div className="mt-3">

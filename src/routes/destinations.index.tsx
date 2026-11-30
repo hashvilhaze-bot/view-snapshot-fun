@@ -35,7 +35,7 @@ function DestinationsPage() {
         title="לאן השביל יכול לקחת אתכם?"
         lead="נפאל, בהוטן וטיבט נמצאות באותו אזור של העולם, אבל מציעות חוויות שונות מאוד."
         image={valleyGolden}
-        imageAlt="עמק בהימלאיה באור זהוב"
+        imageAlt="ענן זהוב מעל פסגה מושלגת בהימלאיה"
       />
 
       <Section className="pb-10">

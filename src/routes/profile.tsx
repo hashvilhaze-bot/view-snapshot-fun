@@ -54,17 +54,18 @@ function ProfilePage() {
   const [interests, setInterests] = useState<string[]>([]);
   const [editorId, setEditorId] = useState("");
 
+  const userId = user?.id;
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     let active = true;
     void supabase.rpc("can_edit_treks").then(({ data }) => {
-      if (active) setEditorId(data === true ? user.id : "");
+      if (active) setEditorId(data === true ? userId : "");
     });
     setState("loading");
     supabase
       .from("profiles")
       .select("display_name, preferred_season, group_size, notes, interests")
-      .eq("id", user.id)
+      .eq("id", userId)
       .maybeSingle()
       .then(({ data }) => {
         if (!active) return;
@@ -80,7 +81,7 @@ function ProfilePage() {
     return () => {
       active = false;
     };
-  }, [user, name]);
+  }, [userId, name]);
 
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -109,7 +110,8 @@ function ProfilePage() {
     return (
       <div className="bg-sand">
         <div className="mx-auto max-w-2xl px-4 py-16 text-[0.875rem] text-ink/80 sm:px-5">
-          רק רגע…
+          <h1 className="sr-only">האזור האישי</h1>
+          <p role="status">טוענים את האזור האישי…</p>
         </div>
       </div>
     );
@@ -271,9 +273,15 @@ function ProfilePage() {
             >
               התנתקות
             </button>
-            {state === "saved" && <span className="text-[0.8125rem] text-ink/70">נשמר ✓</span>}
+            {state === "saved" && (
+              <span role="status" className="text-[0.8125rem] text-ink/70">
+                נשמר ✓
+              </span>
+            )}
             {state === "failed" && (
-              <span className="text-[0.8125rem] text-saffron">השמירה לא הצליחה. נסו שוב.</span>
+              <span role="alert" className="text-[0.8125rem] text-saffron">
+                השמירה לא הצליחה. נסו שוב.
+              </span>
             )}
           </div>
         </form>

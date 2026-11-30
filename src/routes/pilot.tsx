@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logo from "@/assets/hashvil-haze-logo.png.asset.json";
+import { TechnicalPage } from "@/components/technical-page";
 import { PilotFooter } from "@/components/pilot/pilot-footer";
 import { usePilotMotion } from "@/components/pilot/pilot-motion";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/pilot")({
     ],
   }),
   component: PilotLayout,
+  notFoundComponent: () => <PilotLayout missing />,
 });
 
 const NAV: [string, string][] = [
@@ -37,8 +39,9 @@ const NAV: [string, string][] = [
   ["faq", "שאלות לפני הדרך"],
 ];
 
-function PilotLayout() {
+function PilotLayout({ missing = false }: { missing?: boolean } = {}) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const search = useRouterState({ select: (s) => s.location.search });
   const trek = validPilotSlug(
@@ -47,7 +50,12 @@ function PilotLayout() {
   usePilotMotion(pathname);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -60,6 +68,9 @@ function PilotLayout() {
 
   return (
     <div className="pilot" dir="rtl" lang="he">
+      <a className="site-skip" href="#main-content">
+        דילוג לתוכן העמוד
+      </a>
       <header
         className="relative z-20 border-b"
         style={{ borderColor: "var(--p-line)", background: "var(--p-paper)" }}
@@ -78,7 +89,8 @@ function PilotLayout() {
               className="p-btn p-btn-ghost"
               style={{ minHeight: 44, padding: "8px 16px" }}
               aria-expanded={open}
-              aria-controls="pilot-mobile-nav"
+              ref={trigger}
+              aria-controls={open ? "pilot-mobile-nav" : undefined}
               onClick={() => setOpen((v) => !v)}
             >
               {open ? "סגירה" : "תפריט"}
@@ -95,8 +107,15 @@ function PilotLayout() {
           </nav>
         )}
       </header>
-      <main id="main">
-        <Outlet />
+      <main id="main-content" tabIndex={-1}>
+        {missing ? (
+          <>
+            <title>העמוד לא נמצא | השביל הזה</title>
+            <TechnicalPage path="/404" />
+          </>
+        ) : (
+          <Outlet />
+        )}
       </main>
       <PilotFooter {...(trek ? { trek } : {})} />
     </div>

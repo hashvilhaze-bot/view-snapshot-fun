@@ -114,7 +114,7 @@ function AboutPage() {
             <div className="shrink-0 sm:w-56 md:w-64">
               <img
                 src={bedNathRegmi}
-                alt={`${NEPAL_PARTNER_NAME} בבסיס אנאפורנה`}
+                alt={`${NEPAL_PARTNER_NAME} בבסיס אנפורנה`}
                 loading="lazy"
                 className="aspect-[4/5] w-40 rounded-2xl object-cover object-top ring-1 ring-parchment/20 sm:w-full"
               />

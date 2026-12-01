@@ -561,6 +561,7 @@
   gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 .pilot .p-hero-copy { width: min(100%, clamp(23rem, 44vw, 35.625rem)); }
+.pilot .p-hero-copy .p-h1 { text-wrap: balance; }
 .pilot .p-hero-copy .p-accent { color: var(--p-cta); }
 .pilot .p-hero-intro {
   margin-block-start: clamp(1rem, 2vw, 1.5rem);
@@ -603,6 +604,10 @@
 .pilot .p-photo-credits ul { display: grid; gap: .4rem; }
 .pilot .p-photo-credits a { text-decoration: underline; text-underline-offset: .15em; }
 .pilot .p-photo-credits p { margin-block-start: .5rem; }
+@media (min-width: 22.5rem) and (max-width: 639px) {
+  .pilot .p-hero-ctas .p-ctas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pilot .p-hero-ctas .p-btn { padding-inline: .625rem; }
+}
 @media (max-width: 767px) {
   .pilot .p-hero-slides { --p-image-height: clamp(15rem, 75vw, 23.75rem); }
   .pilot .p-hero-images { height: var(--p-image-height); }

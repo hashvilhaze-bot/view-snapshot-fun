@@ -146,6 +146,9 @@
   text-decoration: none;
   transition: border-color 0.18s ease;
 }
+.archive-copy .p-h3 {
+  text-wrap: balance;
+}
 .archive-card:is(:hover, :focus-visible) {
   border-color: var(--p-cta);
 }

@@ -4,7 +4,7 @@ import mountain from '@/assets/pilot/nepal-annapurna-daylight.webp.asset.json';
 
 // Wikimedia Commons attribution and license links are displayed in the footer.
 export const heroPhotos = [
-  { src: village.url, name: 'גנדרוק והרי אנאפורנה', alt: 'הרי אנאפורנה המושלגים בשמש מעל בתי הכפר גנדרוק בנפאל', author: 'Bijaya2043', source: 'https://commons.wikimedia.org/wiki/File:Ghandruk_(1).JPG', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', position: 'village' },
+  { src: village.url, name: 'גנדרוק והרי אנפורנה', alt: 'הרי אנפורנה המושלגים בשמש מעל בתי הכפר גנדרוק בנפאל', author: 'Bijaya2043', source: 'https://commons.wikimedia.org/wiki/File:Ghandruk_(1).JPG', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', position: 'village' },
   { src: lake.url, name: 'אגם פווה בפוקרה', alt: 'סירות צבעוניות באגם פווה בפוקרה באור יום, מול מדרונות ירוקים', author: 'Sushan116', source: 'https://commons.wikimedia.org/wiki/File:Beautiful_Day_at_Phewa_Lake_08.jpg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', position: 'lake' },
-  { src: mountain.url, name: 'אנאפורנה באור יום', alt: 'מטיילים עולים בשביל סלעי מתחת לפסגות המושלגות של אנאפורנה', author: 'Sthasourik', source: 'https://commons.wikimedia.org/wiki/File:Mount_Annapurna_1.jpg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', position: 'mountain' },
+  { src: mountain.url, name: 'אנפורנה באור יום', alt: 'מטיילים עולים בשביל סלעי מתחת לפסגות המושלגות של אנפורנה', author: 'Sthasourik', source: 'https://commons.wikimedia.org/wiki/File:Mount_Annapurna_1.jpg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', position: 'mountain' },
 ] as const;

@@ -82,7 +82,7 @@ export const galleries: Record<string, Photo[]> = {
   "annapurna-base-camp": [
     {
       src: annapurna1,
-      alt: "מבני מחנה הבסיס של אנאפורנה על השלג, למרגלות רכס מואר",
+      alt: "מבני מחנה הבסיס של אנפורנה על השלג, למרגלות רכס מואר",
       caption: "הבוקר בתוך האגן",
     },
     {

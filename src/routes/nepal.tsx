@@ -83,7 +83,7 @@ function NepalPage() {
               <div className="relative aspect-[16/9] sm:aspect-[16/10]">
                 <img
                   src={annapurna1}
-                  alt="מטיילים במחנה הבסיס של אנאפורנה מול קיר הפסגה באור בוקר"
+                  alt="מטיילים במחנה הבסיס של אנפורנה מול קיר הפסגה באור בוקר"
                   loading="lazy"
                   width={1200}
                   height={800}

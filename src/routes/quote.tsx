@@ -1,4 +1,5 @@
 import { LivePage } from "@/components/live-page";
+import { PrivacyConsent } from "@/components/contact-fields";
 import { FormVerification } from "@/components/form-verification";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -204,11 +205,14 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const submittedForm = e.currentTarget as HTMLFormElement;
+    if (!submittedForm.reportValidity() || new FormData(submittedForm).get("privacyAccepted") !== "yes") return;
     setState("sending");
     const result = await submitLead(
       {
         source: `quote-request:${source}`,
         ...form,
+        privacyAccepted: "yes",
         interests: selectedText,
         selected: selected
           .map((s) => `${s.kind === "trek" ? "טרק" : "חוויה"}: ${s.name}`)
@@ -220,7 +224,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
         contextSource: source,
         signedIn: user ? "yes" : "no",
       },
-      e.currentTarget as HTMLFormElement,
+      submittedForm,
     );
     setState(result);
   }
@@ -481,6 +485,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
             ]}
           />
 
+          <PrivacyConsent />
           <div className="pt-1">
             <FormVerification attempt={attempt} />
             <button

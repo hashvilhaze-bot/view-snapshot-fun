@@ -162,9 +162,9 @@ export async function teamRpc(auth: string | null, rpc: string, args: unknown, e
   const key =
     import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"];
   try {
-    const upstream = await fetch(new URL("/rest/v1/rpc/" + rpc, url), {
+    const upstream = await fetch(url.replace(/\/+$/, "") + "/rest/v1/rpc/" + rpc, {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       headers: {
         apikey: key,
         ...(auth ? { Authorization: auth } : {}),

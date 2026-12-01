@@ -33,6 +33,7 @@ export function watchReducedMotion(update: (reduced: boolean) => void) {
 
 export function bindReadingTools(root: HTMLElement) {
   const launch = root.querySelector<HTMLButtonElement>(".reading-launch")!;
+  const launchers = [...root.querySelectorAll<HTMLElement>(".reading-launch,.wa-launch")];
   const panel = root.querySelector<HTMLDialogElement>("dialog")!;
   if (typeof panel.showModal !== "function" || root.closest("[inert]")) return;
   const close = panel.querySelector<HTMLButtonElement>("[data-reading-close]")!;
@@ -44,10 +45,21 @@ export function bindReadingTools(root: HTMLElement) {
   const controller = new AbortController();
   const events = { signal: controller.signal };
   let options = read();
+  const headingSelector = ".site-public :is(h1,h2,h3,h4,h5,h6)";
+  function scaleHeadings() {
+    if (options.size === "normal") return;
+    html.setAttribute("data-measure-headings", "");
+    const headings = Array.from(document.querySelectorAll<HTMLElement>(headingSelector));
+    const factor = options.size === "larger" ? 1.5 : 1.25;
+    const sizes = headings.map((h) => parseFloat(getComputedStyle(h).fontSize) * factor);
+    headings.forEach((h, i) => h.style.setProperty("--reading-heading-size", sizes[i] + "px"));
+    html.removeAttribute("data-measure-headings");
+  }
   function apply() {
     const wasReduced = html.hasAttribute("data-reading-motion");
     if (options.size === "normal") delete html.dataset["readingSize"];
     else html.dataset["readingSize"] = options.size;
+    scaleHeadings();
     size.value = options.size;
     for (const key of toggles) {
       html.toggleAttribute("data-reading-" + key, options[key]);
@@ -126,51 +138,56 @@ export function bindReadingTools(root: HTMLElement) {
   // Keep the launcher out of the way of the current keyboard target on small screens.
   function protectFocus() {
     const target = document.activeElement;
-    if (root.contains(target) || !(target instanceof HTMLElement) || target === document.body) {
-      launch.removeAttribute("data-away-from-focus");
-      return;
+    for (const buttonEl of launchers) {
+      if (root.contains(target) || !(target instanceof HTMLElement) || target === document.body) {
+        buttonEl.removeAttribute("data-away-from-focus");
+        continue;
+      }
+      const at = target.getBoundingClientRect();
+      const button = buttonEl.getBoundingClientRect();
+      buttonEl.toggleAttribute(
+        "data-away-from-focus",
+        target.matches(":focus-visible") &&
+          at.right > button.left &&
+          at.left < button.right &&
+          at.bottom > button.top &&
+          at.top < button.bottom,
+      );
     }
-    const at = target.getBoundingClientRect();
-    const button = launch.getBoundingClientRect();
-    launch.toggleAttribute(
-      "data-away-from-focus",
-      target.matches(":focus-visible") &&
-        at.right > button.left &&
-        at.left < button.right &&
-        at.bottom > button.top &&
-        at.top < button.bottom,
-    );
   }
   document.addEventListener("focusin", protectFocus, events);
   apply();
   launch.hidden = false;
   // Check the actual hit targets, including controls added by the hosting platform.
   // Prefer the lower corner and move only when that position covers another action.
-  let shift = 0;
+  const shifts = new Map<HTMLElement, number>();
   let frame = 0;
   function placeLauncher() {
     frame = 0;
     if (panel.open) return;
-    const box = launch.getBoundingClientRect();
-    const baseTop = box.top + shift;
-    const targets =
-      'a[href],button,input,textarea,select,label,summary,iframe,[role="button"],.cms-consent';
-    for (const next of [0, 1, 2, 3, 4].map((step) => step * (box.height + 8))) {
-      const top = baseTop - next;
-      if (top < 4) break;
-      const blocked = [1, box.width / 2, box.width - 1].some((dx) =>
-        [1, box.height / 2, box.height - 1].some((dy) =>
-          document
-            .elementsFromPoint(box.left + dx, top + dy)
-            .some((el) => !root.contains(el) && el.closest(targets)),
-        ),
-      );
-      if (!blocked) {
-        if (next !== shift) {
-          shift = next;
-          launch.style.setProperty("--reading-shift", -shift + "px");
+    for (const floating of launchers) {
+      const box = floating.getBoundingClientRect();
+      const shift = shifts.get(floating) ?? 0;
+      const baseTop = box.top + shift;
+      const targets =
+        'a[href],button,input,textarea,select,label,summary,iframe,[role="button"],.cms-consent';
+      for (const next of [0, 1, 2, 3, 4].map((step) => step * (box.height + 8))) {
+        const top = baseTop - next;
+        if (top < 4) break;
+        const blocked = [1, box.width / 2, box.width - 1].some((dx) =>
+          [1, box.height / 2, box.height - 1].some((dy) =>
+            document
+              .elementsFromPoint(box.left + dx, top + dy)
+              .some((el) => !floating.contains(el) && el.closest(targets)),
+          ),
+        );
+        if (!blocked) {
+          if (next !== shift) {
+            shifts.set(floating, next);
+            floating.style.setProperty("--reading-shift", -next + "px");
+          }
+          break;
         }
-        break;
       }
     }
     protectFocus();
@@ -180,6 +197,21 @@ export function bindReadingTools(root: HTMLElement) {
   }
   const layout = new ResizeObserver(schedulePlacement);
   layout.observe(document.body);
+  const headingsChanged = new MutationObserver((changes) => {
+    if (
+      options.size !== "normal" &&
+      changes.some((change) =>
+        Array.from(change.addedNodes).some(
+          (n) =>
+            n instanceof Element &&
+            (n.matches(headingSelector) || n.querySelector(headingSelector)),
+        ),
+      )
+    )
+      scaleHeadings();
+  });
+  headingsChanged.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("resize", scaleHeadings, events);
   window.addEventListener("scroll", schedulePlacement, { ...events, passive: true });
   window.addEventListener("resize", schedulePlacement, events);
   document.addEventListener("toggle", schedulePlacement, { ...events, capture: true });
@@ -188,6 +220,7 @@ export function bindReadingTools(root: HTMLElement) {
   return () => {
     controller.abort();
     layout.disconnect();
+    headingsChanged.disconnect();
     cancelAnimationFrame(frame);
     if (panel.open) panel.close();
     launch.hidden = true;

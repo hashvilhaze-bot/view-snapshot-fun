@@ -1,7 +1,7 @@
 import { ManagedForm } from "@/components/managed-form";
 import { defaultForm } from "@/lib/page-presentation";
 
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHero } from "@/components/page";
 import { MatchPrompt } from "@/components/content-navigation";
@@ -94,15 +94,6 @@ function Contact() {
       </div>
       <div className="site-frame contact-match">
         <MatchPrompt />
-        <p>
-          <a className="p-link" href="/accessibility">
-            הצהרת נגישות
-          </a>{" "}
-          ·{" "}
-          <a className="p-link" href="/privacy">
-            מדיניות פרטיות
-          </a>
-        </p>
       </div>
     </>
   );

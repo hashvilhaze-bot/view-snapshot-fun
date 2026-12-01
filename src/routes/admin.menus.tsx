@@ -9,7 +9,7 @@ import {
   type Menus,
   validMenuUrl,
 } from "@/lib/site-controls";
-import { defaultHeader, defaultFooter } from "@/lib/site-menus";
+import { defaultHeader, defaultFooter, footerNavigation } from "@/lib/site-menus";
 import { MenuPagePicker } from "@/components/admin/menu-page-picker";
 import { startMenuDrag } from "@/components/admin/menu-drag";
 import {
@@ -23,7 +23,14 @@ import { publishedCatalog } from "@/lib/published-catalog";
 import type { PublicConfig } from "@/lib/cms";
 
 export const Route = createFileRoute("/admin/menus")({ component: MenusPage });
+const editorSchema = navSchema.transform((v) =>
+  v.footer ? { ...v, footer: footerNavigation(v.footer) } : v,
+);
 function menuError(v: Menus) {
+  if (v.footer?.some((link) => link.href.includes("#")))
+    return "לניווט בפוטר בחרו כתובת של עמוד שלם.";
+  if (v.footer?.some((link) => ["/accessibility", "/privacy"].includes(link.href)))
+    return "הקישורים להצהרת הנגישות ולמדיניות הפרטיות כבר מוצגים בתחתית הפוטר.";
   for (const items of [v.header, v.footer])
     for (const item of items ?? []) {
       if (!item.label.trim()) return "כתבו שם לכל פריט בתפריט.";
@@ -41,7 +48,7 @@ function MenusPage() {
       title="תפריטים"
       intro="בחרו איזה תפריט לערוך. הניווט הראשי משותף למחשב ולנייד. השינויים נכנסים לתוקף בלחיצה על שמירה."
       section="site_menus"
-      schema={navSchema}
+      schema={editorSchema}
       validate={menuError}
       button="שמירת התפריטים"
     >
@@ -92,7 +99,7 @@ function MenuEditor({
         </button>
       </div>
       <section key={tab} className="control-card" data-menu-tree>
-        <h3>{tab === "header" ? "הניווט בראש האתר" : "קישורי ״מכאן ממשיכים״ בפוטר"}</h3>
+        <h3>{tab === "header" ? "הניווט בראש האתר" : "קישורי ״ניווט ומידע״ בפוטר"}</h3>
         <MenuPagePicker
           cms={cms}
           items={items}

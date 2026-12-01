@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import heroHimalaya from "@/assets/hero-himalaya.jpg";
 import ohadPhotoAsset from "@/assets/ohad-coffee-portrait.jpg.asset.json";
 import { ContactCtas } from "@/components/renewed/contact-ctas";
+import { ManagedForm } from "@/components/managed-form";
+import { defaultForm } from "@/lib/page-presentation";
 import { galleries } from "@/lib/galleries";
 import { whatsappHref } from "@/lib/leads";
 import { publishedCatalog } from "@/lib/published-catalog";
@@ -84,7 +86,9 @@ const STEPS: [string, string][] = [
 ];
 
 function Home() {
-  const { treks, experiences } = publishedCatalog(Route.useRouteContext().cms);
+  const { cms, item } = Route.useRouteContext();
+  const { treks, experiences } = publishedCatalog(cms);
+  const contactForm = item?.doc.presentation?.form ?? defaultForm(true);
   const mountainRoute = treks.find((t) => t.sourceSlug === "manaslu-circuit"),
     city = experiences.find((e) => e.sourceSlug === "kathmandu"),
     lakeside = experiences.find((e) => e.sourceSlug === "pokhara");
@@ -427,26 +431,25 @@ function Home() {
       </section>
 
       {/* CLOSING */}
-      <section className="p-band p-on-photo relative overflow-hidden">
+      <section className="p-band home-contact relative overflow-hidden">
         <img
           src={heroHimalaya}
           alt=""
           aria-hidden
           className="absolute inset-0 h-full w-full object-cover opacity-20"
         />
-        <div className="p-wrap relative py-16 text-center md:py-24">
-          <p className="p-kicker">הצעד הראשון בתכנון</p>
-          <h2 className="p-h2 mt-3">
-            מה הייתם רוצים
-            <br />
-            לפגוש בנפאל?
-          </h2>
-          <p className="p-muted mx-auto mt-4 max-w-[44ch]">
-            ספרו לי מי נוסע, מתי ומה חשוב לכם. משם נתחיל לבנות את הטיול שלכם.
-          </p>
-          <div className="mt-8 flex justify-center">
-            <ContactCtas />
+        <div className="p-wrap home-contact-grid relative">
+          <div className="home-contact-copy p-on-photo">
+            <p className="p-kicker">הצעד הראשון בתכנון</p>
+            <h2 className="p-h2 mt-3">מה הייתם רוצים לפגוש בנפאל?</h2>
+            <p className="p-muted mt-4">
+              ספרו לי מי נוסע, מתי ומה חשוב לכם. משם נתחיל לבנות את הטיול שלכם.
+            </p>
+            <div className="mt-8">
+              <ContactCtas />
+            </div>
           </div>
+          <ManagedForm config={contactForm} sitekey={cms.integrations.turnstile || ""} />
         </div>
       </section>
     </>

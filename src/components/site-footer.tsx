@@ -1,81 +1,97 @@
-import { Link, useRouteContext } from "@tanstack/react-router";
+import { useRouteContext } from "@tanstack/react-router";
 import logo from "@/assets/hashvil-haze-logo.png.asset.json";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/leads";
 import { publishedCatalog } from "@/lib/published-catalog";
 import { ContactCtas } from "./renewed/contact-ctas";
 import { PhotoCredits } from "./renewed/photo-credits";
-import { defaultFooter } from "@/lib/site-menus";
-import { siteName } from "@/lib/site-controls";
+import { footerNavigation } from "@/lib/site-menus";
+import { siteName, type MenuLink } from "@/lib/site-controls";
+
+const designerMessage = "היי, הגעתי דרך האתר השביל הזה ואשמח לדבר על עיצוב ובניית אתר";
+function FooterGroup({ title, links }: { title: string; links: (MenuLink & { type?: string })[] }) {
+  if (!links.length) return null;
+  return (
+    <nav aria-label={title}>
+      <h2 className="p-h3">{title}</h2>
+      <ul className="p-footer-links">
+        {links.map((link) => (
+          <li key={link.href}>
+            <a href={link.href}>
+              {link.type && <small>{link.type}</small>}
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 export function SiteFooter({ trek }: { trek?: string }) {
   const { cms } = useRouteContext({ from: "__root__" });
-  const { treks } = publishedCatalog(cms),
-    brand = cms.controls?.site_brand;
-  const links = cms.controls?.site_menus?.footer ?? defaultFooter;
+  const { treks, articles, destinations } = publishedCatalog(cms);
+  const brand = cms.controls?.site_brand;
+  const recent = cms.recentContent ?? [
+    ...articles
+      .slice(0, 2)
+      .map((a) => ({ kind: "article", title: a.title, path: "/knowledge/" + a.slug })),
+    ...treks.slice(0, 2).map((t) => ({ kind: "trek", title: t.name, path: "/treks/" + t.slug })),
+  ];
   return (
     <footer className="p-band p-footer">
-      <div className="p-wrap py-12">
-        <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_1fr]">
-          <div>
-            <Link to="/">
-              <span className="p-footer-logo">
-                <img
-                  src={brand?.logo || logo.url}
-                  alt={brand?.name || siteName}
-                  width={180}
-                  height={80}
-                />
-              </span>
-            </Link>
-            <p className="p-muted mt-5 max-w-[34ch]">
+      <div className="p-wrap footer-inner">
+        <div className="footer-columns">
+          <div className="footer-brand">
+            <a href="/" className="p-footer-logo">
+              <img
+                src={brand?.logo || logo.url}
+                alt={brand?.name || siteName}
+                width={180}
+                height={80}
+              />
+            </a>
+            <p className="p-muted">
               {brand?.description || "תכנון טיול אישי בנפאל, הכנה בארץ וקשר עם אוהד עד החזרה."}
             </p>
-            <div className="p-on-photo mt-6">
+            <div className="p-on-photo">
               <ContactCtas {...(trek ? { trek } : {})} />
             </div>
-          </div>
-          <nav aria-label="ניווט תחתון">
-            <h2 className="p-h3">מכאן ממשיכים</h2>
-            <ul className="p-footer-links">
-              {links.map((link, i) => (
-                <li key={i}>
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              ))}
-            </ul>
-            <Link to="/privacy" className="p-link">
-              מדיניות פרטיות
-            </Link>
-            {!links.some((l) => l.href === "/accessibility") && (
-              <p>
-                <a className="p-link" href="/accessibility">
-                  הצהרת נגישות
-                </a>
-              </p>
-            )}
-            <h2 className="p-h3 mt-5">שומרים על קשר</h2>
-            <p className="mt-3">
-              <a href={`tel:${CONTACT_PHONE.replace(/-/g, "")}`}>
+            <div className="footer-contact">
+              <a href={"tel:" + CONTACT_PHONE.replace(/-/g, "")}>
                 <bdi>{CONTACT_PHONE}</bdi>
               </a>
-            </p>
-            <p>
-              <a href={`mailto:${CONTACT_EMAIL}`}>
+              <a href={"mailto:" + CONTACT_EMAIL}>
                 <bdi>{CONTACT_EMAIL}</bdi>
               </a>
-            </p>
-          </nav>
-          <nav aria-label="טרקים">
-            <h2 className="p-h3">רעיונות להליכה</h2>
-            <ul data-site-list="trek" className="p-footer-links">
-              {treks.map((t) => (
-                <li key={t.slug} data-site-key={t.sourceSlug} data-site-card="trek-link">
-                  <Link to="/treks/$slug" params={{ slug: t.slug }}>
-                    {t.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+            </div>
+          </div>
+          <FooterGroup
+            title="ניווט ומידע"
+            links={footerNavigation(cms.controls?.site_menus?.footer)}
+          />
+          <FooterGroup
+            title="יעדים"
+            links={destinations.map((d) => ({ href: d.to, label: d.name }))}
+          />
+          <FooterGroup
+            title="חדש באתר"
+            links={recent.map((r) => ({
+              href: r.path,
+              label: r.title,
+              type: r.kind === "article" ? "מאמר" : "טרק",
+            }))}
+          />
+        </div>
+        <div className="footer-base">
+          <div className="footer-policies">
+            <a href="/accessibility">הצהרת נגישות</a>
+            <a href="/privacy">מדיניות פרטיות</a>
+          </div>
+          <a
+            className="footer-credit"
+            href={"https://wa.me/972526755873?text=" + encodeURIComponent(designerMessage)}
+          >
+            עיצוב ובניית האתר · ירדן לזר
+          </a>
         </div>
         <PhotoCredits />
       </div>

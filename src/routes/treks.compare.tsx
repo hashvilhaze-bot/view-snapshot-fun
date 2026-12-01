@@ -10,6 +10,8 @@ import { publishedCatalog, type PublicTrek as Trek } from "@/lib/published-catal
 import { saveTripContext } from "@/lib/trip-context";
 
 export const Route = createFileRoute("/treks/compare")({
+  validateSearch: (search): { trek?: string } =>
+    typeof search["trek"] === "string" ? { trek: search["trek"] } : {},
   component: ComparePage,
   head: ({ match }) => ({
     ...managedMeta(
@@ -62,7 +64,10 @@ function ComparePage() {
 function useNativePage() {
   const { treks } = publishedCatalog(Route.useRouteContext().cms);
   const navigate = useNavigate();
-  const [picked, setPicked] = useState<string[]>([]);
+  const { trek } = Route.useSearch();
+  const [picked, setPicked] = useState<string[]>(() =>
+    trek && treks.some((t) => t.slug === trek) ? [trek] : [],
+  );
 
   const toggle = (slug: string) =>
     setPicked((cur) =>
@@ -102,9 +107,7 @@ function useNativePage() {
                 aria-pressed={on}
                 onClick={() => toggle(t.slug)}
                 className={`rounded-xl px-4 py-2.5 text-[0.84375rem] font-medium ring-1 transition-colors ${
-                  on
-                    ? "bg-saffron text-white ring-saffron"
-                    : "bg-parchment text-ink/80 ring-ink/10"
+                  on ? "bg-saffron text-white ring-saffron" : "bg-parchment text-ink/80 ring-ink/10"
                 }`}
               >
                 {on && <span className="me-1.5">✓</span>}

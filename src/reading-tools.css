@@ -27,7 +27,7 @@
   width: 24px;
   height: 24px;
 }
-.reading-launch[data-away-from-focus]:not(:focus) {
+:is(.reading-launch, .wa-launch)[data-away-from-focus]:not(:focus) {
   opacity: 0;
   pointer-events: none;
 }
@@ -37,7 +37,7 @@
   inset-inline-end: max(0.7rem, env(safe-area-inset-left));
   inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
   margin: 0;
-  inline-size: min(21rem, calc(100% - 1.4rem));
+  inline-size: min(23rem, calc(100% - 1.4rem));
   max-block-size: calc(100dvh - 1.5rem);
   overflow: auto;
   overscroll-behavior: contain;
@@ -51,6 +51,51 @@
 }
 .reading-panel::backdrop {
   background: rgb(14 31 43 / 40%);
+}
+.wa-launch {
+  position: fixed;
+  inset-inline-start: max(0.75rem, env(safe-area-inset-right));
+  inset-block-end: max(3.5rem, calc(env(safe-area-inset-bottom) + 3rem));
+  transform: translateY(var(--reading-shift, 0px));
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  inline-size: max(48px, 2.8rem);
+  block-size: max(48px, 2.8rem);
+  border: 2px solid white;
+  border-radius: 50%;
+  color: white;
+  background: #176249;
+  box-shadow: 0 0.15rem 0.8rem #132d4029;
+}
+.wa-launch svg {
+  inline-size: 58%;
+  block-size: 58%;
+}
+.site-public .wa-launch:focus-visible {
+  outline: 3px solid #132d40;
+}
+@keyframes wa-halo {
+  from {
+    box-shadow: 0 0 0 0 #17624970;
+  }
+  to {
+    box-shadow: 0 0 0 0.55rem transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reading-motion]) .wa-launch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: wa-halo 1.5s ease-out 1s 2;
+  }
+}
+.site-public:has(.cms-consent) .wa-launch {
+  inset-block-end: auto;
+  inset-block-start: 30%;
 }
 .reading-head,
 .reading-body,
@@ -115,6 +160,98 @@
 .reading-body p {
   margin-block: 0.45rem 0.8rem;
   font-size: 0.88rem;
+}
+.reading-head h2,
+.reading-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.reading-head h2 svg,
+.reading-label svg {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+}
+.reading-body {
+  background: #f2f5f3;
+}
+.reading-body .reading-size {
+  border: 0;
+  padding-block: 0.3rem 0.85rem;
+}
+.reading-size select {
+  background: #fff;
+}
+.reading-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.reading-body .reading-tile {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 0.4rem;
+  min-block-size: 5.4rem;
+  padding: 0.65rem 0.3rem;
+  border: 1px solid #9baaa9;
+  border-radius: 0.65rem;
+  background: white;
+  font-weight: 600;
+}
+.reading-symbol {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25em;
+  block-size: 2.25em;
+  border-radius: 50%;
+  background: #eaf1ee;
+  color: #244c42;
+}
+.reading-symbol svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.reading-body .reading-tile input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.reading-tile .reading-selected {
+  display: none;
+  position: absolute;
+  inset-block-start: 0.35em;
+  inset-inline-end: 0.35em;
+  width: 1em;
+  height: 1em;
+}
+.reading-tile:has(:checked) .reading-selected {
+  display: block;
+}
+.reading-body .reading-tile:has(:checked) {
+  border-color: #235c48;
+  box-shadow: inset 0 0 0 1px #235c48;
+  background: #e4f0e9;
+}
+.reading-tile:has(:focus-visible) {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.reading-actions button {
+  gap: 0.45em;
+}
+.reading-actions button svg {
+  width: 1em;
+  height: 1em;
+}
+html[data-reading-size]:not([data-measure-headings]) .site-public :is(h1, h2, h3, h4, h5, h6) {
+  font-size: var(--reading-heading-size) !important;
+  overflow-wrap: anywhere;
 }
 .reading-actions {
   display: flex;

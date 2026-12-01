@@ -2,6 +2,7 @@ import { formattedLines } from "@/lib/inline-text";
 import { FormattedText } from "@/components/formatted-text";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ContactCtas } from "@/components/renewed/contact-ctas";
+import { TrekComparePrompt } from "@/components/trek-compare-prompt";
 import { treks } from "@/lib/content";
 import { publishedCatalog } from "@/lib/published-catalog";
 import { galleries } from "@/lib/galleries";
@@ -182,6 +183,7 @@ function TrekPage() {
             </div>
           ))}
         </dl>
+        <TrekComparePrompt slug={trek.slug} />
       </section>
 
       <section className="p-section">

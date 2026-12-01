@@ -6,6 +6,7 @@ import { publishedCatalog } from "@/lib/published-catalog";
 import { collectionData } from "@/lib/navigation-meta";
 import { managedMeta } from "@/lib/public-meta";
 import { galleries } from "@/lib/galleries";
+import { TrekComparePrompt } from "@/components/trek-compare-prompt";
 
 export const Route = createFileRoute("/treks/")({
   component: TreksPage,
@@ -40,17 +41,7 @@ function TreksPage() {
       />
 
       <Section size="xwide" className="!pt-6 !pb-2">
-        <div className="rounded-2xl border-e-4 border-saffron bg-parchment/70 px-5 py-4">
-          <p className="text-[0.9375rem] leading-relaxed text-ink/80">
-            כאן אפשר לבחור נקודת מוצא לטיול. אפשר להוסיף לילה בכפר, להקדיש יום לתצפית או לשלב כמה
-            ימים לצד האגם בפוקרה. את הדרך נבנה יחד לפי מי שנוסע.
-          </p>
-          <p className="mt-3">
-            <Link to="/treks/compare" className="text-[0.84375rem] font-semibold text-saffron">
-              להשוות בין מסלולים זה לצד זה ←
-            </Link>
-          </p>
-        </div>
+        <TrekComparePrompt />
       </Section>
 
       <Section
@@ -58,6 +49,10 @@ function TreksPage() {
         title={treks.length === 9 ? "תשעה טרקים בנפאל" : "טרקים בנפאל"}
         className="!pt-4 !pb-4"
       >
+        <p className="mb-5 max-w-prose">
+          כאן אפשר לבחור נקודת מוצא לטיול. אפשר להוסיף לילה בכפר, להקדיש יום לתצפית או לשלב כמה ימים
+          לצד האגם בפוקרה. את הדרך נבנה יחד לפי מי שנוסע.
+        </p>
         <div data-site-list="trek" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {treks.map((t) => {
             const photo = galleries[t.sourceSlug]?.[0];

@@ -29,9 +29,15 @@ export const defaultFooter: MenuLink[] = [
   { label: "שאלון הכוונה לטיול", href: "/match" },
   { label: "צור קשר", href: "/contact" },
   { label: "חוויות בנפאל", href: "/experiences" },
-  { label: "הצהרת נגישות", href: "/accessibility" },
-  { label: "לגלות את נפאל", href: "/#nepal" },
-  { label: "מי אנחנו", href: "/#about" },
-  { label: "איך זה עובד", href: "/#process" },
-  { label: "שאלות לפני הדרך", href: "/#faq" },
+  { label: "מי אנחנו", href: "/about" },
 ];
+// Legal pages have a permanent place in the footer. Migrate the old About anchor to its page.
+export function footerNavigation(links: MenuLink[] = defaultFooter) {
+  const seen = new Set<string>(["/privacy", "/accessibility"]);
+  return links.flatMap((link) => {
+    const href = link.href === "/#about" ? "/about" : link.href;
+    if (href.includes("#") || seen.has(href)) return [];
+    seen.add(href);
+    return [href === link.href ? link : { ...link, href }];
+  });
+}

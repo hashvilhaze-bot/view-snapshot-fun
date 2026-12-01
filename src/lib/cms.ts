@@ -107,6 +107,9 @@ export const settingsSchema = z.object({
 });
 export const pageSettingsSchema = z.object({ config: seoSchema, version: z.number() });
 export const publicSchema = z.object({
+  recentContent: z
+    .array(z.object({ kind: z.enum(["article", "trek"]), path: z.string(), title: z.string() }))
+    .optional(),
   controls: controlsSchema.optional(),
   library: z
     .record(

@@ -262,7 +262,7 @@ export function PageParts({
   const photo = s.cover === undefined ? inventory.cover : s.cover,
     gallery = s.gallery ?? inventory.gallery,
     faq = s.faq ?? inventory.faq;
-  const form = s.form ?? defaultForm(doc.path === "/contact"),
+  const form = s.form ?? defaultForm(doc.path === "/contact" || doc.path === "/"),
     formChange = (v: Partial<FormSettings>) => patch({ form: { ...form, ...v } });
   const builtIns = interfaceLabels(doc.path),
     texts = s.interfaceText ?? {};
@@ -368,7 +368,7 @@ export function PageParts({
               checked={form.enabled}
               onChange={(e) => formChange({ enabled: e.target.checked })}
             />
-            {doc.path === "/contact" ? "הצגת טופס הפנייה" : "הוספת טופס פנייה לעמוד"}
+            {doc.path === "/contact" || doc.path === "/" ? "הצגת טופס הפנייה" : "הוספת טופס פנייה לעמוד"}
           </label>
           {form.enabled && (
             <>

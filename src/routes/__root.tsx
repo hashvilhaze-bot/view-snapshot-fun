@@ -280,7 +280,7 @@ function RootComponent() {
             {appPages.has(pathname) && item?.doc.presentation && (
               <LivePageParts settings={item.doc.presentation} />
             )}
-            {pathname !== "/contact" && item?.doc.presentation?.form?.enabled && (
+            {pathname !== "/" && pathname !== "/contact" && item?.doc.presentation?.form?.enabled && (
               <section className="site-frame p-section">
                 <ManagedForm
                   config={item.doc.presentation.form}

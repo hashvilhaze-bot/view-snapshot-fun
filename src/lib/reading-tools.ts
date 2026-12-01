@@ -165,29 +165,33 @@ export function bindReadingTools(root: HTMLElement) {
   function placeLauncher() {
     frame = 0;
     if (panel.open) return;
+    const obstacles = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        'a[href],button,input,textarea,select,label,summary,iframe,[role="button"],.cms-consent',
+      ),
+    )
+      .filter((el) => !root.contains(el) && !el.closest("[hidden],dialog:not([open])"))
+      .flatMap((el) => Array.from(el.getClientRects()))
+      .filter((r) => r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0)
+      .sort((a, b) => b.bottom - a.bottom);
     for (const floating of launchers) {
       const box = floating.getBoundingClientRect();
       const shift = shifts.get(floating) ?? 0;
       const baseTop = box.top + shift;
-      const targets =
-        'a[href],button,input,textarea,select,label,summary,iframe,[role="button"],.cms-consent';
-      for (const next of [0, 1, 2, 3, 4].map((step) => step * (box.height + 8))) {
-        const top = baseTop - next;
-        if (top < 4) break;
-        const blocked = [1, box.width / 2, box.width - 1].some((dx) =>
-          [1, box.height / 2, box.height - 1].some((dy) =>
-            document
-              .elementsFromPoint(box.left + dx, top + dy)
-              .some((el) => !floating.contains(el) && el.closest(targets)),
-          ),
-        );
-        if (!blocked) {
-          if (next !== shift) {
-            shifts.set(floating, next);
-            floating.style.setProperty("--reading-shift", -next + "px");
-          }
-          break;
-        }
+      let top = baseTop;
+      for (const r of obstacles) {
+        if (
+          r.left < box.right &&
+          r.right > box.left &&
+          r.top < top + box.height + 3 &&
+          r.bottom > top - 3
+        )
+          top = r.top - box.height - 6;
+      }
+      const next = top >= 4 ? baseTop - top : 0;
+      if (next !== shift) {
+        shifts.set(floating, next);
+        floating.style.setProperty("--reading-shift", -next + "px");
       }
     }
     protectFocus();

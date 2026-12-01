@@ -1,7 +1,7 @@
 :root:has(.site-public) {
   font-size: var(--site-root-size);
 }
-.footer-inner { padding-block:var(--site-section) 2.5rem; }
+.footer-inner { padding-block:var(--site-section) max(6.8rem,calc(env(safe-area-inset-bottom) + 6rem)); }
 .footer-columns { display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) minmax(0,.65fr) minmax(0,1.1fr);gap:clamp(1.5rem,3.5vw,4rem); }
 .footer-columns > *, .home-contact-grid > * {min-width:0;}
 .footer-brand {display:grid;align-content:start;justify-items:start;gap:1rem;}

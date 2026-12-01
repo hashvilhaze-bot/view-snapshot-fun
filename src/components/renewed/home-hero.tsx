@@ -2,6 +2,7 @@ import { FormattedText } from "../formatted-text";
 import type { RichSpan } from "@/lib/inline-text";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
+import { watchReducedMotion } from "@/lib/reading-tools";
 import { ContactCtas } from "./contact-ctas";
 import { heroPhotos } from "@/lib/home-hero-photos";
 import { DEFAULT_HOME, type HomeContent } from "@/lib/home-content";
@@ -48,18 +49,12 @@ export function HomeHero({
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      setReduced(media.matches);
-      if (media.matches) setPaused(true);
-    };
+    const stop = watchReducedMotion(setReduced);
     const visibility = () => setHidden(document.hidden);
-    update();
     visibility();
-    media.addEventListener("change", update);
     document.addEventListener("visibilitychange", visibility);
     return () => {
-      media.removeEventListener("change", update);
+      stop();
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);

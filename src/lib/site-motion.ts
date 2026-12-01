@@ -1,6 +1,20 @@
+import { watchReducedMotion } from "./reading-tools";
+
 export function mountSiteMotion() {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (reduced.matches) return;
+  let dispose: (() => void) | undefined;
+  const stop = watchReducedMotion((reduced) => {
+    if (reduced) {
+      dispose?.();
+      dispose = undefined;
+    } else dispose ??= animatePage();
+  });
+  return () => {
+    stop();
+    dispose?.();
+  };
+}
+
+function animatePage() {
   let cancelled = false;
   let cleanup: (() => void) | undefined;
   Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
@@ -97,15 +111,6 @@ export function mountSiteMotion() {
       });
       ScrollTrigger.refresh();
       cleanup = () => ctx.revert();
-      const stop = () => {
-        if (reduced.matches) ctx.revert();
-      };
-      reduced.addEventListener("change", stop);
-      const oldCleanup = cleanup;
-      cleanup = () => {
-        reduced.removeEventListener("change", stop);
-        oldCleanup();
-      };
     },
   );
   return () => {

@@ -1,4 +1,5 @@
 import { navigation } from "./public-navigation";
+import { bindReadingTools, watchReducedMotion } from "./reading-tools";
 import { mountSiteMotion } from "./site-motion";
 import { observePage } from "./form-attribution";
 import { saveTripContext } from "./trip-context";
@@ -9,21 +10,21 @@ function slides(root: HTMLElement) {
   const photos = all<HTMLImageElement>(root, ".p-hero-image"),
     picks = all<HTMLButtonElement>(root, ".p-slide-pick"),
     play = root.querySelector<HTMLButtonElement>(".p-slide-play")!;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let reduced = false;
   let active = 0,
     paused = false,
     serial = 0,
     timer = 0;
   function update() {
     clearInterval(timer);
-    play.hidden = reduced.matches;
-    play.style.display = reduced.matches ? "none" : "";
+    play.hidden = reduced;
+    play.style.display = reduced ? "none" : "";
     const label = paused ? "המשך הצגת התמונות" : "עצירת החלפת התמונות";
     play.setAttribute("aria-label", label);
     play.title = label;
     const svg = play.querySelector("svg");
     if (svg) svg.innerHTML = paused ? '<path d="m6 3 15 9-15 9z"/>' : '<path d="M8 4v16M16 4v16"/>';
-    if (!paused && !reduced.matches && !document.hidden)
+    if (!paused && !reduced && !document.hidden)
       timer = window.setInterval(() => void choose((active + 1) % photos.length, false), 6000);
   }
   async function choose(i: number, manual: boolean) {
@@ -48,7 +49,11 @@ function slides(root: HTMLElement) {
     paused = !paused;
     update();
   };
-  reduced.addEventListener("change", update);
+  watchReducedMotion((value) => {
+    reduced = value;
+    if (value) serial++;
+    update();
+  });
   document.addEventListener("visibilitychange", update);
   update();
 }
@@ -154,6 +159,7 @@ document.addEventListener("click", (e) => {
   dialog.showModal();
   dialog.querySelector<HTMLElement>("[data-close-popup]")?.focus();
 });
+all(document, "[data-reading-tools]").forEach(bindReadingTools);
 navigation();
 if (document.querySelector("[data-managed-form]"))
   void import("./public-form").then((m) => m.bindPageForms());

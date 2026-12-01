@@ -2,6 +2,7 @@ import { loadManagedChrome } from "@/lib/visual-chrome";
 import { redirectTarget, siteName } from "@/lib/site-controls";
 import { appPages } from "@/lib/public-address";
 import { ManagedHeader } from "@/components/managed-header";
+import { AccessibilityTools } from "@/components/accessibility-tools";
 import { ManagedForm } from "@/components/managed-form";
 import { TechnicalPage } from "@/components/technical-page";
 import { SelectedRelated } from "@/components/selected-related";
@@ -226,6 +227,7 @@ function RootComponent() {
             <a href="#main-content" className="site-skip">
               דילוג לתוכן העמוד
             </a>
+            {!isAdmin && <AccessibilityTools />}
             {isAdmin ? (
               <header className="admin-bar">
                 <div className="site-frame">

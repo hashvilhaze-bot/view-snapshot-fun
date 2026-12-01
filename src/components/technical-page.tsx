@@ -36,6 +36,20 @@ export function TechnicalPage({
         }
       />
       <LibrarySections sections={doc?.sections ?? base.sections} />
+      {path === "/accessibility" && (
+        <section className="site-frame site-reading inner-section">
+          <h2 className="p-h2">איך להתאים את התצוגה</h2>
+          <p>
+            כפתור ״נגישות״ פותח סרגל שבו אפשר להגדיל את הכתב, לרווח את הטקסט, להגביר את הניגודיות
+            בזמן הקריאה, לסמן קישורים בקו ולהפחית תנועה. אפשר להגיע לכפתור גם בעזרת מקש Tab. מקש
+            Escape סוגר את הסרגל ומחזיר את המיקוד לכפתור.
+          </p>
+          <p>
+            הבחירות נשמרות בדפדפן כששמירה מקומית זמינה. ״איפוס ההתאמות״ מחזיר את תצוגת האתר לברירת
+            המחדל. אפשר להשתמש בהגדלה של הדפדפן בכל עת, והאתר מכבד את הגדרת הפחתת התנועה של המכשיר.
+          </p>
+        </section>
+      )}
       {!missing && (
         <section className="site-frame site-reading inner-section">
           <h2 className="p-h2">

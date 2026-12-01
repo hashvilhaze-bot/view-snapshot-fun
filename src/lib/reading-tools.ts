@@ -142,12 +142,53 @@ export function bindReadingTools(root: HTMLElement) {
     );
   }
   document.addEventListener("focusin", protectFocus, events);
-  window.addEventListener("resize", protectFocus, events);
-  window.addEventListener("scroll", protectFocus, { ...events, passive: true });
   apply();
   launch.hidden = false;
+  // Check the actual hit targets, including controls added by the hosting platform.
+  // Prefer the lower corner and move only when that position covers another action.
+  let shift = 0;
+  let frame = 0;
+  function placeLauncher() {
+    frame = 0;
+    if (panel.open) return;
+    const box = launch.getBoundingClientRect();
+    const baseTop = box.top + shift;
+    const targets =
+      'a[href],button,input,textarea,select,label,summary,iframe,[role="button"],.cms-consent';
+    for (const next of [0, 1, 2, 3, 4].map((step) => step * (box.height + 8))) {
+      const top = baseTop - next;
+      if (top < 4) break;
+      const blocked = [1, box.width / 2, box.width - 1].some((dx) =>
+        [1, box.height / 2, box.height - 1].some((dy) =>
+          document
+            .elementsFromPoint(box.left + dx, top + dy)
+            .some((el) => !root.contains(el) && el.closest(targets)),
+        ),
+      );
+      if (!blocked) {
+        if (next !== shift) {
+          shift = next;
+          launch.style.setProperty("--reading-shift", -shift + "px");
+        }
+        break;
+      }
+    }
+    protectFocus();
+  }
+  function schedulePlacement() {
+    if (!frame) frame = requestAnimationFrame(placeLauncher);
+  }
+  const layout = new ResizeObserver(schedulePlacement);
+  layout.observe(document.body);
+  window.addEventListener("scroll", schedulePlacement, { ...events, passive: true });
+  window.addEventListener("resize", schedulePlacement, events);
+  document.addEventListener("toggle", schedulePlacement, { ...events, capture: true });
+  panel.addEventListener("close", schedulePlacement, events);
+  placeLauncher();
   return () => {
     controller.abort();
+    layout.disconnect();
+    cancelAnimationFrame(frame);
     if (panel.open) panel.close();
     launch.hidden = true;
     options = defaults();

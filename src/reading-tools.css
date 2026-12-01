@@ -3,6 +3,7 @@
   display: none;
 }
 .reading-launch {
+  transform: translateY(var(--reading-shift, 0px));
   position: fixed;
   z-index: 45;
   inset-inline-end: max(0.65rem, env(safe-area-inset-left));

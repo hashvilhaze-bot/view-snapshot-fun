@@ -368,7 +368,9 @@ export function PageParts({
               checked={form.enabled}
               onChange={(e) => formChange({ enabled: e.target.checked })}
             />
-            {doc.path === "/contact" || doc.path === "/" ? "הצגת טופס הפנייה" : "הוספת טופס פנייה לעמוד"}
+            {doc.path === "/contact" || doc.path === "/"
+              ? "הצגת טופס הפנייה"
+              : "הוספת טופס פנייה לעמוד"}
           </label>
           {form.enabled && (
             <>

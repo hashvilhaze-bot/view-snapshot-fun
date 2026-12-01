@@ -280,14 +280,16 @@ function RootComponent() {
             {appPages.has(pathname) && item?.doc.presentation && (
               <LivePageParts settings={item.doc.presentation} />
             )}
-            {pathname !== "/" && pathname !== "/contact" && item?.doc.presentation?.form?.enabled && (
-              <section className="site-frame p-section">
-                <ManagedForm
-                  config={item.doc.presentation.form}
-                  sitekey={cms.integrations.turnstile || ""}
-                />
-              </section>
-            )}
+            {pathname !== "/" &&
+              pathname !== "/contact" &&
+              item?.doc.presentation?.form?.enabled && (
+                <section className="site-frame p-section">
+                  <ManagedForm
+                    config={item.doc.presentation.form}
+                    sitekey={cms.integrations.turnstile || ""}
+                  />
+                </section>
+              )}
           </main>
         )}
         {!isPilot && !isAdmin && cms && (

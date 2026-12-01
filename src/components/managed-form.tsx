@@ -3,16 +3,19 @@ import { useLeadSubmission } from "@/lib/leads";
 import { VerificationWidget } from "./verification-widget";
 import { PrivacyConsent } from "./contact-fields";
 import { contactPayload } from "@/lib/contact-payload";
-import { type FormSettings } from "@/lib/page-presentation";
+import { normalizeForm, type FormSettings } from "@/lib/page-presentation";
 export function ManagedForm({
-  config,
+  config: storedConfig,
+  compact = false,
   sitekey = "",
   contact = false,
 }: {
   config: FormSettings;
+  compact?: boolean;
   sitekey?: string;
   contact?: boolean;
 }) {
+  const config = normalizeForm(storedConfig);
   const { submitLead, attempt } = useLeadSubmission("contact"),
     [state, set] = useState("idle"),
     [ready, enable] = useState(false);
@@ -24,7 +27,7 @@ export function ManagedForm({
   if (!config.enabled) return null;
   return (
     <div
-      data-managed-form={JSON.stringify(config)}
+      data-managed-form={JSON.stringify(storedConfig)}
       data-sitekey={sitekey}
       data-contact={contact ? "yes" : "no"}
       data-content-control="form"
@@ -55,14 +58,14 @@ export function ManagedForm({
         >
           <fieldset disabled={!ready || state === "sending"}>
             {config.fields.map((f) => (
-              <label key={f.key}>
+              <label key={f.key} data-field={f.key}>
                 {f.label}
                 {f.type === "textarea" ? (
                   <textarea
                     name={f.key}
                     required={f.required}
                     placeholder={f.placeholder}
-                    rows={4}
+                    rows={compact && f.key === "note" ? 1 : 4}
                     maxLength={3000}
                   />
                 ) : f.type === "select" ? (

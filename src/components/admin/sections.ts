@@ -5,6 +5,12 @@ export const adminSections = [
     section: "תוכן",
     description: "תמונות, מסמכים, כיתובים וקרדיטים.",
   },
+  {
+    to: "/admin/form-actions",
+    name: "פעולות טפסים",
+    section: "ניהול",
+    description: "דף תודה, נמעני התראות, כתובת לתשובה ותוכן המייל לכל טופס.",
+  },
   { to: "/admin", name: "סקירה", section: "מערכת" },
   {
     to: "/admin/guide",

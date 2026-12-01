@@ -156,51 +156,10 @@ export function bindReadingTools(root: HTMLElement) {
     }
   }
   document.addEventListener("focusin", protectFocus, events);
+  window.addEventListener("scroll", protectFocus, { ...events, passive: true });
+  window.addEventListener("resize", protectFocus, events);
   apply();
   launch.hidden = false;
-  // Check the actual hit targets, including controls added by the hosting platform.
-  // Prefer the lower corner and move only when that position covers another action.
-  const shifts = new Map<HTMLElement, number>();
-  let frame = 0;
-  function placeLauncher() {
-    frame = 0;
-    if (panel.open) return;
-    const obstacles = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        'a[href],button,input,textarea,select,label,summary,iframe,[role="button"],.cms-consent',
-      ),
-    )
-      .filter((el) => !root.contains(el) && !el.closest("[hidden],dialog:not([open])"))
-      .flatMap((el) => Array.from(el.getClientRects()))
-      .filter((r) => r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0)
-      .sort((a, b) => b.bottom - a.bottom);
-    for (const floating of launchers) {
-      const box = floating.getBoundingClientRect();
-      const shift = shifts.get(floating) ?? 0;
-      const baseTop = box.top + shift;
-      let top = baseTop;
-      for (const r of obstacles) {
-        if (
-          r.left < box.right &&
-          r.right > box.left &&
-          r.top < top + box.height + 3 &&
-          r.bottom > top - 3
-        )
-          top = r.top - box.height - 6;
-      }
-      const next = top >= 4 ? baseTop - top : 0;
-      if (next !== shift) {
-        shifts.set(floating, next);
-        floating.style.setProperty("--reading-shift", -next + "px");
-      }
-    }
-    protectFocus();
-  }
-  function schedulePlacement() {
-    if (!frame) frame = requestAnimationFrame(placeLauncher);
-  }
-  const layout = new ResizeObserver(schedulePlacement);
-  layout.observe(document.body);
   const headingsChanged = new MutationObserver((changes) => {
     if (
       options.size !== "normal" &&
@@ -216,16 +175,11 @@ export function bindReadingTools(root: HTMLElement) {
   });
   headingsChanged.observe(document.body, { childList: true, subtree: true });
   window.addEventListener("resize", scaleHeadings, events);
-  window.addEventListener("scroll", schedulePlacement, { ...events, passive: true });
-  window.addEventListener("resize", schedulePlacement, events);
-  document.addEventListener("toggle", schedulePlacement, { ...events, capture: true });
-  panel.addEventListener("close", schedulePlacement, events);
-  placeLauncher();
   return () => {
     controller.abort();
-    layout.disconnect();
+
     headingsChanged.disconnect();
-    cancelAnimationFrame(frame);
+
     if (panel.open) panel.close();
     launch.hidden = true;
     options = defaults();

@@ -7,6 +7,7 @@ import type { Kind, LibraryDoc } from "@/lib/library";
 import { blankMeta, type MediaAsset } from "@/lib/media-catalog";
 import {
   defaultForm,
+  normalizeForm,
   formField,
   type Presentation,
   type Inventory,
@@ -262,7 +263,9 @@ export function PageParts({
   const photo = s.cover === undefined ? inventory.cover : s.cover,
     gallery = s.gallery ?? inventory.gallery,
     faq = s.faq ?? inventory.faq;
-  const form = s.form ?? defaultForm(doc.path === "/contact" || doc.path === "/"),
+  const form = normalizeForm(
+      s.form ?? defaultForm(doc.path === "/contact" || doc.path === "/", doc.path === "/"),
+    ),
     formChange = (v: Partial<FormSettings>) => patch({ form: { ...form, ...v } });
   const builtIns = interfaceLabels(doc.path),
     texts = s.interfaceText ?? {};
@@ -385,7 +388,7 @@ export function PageParts({
                 change={(submit) => formChange({ submit })}
               />
               <Text
-                label="הודעת הצלחה"
+                label="הודעת הצלחה כשנבחרה הצגה בתוך העמוד"
                 value={form.success}
                 change={(success) => formChange({ success })}
               />
@@ -394,7 +397,7 @@ export function PageParts({
                 keyOf={(f) => f.key}
                 title={(f) => f.label || "שדה חדש"}
                 change={(fields) => formChange({ fields })}
-                remove={(f) => !["name", "phone", "note"].includes(f.key)}
+                remove={(f) => !["name", "phone", "email", "note"].includes(f.key)}
                 add={() =>
                   formField.parse({
                     key: "extra-" + crypto.randomUUID(),
@@ -405,11 +408,15 @@ export function PageParts({
                 label="הוספת שדה לטופס"
                 draw={(f, next) => (
                   <>
-                    <Text
-                      label="שם השדה"
-                      value={f.label}
-                      change={(label) => next({ ...f, label })}
-                    />
+                    {f.key === "email" ? (
+                      <strong>מייל (חובה)</strong>
+                    ) : (
+                      <Text
+                        label="שם השדה"
+                        value={f.label}
+                        change={(label) => next({ ...f, label })}
+                      />
+                    )}
                     <Text
                       label="טקסט מנחה בשדה"
                       value={f.placeholder}
@@ -426,7 +433,7 @@ export function PageParts({
                             text: "טקסט",
                             textarea: "טקסט ארוך",
                             select: "בחירה מרשימה",
-                            email: "דוא״ל",
+                            email: "מייל",
                             tel: "טלפון",
                           }).map(([v, l]) => (
                             <option key={v} value={v}>
@@ -447,7 +454,7 @@ export function PageParts({
                     <label className="ops-check">
                       <input
                         type="checkbox"
-                        disabled={["name", "phone", "note"].includes(f.key)}
+                        disabled={["name", "phone", "email", "note"].includes(f.key)}
                         checked={f.required}
                         onChange={(e) => next({ ...f, required: e.target.checked })}
                       />

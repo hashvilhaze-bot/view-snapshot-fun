@@ -517,3 +517,5 @@
 
 .content-admin .live-close { display:grid; place-items:center; min-width:44px; min-height:44px; position:absolute; inset-inline-start:.35rem; top:.35rem; }
 #live-content-preview .site-doc-preview > header { padding-inline-start:2.6rem; min-height:44px; }
+
+.form-mail-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.45rem 1rem;margin-block:.6rem;}

@@ -33,13 +33,21 @@ export async function deliverLead(
   for (let i = 0; i < 14; i++) {
     const response = await fetch("/api/submit", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Form-Receipt": "1" },
       body: JSON.stringify(args),
       signal: AbortSignal.timeout(18000),
     });
     if (!response.ok) throw Error("Submission failed");
     const data: unknown = await response.json();
-    if (data === true) return;
+    if (data === true) return "/thank-you";
+    if (
+      data &&
+      typeof data === "object" &&
+      "redirect" in data &&
+      typeof data.redirect === "string" &&
+      (data.redirect === "" || /^\/(?!\/)[a-z0-9/-]*$/.test(data.redirect))
+    )
+      return data.redirect;
     if (data !== false) throw Error("Missing submission receipt");
     await new Promise((r) => setTimeout(r, 900));
   }
@@ -58,7 +66,8 @@ export function useLeadSubmission(kind: "contact" | "quote") {
     const challenge = String(new FormData(form).get("cf-turnstile-response") ?? "");
     const send = async (): Promise<LeadResult> => {
       try {
-        await deliverLead(kind, ticket, payload, challenge);
+        const target = await deliverLead(kind, ticket, payload, challenge);
+        if (target) window.location.assign(target);
         last.current = null;
         return "sent";
       } catch {

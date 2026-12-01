@@ -10,7 +10,11 @@ export async function submitForm(request: Request) {
     return new Response(null, { status: 415, headers });
   try {
     const body = await smallJson(request, 36000);
-    return teamRpc(null, "cms_submit_lead", body);
+    return teamRpc(
+      null,
+      request.headers.get("x-form-receipt") === "1" ? "cms_form_receipt" : "cms_submit_lead",
+      body,
+    );
   } catch (e) {
     return new Response(null, { status: e instanceof RangeError ? 413 : 400, headers });
   }

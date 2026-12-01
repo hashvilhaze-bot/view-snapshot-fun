@@ -15,12 +15,12 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "התחברו עם חשבון גוגל או עם אימייל וסיסמה כדי לשמור את העדפות הטיול שלכם בהשביל הזה.",
+          "התחברו עם חשבון גוגל או עם מייל וסיסמה כדי לשמור את העדפות הטיול שלכם בהשביל הזה.",
       },
       { property: "og:title", content: "התחברות · השביל הזה" },
       {
         property: "og:description",
-        content: "התחברות עם גוגל או עם אימייל לאזור האישי של השביל הזה.",
+        content: "התחברות עם גוגל או עם מייל לאזור האישי של השביל הזה.",
       },
     ],
   }),
@@ -147,14 +147,14 @@ function AuthPage() {
                 <>
                   <div className="my-5 flex items-center gap-3 text-[0.75rem] text-ink/80">
                     <span className="h-px flex-1 bg-ink/10" />
-                    או עם אימייל
+                    או עם מייל
                     <span className="h-px flex-1 bg-ink/10" />
                   </div>
 
                   <form onSubmit={onEmailSubmit} className="space-y-4">
                     <div>
                       <label className={label} htmlFor="email">
-                        אימייל
+                        מייל
                       </label>
                       <input
                         id="email"
@@ -242,10 +242,10 @@ function AuthPage() {
 function translateAuthError(message: string) {
   const m = message.toLowerCase();
   if (m.includes("email signups are disabled") || m.includes("email_provider_disabled"))
-    return "ההתחברות עם אימייל עדיין לא הופעלה בצד השרת. בינתיים אפשר להתחבר עם גוגל.";
-  if (m.includes("invalid login credentials")) return "האימייל או הסיסמה לא נכונים.";
+    return "ההתחברות עם מייל עדיין לא הופעלה בצד השרת. בינתיים אפשר להתחבר עם גוגל.";
+  if (m.includes("invalid login credentials")) return "המייל או הסיסמה לא נכונים.";
   if (m.includes("email not confirmed")) return "צריך לאשר את מייל האימות שנשלח אליכם.";
-  if (m.includes("already registered")) return "כבר קיים חשבון עם האימייל הזה — נסו להתחבר.";
+  if (m.includes("already registered")) return "כבר קיים חשבון עם המייל הזה — נסו להתחבר.";
   if (m.includes("password")) return "הסיסמה חלשה מדי או קצרה מדי (לפחות 8 תווים).";
   return "משהו לא עבד. נסו שוב בבקשה.";
 }

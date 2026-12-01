@@ -1,5 +1,5 @@
 import { deliverLead } from "./leads";
-import { formSchema } from "./page-presentation";
+import { formSchema, normalizeForm } from "./page-presentation";
 import { contactPayload } from "./contact-payload";
 export function bindPageForms() {
   for (const host of document.querySelectorAll<HTMLElement>("[data-managed-form]")) {
@@ -8,7 +8,7 @@ export function bindPageForms() {
       fields = form?.querySelector("fieldset");
     if (!parsed.success || !form || !fields) continue;
     fields.disabled = false;
-    const config = parsed.data;
+    const config = normalizeForm(parsed.data);
     let last = "",
       ticket = crypto.randomUUID(),
       pending = false;
@@ -47,12 +47,16 @@ export function bindPageForms() {
       fields.disabled = true;
       form.setAttribute("aria-busy", "true");
       try {
-        await deliverLead(
+        const target = await deliverLead(
           "contact",
           ticket,
           payload,
           String(data.get("cf-turnstile-response") ?? ""),
         );
+        if (target) {
+          window.location.assign(target);
+          return;
+        }
         const message = document.createElement("p");
         message.setAttribute("role", "status");
         message.textContent = config.success;

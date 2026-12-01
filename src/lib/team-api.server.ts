@@ -54,6 +54,37 @@ export async function teamApi(request: Request, action: string) {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return failure(403, "42501");
   let rpc: string, args: unknown;
+  if (action === "form-actions") {
+    if (read) return teamRpc(auth, "cms_form_actions", {});
+    if (
+      request.method !== "POST" ||
+      origin !== new URL(request.url).origin ||
+      !request.headers.get("content-type")?.startsWith("application/json")
+    )
+      return failure(403, "42501");
+    try {
+      const { connectionSchema, scopeSchema, ruleSchema } = await import("./form-actions");
+      const command = z
+        .object({
+          section: z.union([z.literal("connection"), scopeSchema]),
+          expected: z.number().int().positive(),
+          config: z.unknown(),
+        })
+        .parse(await smallJson(request, 12000));
+      const config = (command.section === "connection" ? connectionSchema : ruleSchema).parse(
+        command.config,
+      );
+      if ("destination" in config && config.destination && config.destination !== "/thank-you") {
+        const { fetchPublicConfig } = await import("./cms");
+        const { publicPages } = await import("./site-pages");
+        if (!publicPages(await fetchPublicConfig()).some((p) => p.path === config.destination))
+          return failure(400, "22023");
+      }
+      return teamRpc(auth, "cms_form_actions", { ...command, config });
+    } catch (e) {
+      return failure(e instanceof RangeError ? 413 : 400, "22023");
+    }
+  }
   if (read && action === "access") {
     rpc = "cms_access";
     args = {};

@@ -27,6 +27,7 @@ import { adminSections } from "./sections";
 import { canOpen, roles, usePermissions } from "@/lib/team";
 
 const icons = {
+  "/admin/form-actions": ClipboardList,
   "/admin/guide": BookOpen,
   "/admin/menus": ListTree,
   "/admin/settings": Settings,

@@ -25,10 +25,12 @@ import { Route as PilotRouteImport } from './routes/pilot'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as QuoteRouteImport } from './routes/quote'
+import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as TreksRouteImport } from './routes/treks'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCalendarRouteImport } from './routes/admin.calendar'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
+import { Route as AdminFormActionsRouteImport } from './routes/admin.form-actions'
 import { Route as AdminGuideRouteImport } from './routes/admin.guide'
 import { Route as AdminHistoryRouteImport } from './routes/admin.history'
 import { Route as AdminHomeRouteImport } from './routes/admin.home'
@@ -138,6 +140,11 @@ const QuoteRoute = QuoteRouteImport.update({
   path: '/quote',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ThankYouRoute = ThankYouRouteImport.update({
+  id: '/thank-you',
+  path: '/thank-you',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TreksRoute = TreksRouteImport.update({
   id: '/treks',
   path: '/treks',
@@ -156,6 +163,11 @@ const AdminCalendarRoute = AdminCalendarRouteImport.update({
 const AdminContentRoute = AdminContentRouteImport.update({
   id: '/content',
   path: '/content',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFormActionsRoute = AdminFormActionsRouteImport.update({
+  id: '/form-actions',
+  path: '/form-actions',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminGuideRoute = AdminGuideRouteImport.update({
@@ -316,9 +328,11 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/quote': typeof QuoteRoute
+  '/thank-you': typeof ThankYouRoute
   '/treks': typeof TreksRouteWithChildren
   '/admin/calendar': typeof AdminCalendarRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/form-actions': typeof AdminFormActionsRoute
   '/admin/guide': typeof AdminGuideRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/home': typeof AdminHomeRoute
@@ -363,8 +377,10 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/quote': typeof QuoteRoute
+  '/thank-you': typeof ThankYouRoute
   '/admin/calendar': typeof AdminCalendarRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/form-actions': typeof AdminFormActionsRoute
   '/admin/guide': typeof AdminGuideRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/home': typeof AdminHomeRoute
@@ -413,9 +429,11 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/quote': typeof QuoteRoute
+  '/thank-you': typeof ThankYouRoute
   '/treks': typeof TreksRouteWithChildren
   '/admin/calendar': typeof AdminCalendarRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/form-actions': typeof AdminFormActionsRoute
   '/admin/guide': typeof AdminGuideRoute
   '/admin/history': typeof AdminHistoryRoute
   '/admin/home': typeof AdminHomeRoute
@@ -465,9 +483,11 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/quote'
+    | '/thank-you'
     | '/treks'
     | '/admin/calendar'
     | '/admin/content'
+    | '/admin/form-actions'
     | '/admin/guide'
     | '/admin/history'
     | '/admin/home'
@@ -512,8 +532,10 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/quote'
+    | '/thank-you'
     | '/admin/calendar'
     | '/admin/content'
+    | '/admin/form-actions'
     | '/admin/guide'
     | '/admin/history'
     | '/admin/home'
@@ -561,9 +583,11 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/quote'
+    | '/thank-you'
     | '/treks'
     | '/admin/calendar'
     | '/admin/content'
+    | '/admin/form-actions'
     | '/admin/guide'
     | '/admin/history'
     | '/admin/home'
@@ -612,6 +636,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   QuoteRoute: typeof QuoteRoute
+  ThankYouRoute: typeof ThankYouRoute
   TreksRoute: typeof TreksRouteWithChildren
   DestinationsBhutanRoute: typeof DestinationsBhutanRoute
   DestinationsTibetRoute: typeof DestinationsTibetRoute
@@ -734,6 +759,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuoteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/thank-you': {
+      id: '/thank-you'
+      path: '/thank-you'
+      fullPath: '/thank-you'
+      preLoaderRoute: typeof ThankYouRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/treks': {
       id: '/treks'
       path: '/treks'
@@ -760,6 +792,13 @@ declare module '@tanstack/react-router' {
       path: '/content'
       fullPath: '/admin/content'
       preLoaderRoute: typeof AdminContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/form-actions': {
+      id: '/admin/form-actions'
+      path: '/form-actions'
+      fullPath: '/admin/form-actions'
+      preLoaderRoute: typeof AdminFormActionsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/guide': {
@@ -964,6 +1003,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminCalendarRoute: typeof AdminCalendarRoute
   AdminContentRoute: typeof AdminContentRoute
+  AdminFormActionsRoute: typeof AdminFormActionsRoute
   AdminGuideRoute: typeof AdminGuideRoute
   AdminHistoryRoute: typeof AdminHistoryRoute
   AdminHomeRoute: typeof AdminHomeRoute
@@ -984,6 +1024,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminCalendarRoute: AdminCalendarRoute,
   AdminContentRoute: AdminContentRoute,
+  AdminFormActionsRoute: AdminFormActionsRoute,
   AdminGuideRoute: AdminGuideRoute,
   AdminHistoryRoute: AdminHistoryRoute,
   AdminHomeRoute: AdminHomeRoute,
@@ -1064,6 +1105,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   QuoteRoute: QuoteRoute,
+  ThankYouRoute: ThankYouRoute,
   TreksRoute: TreksRouteWithChildren,
   DestinationsBhutanRoute: DestinationsBhutanRoute,
   DestinationsTibetRoute: DestinationsTibetRoute,

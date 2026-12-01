@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import heroHimalaya from "@/assets/hero-himalaya.jpg";
 import ohadPhotoAsset from "@/assets/ohad-coffee-portrait.jpg.asset.json";
-import { ContactCtas } from "@/components/renewed/contact-ctas";
 import { ManagedForm } from "@/components/managed-form";
 import { defaultForm } from "@/lib/page-presentation";
 import { galleries } from "@/lib/galleries";
@@ -88,7 +87,7 @@ const STEPS: [string, string][] = [
 function Home() {
   const { cms, item } = Route.useRouteContext();
   const { treks, experiences } = publishedCatalog(cms);
-  const contactForm = item?.doc.presentation?.form ?? defaultForm(true);
+  const contactForm = item?.doc.presentation?.form ?? defaultForm(true, true);
   const mountainRoute = treks.find((t) => t.sourceSlug === "manaslu-circuit"),
     city = experiences.find((e) => e.sourceSlug === "kathmandu"),
     lakeside = experiences.find((e) => e.sourceSlug === "pokhara");
@@ -430,26 +429,28 @@ function Home() {
         </div>
       </section>
 
-      {/* CLOSING */}
-      <section className="p-band home-contact relative overflow-hidden">
-        <img
-          src={heroHimalaya}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 h-full w-full object-cover opacity-20"
-        />
-        <div className="p-wrap home-contact-grid relative">
-          <div className="home-contact-copy p-on-photo">
-            <p className="p-kicker">הצעד הראשון בתכנון</p>
-            <h2 className="p-h2 mt-3">מה הייתם רוצים לפגוש בנפאל?</h2>
-            <p className="p-muted mt-4">
-              ספרו לי מי נוסע, מתי ומה חשוב לכם. משם נתחיל לבנות את הטיול שלכם.
-            </p>
-            <div className="mt-8">
-              <ContactCtas />
+      <section className="home-contact p-section" aria-labelledby="home-contact-title">
+        <div className="p-wrap">
+          <div className="home-contact-grid">
+            <div className="home-contact-copy p-on-photo">
+              <img src={heroHimalaya} alt="" loading="lazy" width={1000} height={750} />
+              <div className="home-contact-intro">
+                <h2 id="home-contact-title" className="p-h2">
+                  איזה טיול לנפאל מתאים לכם?
+                </h2>
+                <p>
+                  טרק בין הפסגות, כמה ימים בכפרים או שילוב של שניהם? ספרו לי מה מושך אתכם. נחשוב יחד
+                  על מסלול שמתאים לזמן ולקצב שלכם.
+                </p>
+                {wa && (
+                  <a href={wa} target="_blank" rel="noopener noreferrer">
+                    מעדיפים לכתוב לי בוואטסאפ?
+                  </a>
+                )}
+              </div>
             </div>
+            <ManagedForm compact config={contactForm} sitekey={cms.integrations.turnstile || ""} />
           </div>
-          <ManagedForm config={contactForm} sitekey={cms.integrations.turnstile || ""} />
         </div>
       </section>
     </>

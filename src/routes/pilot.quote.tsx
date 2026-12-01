@@ -39,15 +39,14 @@ export function validatePilotForm(f: Form): Partial<Record<keyof Form, string>> 
   if (f.name.trim().length < 2) e.name = "נא לכתוב שם.";
   if (!/^0\d{1,2}-?\d{7}$|^\+?972-?\d{8,9}$/.test(f.phone.replace(/\s/g, "")))
     e.phone = "נא לכתוב מספר טלפון תקין, למשל 050-1234567.";
-  if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email))
-    e.email = "כתובת האימייל לא נראית תקינה.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "כתובת המייל לא נראית תקינה.";
   return e;
 }
 
 const LABELS: Record<keyof Form, string> = {
   name: "שם",
   phone: "טלפון",
-  email: "אימייל",
+  email: "מייל",
   when: "מתי תרצו לנסוע",
   group: "מי נוסע",
   note: "משהו נוסף",
@@ -164,7 +163,7 @@ function PilotQuoteForm({ slug }: { slug?: string }) {
             [
               ["name", "text", "name", true],
               ["phone", "tel", "tel", true],
-              ["email", "email", "email", false],
+              ["email", "email", "email", true],
               ["when", "text", "off", false],
             ] as const
           ).map(([k, type, ac, req]) => (

@@ -46,9 +46,10 @@ export function ContactFields({ example = false }: { example?: boolean }) {
         />
       </label>
       <label>
-        דוא״ל (רשות)
+        מייל (חובה)
         <input
           name="email"
+          required
           type="email"
           autoComplete={example ? "off" : "email"}
           dir="ltr"

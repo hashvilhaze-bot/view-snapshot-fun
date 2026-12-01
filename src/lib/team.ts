@@ -35,7 +35,7 @@ export function usePermissions() {
   return value;
 }
 export async function teamRequest<T>(
-  action: "users" | "accept" | "access",
+  action: "users" | "accept" | "access" | "form-actions",
   schema: z.ZodType<T>,
   payload?: object,
 ) {
@@ -68,6 +68,7 @@ export function canOpen(path: string, access: Permissions) {
     case "/admin/leads":
     case "/admin/reports":
       return access.crm;
+    case "/admin/form-actions":
     case "/admin/users":
     case "/admin/redirects":
     case "/admin/settings":

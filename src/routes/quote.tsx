@@ -201,12 +201,16 @@ function useNativePage() {
 תקופה: ${form.dates || "—"}
 נוסעים: ${form.travelers || "—"}
 ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שעניתי בשאלון: ${context.summary}` : ""}
-שם: ${form.name || "—"} · טלפון: ${form.phone || "—"}${form.email ? ` · אימייל: ${form.email}` : ""}`;
+שם: ${form.name || "—"} · טלפון: ${form.phone || "—"}${form.email ? ` · מייל: ${form.email}` : ""}`;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const submittedForm = e.currentTarget as HTMLFormElement;
-    if (!submittedForm.reportValidity() || new FormData(submittedForm).get("privacyAccepted") !== "yes") return;
+    if (
+      !submittedForm.reportValidity() ||
+      new FormData(submittedForm).get("privacyAccepted") !== "yes"
+    )
+      return;
     setState("sending");
     const result = await submitLead(
       {
@@ -443,7 +447,23 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
             </div>
           </div>
 
-          {/* Everything optional folded away. */}
+          <div>
+            <label className={label} htmlFor="email">
+              מייל (חובה)
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              dir="ltr"
+              maxLength={254}
+              value={form.email}
+              onChange={set("email")}
+              className={field}
+            />
+          </div>
           <Accordion
             items={[
               {
@@ -462,20 +482,6 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
                         placeholder={
                           copy["hint.note"] ?? "ניסיון קודם, מגבלות, מה חשוב לכם שיהיה בטיול"
                         }
-                        className={field}
-                      />
-                    </div>
-                    <div>
-                      <label className={label} htmlFor="email">
-                        {copy["label.email"] ?? "אימייל"}
-                      </label>
-                      <input
-                        id="email"
-                        autoComplete="email"
-                        type="email"
-                        inputMode="email"
-                        value={form.email}
-                        onChange={set("email")}
                         className={field}
                       />
                     </div>

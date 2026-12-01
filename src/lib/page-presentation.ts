@@ -36,18 +36,33 @@ export const formSchema = z.object({
   fields: z.array(formField).max(24),
 });
 export type FormSettings = z.infer<typeof formSchema>;
-export function defaultForm(enabled = false): FormSettings {
+export function normalizeForm(config: FormSettings): FormSettings {
+  const email = formField.parse({
+    key: "email",
+    label: "מייל (חובה)",
+    type: "email",
+    required: true,
+  });
+  const fields = config.fields.filter((f) => f.key !== "email");
+  const previous = config.fields.findIndex((f) => f.key === "email");
+  fields.splice(previous < 0 ? Math.min(2, fields.length) : previous, 0, {
+    ...email,
+    placeholder: config.fields[previous]?.placeholder || "",
+  });
+  return { ...config, fields };
+}
+export function defaultForm(enabled = false, home = false): FormSettings {
   return {
     enabled,
-    title: "שליחת פנייה",
-    submit: "שליחת הפנייה",
+    title: home ? "בואו נדבר על הטיול שלכם" : "שליחת פנייה",
+    submit: home ? "אני רוצה לתכנן טיול עם אוהד" : "שליחת הפנייה",
     success: "הפנייה נשלחה לאוהד. תודה שכתבתם.",
     fields: [
       ["name", "שם", "text"],
       ["phone", "טלפון לחזרה", "tel"],
-      ["email", "דוא״ל (רשות)", "email"],
+      ["email", "מייל (חובה)", "email"],
       ["note", "מה תרצו לשאול?", "textarea"],
-    ].map(([key, label, type]) => formField.parse({ key, label, type, required: key !== "email" })),
+    ].map(([key, label, type]) => formField.parse({ key, label, type, required: true })),
   };
 }
 export const presentationSchema = z.object({

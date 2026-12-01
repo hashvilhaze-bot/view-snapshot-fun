@@ -33,6 +33,7 @@ const actions: Record<string, string> = {
   lead: "עדכון פנייה",
   seo: "עדכון SEO",
   settings: "עדכון חיבורים",
+  form_actions: "עדכון פעולות טופס",
   retry: "שליחה חוזרת ל־Make",
 };
 export const Route = createFileRoute("/admin/history")({ component: History });

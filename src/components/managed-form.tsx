@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLeadSubmission } from "@/lib/leads";
+import { leadLimitMessage, useLeadSubmission } from "@/lib/leads";
 import { VerificationWidget } from "./verification-widget";
 import { PrivacyConsent } from "./contact-fields";
 import { contactPayload } from "@/lib/contact-payload";
@@ -102,6 +102,7 @@ export function ManagedForm({
             </button>
           </fieldset>
           {state === "failed" && <p role="alert">הפנייה לא נשלחה. בדקו את הפרטים ונסו שוב.</p>}
+          {state === "limited" && <p role="alert">{leadLimitMessage}</p>}
         </form>
       )}
     </div>

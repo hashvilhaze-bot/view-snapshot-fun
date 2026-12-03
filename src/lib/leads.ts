@@ -22,7 +22,10 @@ export function whatsappHref(message: string = WHATSAPP_DEFAULT_MESSAGE): string
 
 export type LeadPayload = Record<string, string> & { source: string };
 
-export type LeadResult = "sent" | "failed";
+export type LeadResult = "sent" | "failed" | "limited";
+export const leadLimitMessage =
+  "התקבלו כמה פניות בזמן קצר. הפרטים שמילאתם נשארו בטופס. אפשר להמתין כמה דקות ולנסות שוב, או לכתוב לאוהד בוואטסאפ.";
+export class LeadRateLimitError extends Error {}
 export async function deliverLead(
   kind: "contact" | "quote",
   ticket: string,
@@ -37,6 +40,7 @@ export async function deliverLead(
       body: JSON.stringify(args),
       signal: AbortSignal.timeout(18000),
     });
+    if (response.status === 429) throw new LeadRateLimitError();
     if (!response.ok) throw Error("Submission failed");
     const data: unknown = await response.json();
     if (data === true) return "/thank-you";
@@ -70,9 +74,9 @@ export function useLeadSubmission(kind: "contact" | "quote") {
         if (target) window.location.assign(target);
         last.current = null;
         return "sent";
-      } catch {
+      } catch (error) {
         setAttempt((n) => n + 1);
-        return "failed";
+        return error instanceof LeadRateLimitError ? "limited" : "failed";
       }
     };
     pending.current = send();

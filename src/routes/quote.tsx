@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { Accordion, Card, PageHero, Section, WhatsappButton } from "@/components/page";
 import { useAuth } from "@/hooks/use-auth";
 import { publishedCatalog } from "@/lib/published-catalog";
-import { useLeadSubmission } from "@/lib/leads";
+import { leadLimitMessage, useLeadSubmission, type LeadResult } from "@/lib/leads";
 import { readTripContext, type SelectedItem, type TripContext } from "@/lib/trip-context";
 
 /**
@@ -99,7 +99,7 @@ function useNativePage() {
   const { submitLead, attempt } = useLeadSubmission("quote");
   const search = Route.useSearch();
   const { user, name: authName } = useAuth();
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "sending" | LeadResult>("idle");
   const [context, setContext] = useState<TripContext | null>(null);
   const [selected, setSelected] = useState<SelectedItem[]>([]);
   const [urlSource, setUrlSource] = useState<string | null>(null);
@@ -511,10 +511,12 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
             </Link>
           </p>
           {/* WhatsApp appears only as a technical fallback when sending fails. */}
-          {state === "failed" && (
+          {(state === "failed" || state === "limited") && (
             <Card>
               <p role="alert" className="text-[0.875rem] leading-relaxed text-ink/75">
-                השליחה לא עברה. אפשר לנסות שוב, או לשלוח לנו את הפרטים בוואטסאפ.
+                {state === "limited"
+                  ? leadLimitMessage
+                  : "השליחה לא עברה. אפשר לנסות שוב, או לשלוח לנו את הפרטים בוואטסאפ."}
               </p>
               <div className="mt-3">
                 <WhatsappButton message={waMessage} label="לשלוח את הפרטים בוואטסאפ" />

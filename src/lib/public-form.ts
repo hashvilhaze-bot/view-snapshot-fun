@@ -1,4 +1,4 @@
-import { deliverLead } from "./leads";
+import { deliverLead, LeadRateLimitError, leadLimitMessage } from "./leads";
 import { formSchema, normalizeForm } from "./page-presentation";
 import { contactPayload } from "./contact-payload";
 export function bindPageForms() {
@@ -63,14 +63,17 @@ export function bindPageForms() {
         message.tabIndex = -1;
         form.replaceWith(message);
         message.focus();
-      } catch {
+      } catch (cause) {
         let error = form.querySelector('[role="alert"]');
         if (!error) {
           error = document.createElement("p");
           error.setAttribute("role", "alert");
           form.append(error);
         }
-        error.textContent = "הפנייה לא נשלחה. בדקו את הפרטים ונסו שוב.";
+        error.textContent =
+          cause instanceof LeadRateLimitError
+            ? leadLimitMessage
+            : "הפנייה לא נשלחה. בדקו את הפרטים ונסו שוב.";
         if (widget) {
           window.turnstile?.remove(widget);
           widget = undefined;

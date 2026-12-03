@@ -1,6 +1,8 @@
 import { deliverLead, LeadRateLimitError, leadLimitMessage } from "./leads";
 import { formSchema, normalizeForm } from "./page-presentation";
 import { contactPayload } from "./contact-payload";
+import { formTrap } from "./form-trap";
+import { validateFormPhones } from "./lead-phone";
 export function bindPageForms() {
   for (const host of document.querySelectorAll<HTMLElement>("[data-managed-form]")) {
     const parsed = formSchema.safeParse(JSON.parse(host.dataset["managedForm"] || "null"));
@@ -34,7 +36,7 @@ export function bindPageForms() {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (pending) return;
-      if (!form.reportValidity()) return;
+      if (!validateFormPhones(form)) return;
       const data = new FormData(form);
       const payload = contactPayload(data, config, host.dataset["contact"] === "yes");
       if (!payload) return;
@@ -52,6 +54,7 @@ export function bindPageForms() {
           ticket,
           payload,
           String(data.get("cf-turnstile-response") ?? ""),
+          String(data.get(formTrap) ?? ""),
         );
         if (target) {
           window.location.assign(target);

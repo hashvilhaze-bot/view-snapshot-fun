@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { leadLimitMessage, useLeadSubmission } from "@/lib/leads";
 import { VerificationWidget } from "./verification-widget";
-import { PrivacyConsent } from "./contact-fields";
+import { FormHoneypot, PhoneInput, PrivacyConsent } from "./contact-fields";
+import { validateFormPhones } from "@/lib/lead-phone";
 import { contactPayload } from "@/lib/contact-payload";
 import { normalizeForm, type FormSettings } from "@/lib/page-presentation";
 export function ManagedForm({
@@ -45,7 +46,7 @@ export function ManagedForm({
             e.preventDefault();
             if (state === "sending") return;
             const form = e.currentTarget;
-            if (!form.reportValidity()) return;
+            if (!validateFormPhones(form)) return;
             const payload = contactPayload(new FormData(form), config, contact);
             if (!payload) {
               set("failed");
@@ -75,22 +76,22 @@ export function ManagedForm({
                       <option key={i}>{o}</option>
                     ))}
                   </select>
+                ) : f.type === "tel" || f.key === "phone" ? (
+                  <PhoneInput
+                    name={f.key}
+                    required={f.required}
+                    placeholder={f.placeholder}
+                    autoComplete={f.key === "phone" ? "tel" : "off"}
+                  />
                 ) : (
                   <input
                     name={f.key}
                     type={f.type}
                     required={f.required}
                     placeholder={f.placeholder}
-                    dir={f.type === "tel" || f.type === "email" ? "ltr" : "auto"}
-                    autoComplete={
-                      ["name", "phone", "email"].includes(f.key)
-                        ? f.key === "phone"
-                          ? "tel"
-                          : f.key
-                        : "off"
-                    }
-                    maxLength={f.type === "tel" ? 24 : 254}
-                    {...(f.type === "tel" ? { minLength: 7, inputMode: "tel" as const } : {})}
+                    dir={f.type === "email" ? "ltr" : "auto"}
+                    autoComplete={["name", "email"].includes(f.key) ? f.key : "off"}
+                    maxLength={254}
                   />
                 )}
               </label>
@@ -100,6 +101,7 @@ export function ManagedForm({
             <button className="p-btn p-btn-primary" type="submit">
               {state === "sending" ? "הפנייה נשלחת…" : config.submit}
             </button>
+            <FormHoneypot />
           </fieldset>
           {state === "failed" && <p role="alert">הפנייה לא נשלחה. בדקו את הפרטים ונסו שוב.</p>}
           {state === "limited" && <p role="alert">{leadLimitMessage}</p>}

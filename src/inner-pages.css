@@ -274,6 +274,14 @@
 .contact-form-panel button {
   justify-self: start;
 }
+.form-phone-error:not([hidden]) {
+  display: block;
+  margin-block-start: 0.3rem;
+  color: #873719;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
 .contact-policy {
   display: flex;
   align-items: center;

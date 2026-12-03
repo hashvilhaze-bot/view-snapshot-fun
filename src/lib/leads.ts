@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { formAttribution } from "./form-attribution";
+import { formTrap } from "./form-trap";
 /** International format, digits only, no plus. e.g. "9725XXXXXXX" */
 export const WHATSAPP_NUMBER = "972546545275";
 
@@ -31,8 +32,16 @@ export async function deliverLead(
   ticket: string,
   payload: LeadPayload,
   challenge: string,
+  website: string,
 ) {
-  const args = { ticket, form_kind: kind, ...formAttribution(), fields: payload, challenge };
+  const args = {
+    ticket,
+    form_kind: kind,
+    ...formAttribution(),
+    fields: payload,
+    challenge,
+    [formTrap]: website,
+  };
   for (let i = 0; i < 14; i++) {
     const response = await fetch("/api/submit", {
       method: "POST",
@@ -67,10 +76,17 @@ export function useLeadSubmission(kind: "contact" | "quote") {
     const key = JSON.stringify(payload);
     if (last.current?.key !== key) last.current = { key, id: crypto.randomUUID() };
     const ticket = last.current.id;
-    const challenge = String(new FormData(form).get("cf-turnstile-response") ?? "");
+    const data = new FormData(form);
+    const challenge = String(data.get("cf-turnstile-response") ?? "");
     const send = async (): Promise<LeadResult> => {
       try {
-        const target = await deliverLead(kind, ticket, payload, challenge);
+        const target = await deliverLead(
+          kind,
+          ticket,
+          payload,
+          challenge,
+          String(data.get(formTrap) ?? ""),
+        );
         if (target) window.location.assign(target);
         last.current = null;
         return "sent";

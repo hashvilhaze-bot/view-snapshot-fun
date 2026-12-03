@@ -1,4 +1,5 @@
 import { smallJson, teamRpc } from "./team-api.server";
+import { formTrap } from "./form-trap";
 
 // Cloudflare supplies CF-Connecting-IP on this site's worker. If it is missing,
 // use a shared bucket rather than trusting a forwarding header from the visitor.
@@ -42,10 +43,19 @@ export async function submitForm(request: Request) {
     });
   try {
     const body = await smallJson(request, 36000);
+    if (!body || typeof body !== "object" || Array.isArray(body))
+      return new Response(null, { status: 400, headers });
+    const { [formTrap]: website, ...submission } = body;
+    if (website !== undefined && website !== "") {
+      return Response.json(
+        request.headers.get("x-form-receipt") === "1" ? { redirect: "/thank-you" } : true,
+        { headers },
+      );
+    }
     const response = await teamRpc(
       null,
       request.headers.get("x-form-receipt") === "1" ? "cms_form_receipt" : "cms_submit_lead",
-      body,
+      submission,
     );
     if (response.status === 429) response.headers.set("Retry-After", "600");
     return response;

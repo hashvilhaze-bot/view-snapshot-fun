@@ -1,4 +1,33 @@
-import { useId } from "react";
+import { useId, type ComponentProps } from "react";
+import { formTrap } from "@/lib/form-trap";
+
+export function PhoneInput(props: ComponentProps<"input">) {
+  const errorId = useId();
+  return (
+    <>
+      <input
+        {...props}
+        type="tel"
+        inputMode="tel"
+        dir="ltr"
+        maxLength={30}
+        aria-describedby={errorId}
+      />
+      <small id={errorId} className="form-phone-error" hidden />
+    </>
+  );
+}
+
+export function FormHoneypot() {
+  return (
+    <div hidden inert aria-hidden="true" style={{ display: "none" }}>
+      <label>
+        אתר אינטרנט
+        <input type="text" name={formTrap} tabIndex={-1} autoComplete="off" />
+      </label>
+    </div>
+  );
+}
 
 export function PrivacyConsent() {
   const id = useId();

@@ -1,5 +1,6 @@
 import { LivePage } from "@/components/live-page";
-import { PrivacyConsent } from "@/components/contact-fields";
+import { FormHoneypot, PhoneInput, PrivacyConsent } from "@/components/contact-fields";
+import { validateFormPhones } from "@/lib/lead-phone";
 import { FormVerification } from "@/components/form-verification";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -207,7 +208,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
     e.preventDefault();
     const submittedForm = e.currentTarget as HTMLFormElement;
     if (
-      !submittedForm.reportValidity() ||
+      !validateFormPhones(submittedForm) ||
       new FormData(submittedForm).get("privacyAccepted") !== "yes"
     )
       return;
@@ -431,15 +432,11 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
               <label className={label} htmlFor="phone">
                 {copy["label.phone"] ?? "טלפון (חובה)"}
               </label>
-              <input
+              <PhoneInput
                 id="phone"
-                pattern="[+0-9 \.\(\)\-]{7,30}"
-                minLength={7}
-                maxLength={30}
-                type="tel"
+                name="phone"
                 autoComplete="tel"
                 required
-                inputMode="tel"
                 value={form.phone}
                 onChange={set("phone")}
                 className={field}
@@ -492,6 +489,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
           />
 
           <PrivacyConsent />
+          <FormHoneypot />
           <div className="pt-1">
             <FormVerification attempt={attempt} />
             <button

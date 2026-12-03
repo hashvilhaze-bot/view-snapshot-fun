@@ -1,5 +1,6 @@
 import type { z } from "zod";
-import { exportSchema, formNames, statuses } from "./cms";
+import { submittedFormName } from "./form-actions";
+import { exportSchema, statuses } from "./cms";
 export function downloadLeads(rows: z.infer<typeof exportSchema>) {
   const headers = [
     "מזהה",
@@ -14,7 +15,7 @@ export function downloadLeads(rows: z.infer<typeof exportSchema>) {
     "קמפיין",
     "שם",
     "טלפון",
-    "דוא״ל",
+    "מייל",
     "הודעה",
   ];
   function cell(value: string | null | undefined) {
@@ -30,7 +31,7 @@ export function downloadLeads(rows: z.infer<typeof exportSchema>) {
       statuses[r.status],
       r.assignee,
       r.follow_up,
-      formNames[r.form],
+      submittedFormName(r.form, r.attribution?.form_page, r.payload["source"]),
       r.origin_page,
       r.attribution?.form_page,
       r.channel,

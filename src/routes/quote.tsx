@@ -449,7 +449,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
 
           <div>
             <label className={label} htmlFor="email">
-              מייל (חובה)
+              מייל
             </label>
             <input
               id="email"

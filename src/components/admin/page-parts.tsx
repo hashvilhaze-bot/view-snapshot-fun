@@ -409,7 +409,7 @@ export function PageParts({
                 draw={(f, next) => (
                   <>
                     {f.key === "email" ? (
-                      <strong>מייל (חובה)</strong>
+                      <strong>מייל</strong>
                     ) : (
                       <Text
                         label="שם השדה"

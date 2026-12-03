@@ -12,6 +12,7 @@ import {
   type Lead,
   type Status,
 } from "@/lib/cms";
+import { submittedFormName } from "@/lib/form-actions";
 import { pageName } from "@/lib/site-pages";
 import { usePermissions } from "@/lib/team";
 import { downloadLeads } from "@/lib/lead-export";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/admin/leads")({
   component: Leads,
 });
 const fieldNames: Record<string, string> = {
-  email: "דוא״ל",
+  email: "מייל",
   note: "הודעת המטייל",
   dates: "תקופה",
   travelers: "נוסעים",
@@ -217,7 +218,8 @@ function LeadEditor({
       <summary>
         <strong>{row.payload["name"]}</strong>
         <span>
-          {formNames[row.form]} · {dateLabel(row.created_at)}
+          {submittedFormName(row.form, row.attribution?.form_page, row.payload["source"])} ·{" "}
+          {dateLabel(row.created_at)}
         </span>
         <span className="ops-status">{statuses[row.status]}</span>
         {row.follow_up && <span>מעקב {dateLabel(row.follow_up)}</span>}

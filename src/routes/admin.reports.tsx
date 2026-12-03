@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { reportsSchema, formNames } from "@/lib/cms";
+import { submittedFormName } from "@/lib/form-actions";
+import { reportsSchema } from "@/lib/cms";
 import { pageName } from "@/lib/site-pages";
 import { useSection } from "@/hooks/use-operations";
 import { FetchState, Module, Period } from "@/components/admin/operations";
@@ -16,7 +17,7 @@ function Reports() {
   let total = 0,
     won = 0;
   for (const row of q.data ?? []) {
-    const key = row[group],
+    const key = group === "form" ? submittedFormName(row.form, row.form_page) : row[group],
       x = groups.get(key) ?? { leads: 0, won: 0 };
     x.leads += row.leads;
     x.won += row.won;
@@ -69,15 +70,13 @@ function Reports() {
                     .map(([k, x]) => (
                       <tr key={k}>
                         <th>
-                          {group === "form"
-                            ? formNames[k]
-                            : !k
-                              ? "לא ידוע"
-                              : group === "origin_page" || group === "form_page"
-                                ? pageName(k, library)
-                                : k === "direct"
-                                  ? "ישיר"
-                                  : k}
+                          {!k
+                            ? "לא ידוע"
+                            : group === "origin_page" || group === "form_page"
+                              ? pageName(k, library)
+                              : group === "channel" && k === "direct"
+                                ? "ישיר"
+                                : k}
                         </th>
                         <td>{x.leads}</td>
                         <td>{x.won}</td>

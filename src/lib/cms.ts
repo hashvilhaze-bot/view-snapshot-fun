@@ -11,7 +11,7 @@ export const statuses = {
   irrelevant: "לא רלוונטי",
 };
 export type Status = keyof typeof statuses;
-export const formNames: Record<string, string> = { contact: "צור קשר", quote: "בקשת הצעה" };
+export const formNames: Record<string, string> = { contact: "טפסי פנייה", quote: "בקשת הצעה" };
 export const statusSchema = z.enum(["new", "working", "offered", "won", "irrelevant"]);
 const noteSchema = z.object({ actor: z.string(), body: z.string(), created_at: z.string() });
 const attributionSchema = z.object({

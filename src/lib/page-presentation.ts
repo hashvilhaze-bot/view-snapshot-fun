@@ -39,7 +39,7 @@ export type FormSettings = z.infer<typeof formSchema>;
 export function normalizeForm(config: FormSettings): FormSettings {
   const email = formField.parse({
     key: "email",
-    label: "מייל (חובה)",
+    label: "מייל",
     type: "email",
     required: true,
   });
@@ -60,7 +60,7 @@ export function defaultForm(enabled = false, home = false): FormSettings {
     fields: [
       ["name", "שם", "text"],
       ["phone", "טלפון לחזרה", "tel"],
-      ["email", "מייל (חובה)", "email"],
+      ["email", "מייל", "email"],
       ["note", "מה תרצו לשאול?", "textarea"],
     ].map(([key, label, type]) => formField.parse({ key, label, type, required: true })),
   };

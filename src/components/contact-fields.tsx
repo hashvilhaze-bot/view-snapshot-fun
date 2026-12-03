@@ -46,7 +46,7 @@ export function ContactFields({ example = false }: { example?: boolean }) {
         />
       </label>
       <label>
-        מייל (חובה)
+        מייל
         <input
           name="email"
           required

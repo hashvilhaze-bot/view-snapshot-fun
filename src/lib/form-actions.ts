@@ -6,6 +6,15 @@ export const formScopes = {
   quote: "בקשת הצעה",
   page: "טפסים בעמודי תוכן",
 };
+export function submittedFormName(kind: string, page?: string, source?: string) {
+  if (kind === "quote") return formScopes.quote;
+  if (kind !== "contact") return "טופס לא מזוהה";
+  const path = page === "/" ? page : page?.replace(/\/+$/, "");
+  if (path === "/") return formScopes.home;
+  if (path === "/contact" || (!path && source === "contact-page")) return formScopes.contact;
+  return path ? formScopes.page : "טופס פנייה ללא עמוד מזוהה";
+}
+
 export const mailFields = {
   name: "שם",
   phone: "טלפון",

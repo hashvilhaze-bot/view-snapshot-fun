@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   dateLabel,
@@ -14,14 +14,19 @@ import {
 } from "@/lib/cms";
 import { submittedFormName } from "@/lib/form-actions";
 import { pageName } from "@/lib/site-pages";
+import { leadSearch, reportGroupLabel, reportGroups } from "@/lib/report-filters";
 import { usePermissions } from "@/lib/team";
 import { downloadLeads } from "@/lib/lead-export";
 import { useSave, useSection } from "@/hooks/use-operations";
 import { FetchState, Module, Pager } from "@/components/admin/operations";
 export const Route = createFileRoute("/admin/leads")({
-  validateSearch: (search): { due?: string } => (search["due"] === "today" ? { due: "today" } : {}),
-  component: Leads,
+  validateSearch: leadSearch,
+  component: LeadListRoute,
 });
+function LeadListRoute() {
+  const search = Route.useSearch();
+  return <Leads key={JSON.stringify(search)} />;
+}
 const fieldNames: Record<string, string> = {
   email: "מייל",
   note: "הודעת המטייל",
@@ -37,7 +42,9 @@ const fieldNames: Record<string, string> = {
 function Leads() {
   const admin = usePermissions().role === "admin";
   const library = Route.useRouteContext().cms.library;
-  const [filter, setFilter] = useState(""),
+  const { days, by, value, won, due: initialDue } = Route.useSearch();
+  const report = days && by && value !== undefined ? { days, by, value } : undefined;
+  const [filter, setFilter] = useState(won ? "won" : ""),
     [assignee, setAssignee] = useState(""),
     [form, setForm] = useState(""),
     [origin, setOrigin] = useState(""),
@@ -45,9 +52,18 @@ function Leads() {
     [trash, setTrash] = useState(false),
     [exporting, setExporting] = useState(false),
     [message, setMessage] = useState(""),
-    [due, setDue] = useState(Route.useSearch().due === "today"),
+    [due, setDue] = useState(initialDue === "today"),
     [page, setPage] = useState(0);
-  const filters = { status: filter, assignee, form, origin_page: origin, channel, trash, due };
+  const filters = {
+    status: filter,
+    assignee,
+    form,
+    origin_page: origin,
+    channel,
+    trash,
+    due,
+    ...(report && { days: report.days, report_by: report.by, report_value: report.value }),
+  };
   const query = useSection("leads", leadsSchema, { ...filters, offset: page * 30 });
   function selectFilter(
     label: string,
@@ -77,8 +93,30 @@ function Leads() {
   }
   return (
     <Module title="ניהול לידים">
+      {report && (
+        <div className="ops-panel report-leads-context">
+          <p>
+            <strong>
+              {reportGroups[report.by]} · {reportGroupLabel(report.by, report.value, library)}
+            </strong>{" "}
+            · {report.days} הימים האחרונים
+          </p>
+          <div>
+            <Link
+              className="p-link"
+              to="/admin/reports"
+              search={{ days: report.days, by: report.by }}
+            >
+              חזרה לדוח ההמרות
+            </Link>
+            <Link className="p-link" to="/admin/leads" search={{}}>
+              הצגת כל הפניות
+            </Link>
+          </div>
+        </div>
+      )}
       <div className="ops-controls">
-        {admin && (
+        {admin && !report && (
           <label>
             תיקייה
             <select
@@ -99,6 +137,7 @@ function Leads() {
         <label>
           סטטוס
           <select
+            aria-label="סטטוס"
             value={filter}
             onChange={(e) => {
               setFilter(e.target.value);
@@ -122,19 +161,22 @@ function Leads() {
           ],
           setAssignee,
         )}
-        {selectFilter("סוג הטופס", form, Object.entries(formNames), setForm)}
-        {selectFilter(
-          "ערוץ הגעה",
-          channel,
-          (query.data?.channels ?? []).map((v) => [v, v === "direct" ? "ישיר" : v]),
-          setChannel,
-        )}
-        {selectFilter(
-          "עמוד מפנה",
-          origin,
-          (query.data?.origins ?? []).map((v) => [v, pageName(v, library)]),
-          setOrigin,
-        )}
+        {report?.by !== "form" &&
+          selectFilter("סוג הטופס", form, Object.entries(formNames), setForm)}
+        {report?.by !== "channel" &&
+          selectFilter(
+            "ערוץ הגעה",
+            channel,
+            (query.data?.channels ?? []).map((v) => [v, v === "direct" ? "ישיר" : v]),
+            setChannel,
+          )}
+        {report?.by !== "origin_page" &&
+          selectFilter(
+            "עמוד מפנה",
+            origin,
+            (query.data?.origins ?? []).map((v) => [v, pageName(v, library)]),
+            setOrigin,
+          )}
         <label className="ops-check">
           <input
             type="checkbox"
@@ -176,7 +218,7 @@ function Leads() {
             <p className="ops-empty">
               {trash
                 ? "אין פניות בסל שתואמות לסינון."
-                : filter || due || assignee || form || origin || channel
+                : report || filter || due || assignee || form || origin || channel
                   ? "אין פניות שתואמות לסינון."
                   : "פניות מטופס צור קשר ומבקשות הצעה יופיעו כאן לאחר השליחה הראשונה."}
             </p>

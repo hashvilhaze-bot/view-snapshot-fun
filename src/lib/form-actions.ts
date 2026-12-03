@@ -6,13 +6,22 @@ export const formScopes = {
   quote: "בקשת הצעה",
   page: "טפסים בעמודי תוכן",
 };
-export function submittedFormName(kind: string, page?: string, source?: string) {
-  if (kind === "quote") return formScopes.quote;
-  if (kind !== "contact") return "טופס לא מזוהה";
+export function submittedFormScope(kind: string, page?: string, source?: string) {
+  if (kind === "quote") return "quote";
+  if (kind !== "contact") return "unknown";
   const path = page === "/" ? page : page?.replace(/\/+$/, "");
-  if (path === "/") return formScopes.home;
-  if (path === "/contact" || (!path && source === "contact-page")) return formScopes.contact;
-  return path ? formScopes.page : "טופס פנייה ללא עמוד מזוהה";
+  if (path === "/") return "home";
+  if (path === "/contact" || (!path && source === "contact-page")) return "contact";
+  return path ? "page" : "unknown-contact";
+}
+export function submittedFormName(kind: string, page?: string, source?: string) {
+  return formScopeName(submittedFormScope(kind, page, source));
+}
+export function formScopeName(scope: string) {
+  if (scope === "unknown-contact") return "טופס פנייה ללא עמוד מזוהה";
+  return Object.hasOwn(formScopes, scope)
+    ? formScopes[scope as keyof typeof formScopes]
+    : "טופס לא מזוהה";
 }
 
 export const mailFields = {

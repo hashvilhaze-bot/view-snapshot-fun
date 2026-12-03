@@ -201,6 +201,7 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.report-leads-context > div { display:flex; flex-wrap:wrap; gap:.6rem 1.4rem; }
 .ops-pager {
   align-items: center;
 }

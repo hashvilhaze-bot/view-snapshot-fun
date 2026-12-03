@@ -189,13 +189,6 @@ const siteServer = {
           request.method,
         );
       }
-      if (/^\/(admin|auth|profile)(\/|$)/.test(path)) {
-        const result = new Response(response.body, response);
-        result.headers.set("Cache-Control", "private, no-store");
-        result.headers.set("X-Robots-Tag", "noindex, nofollow");
-        result.headers.set("Referrer-Policy", "no-referrer");
-        return result;
-      }
       if (
         usesPublicDocument(path) &&
         request.method === "GET" &&
@@ -243,16 +236,33 @@ const siteServer = {
   },
 };
 
+const editorPreviewHosts = new Set([
+  "id-preview--31592ec4-b87a-4f6d-acb6-2d8aac792a46.lovable.app",
+  "31592ec4-b87a-4f6d-acb6-2d8aac792a46.lovableproject.com",
+  "preview--view-snapshot-fun.lovable.app",
+]);
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const url = new URL(request.url);
     const response = await siteServer.fetch(request, env, ctx);
     const result =
-      new URL(request.url).pathname === "/404" && response.status === 200
+      url.pathname === "/404" && response.status === 200
         ? missingResponse(response, request.method)
         : new Response(response.body, response);
     result.headers.set("X-Content-Type-Options", "nosniff");
-    if (!result.headers.has("Referrer-Policy"))
+    if (/^\/(admin|auth|profile)(\/|$)/i.test(url.pathname)) {
+      result.headers.set("Cache-Control", "private, no-store");
+      result.headers.set("X-Robots-Tag", "noindex, nofollow");
+      result.headers.set("Referrer-Policy", "no-referrer");
+      const ancestors = editorPreviewHosts.has(url.hostname)
+        ? "'self' https://lovable.dev"
+        : "'self'";
+      result.headers.append("Content-Security-Policy", `frame-ancestors ${ancestors}`);
+      result.headers.set("X-Frame-Options", "SAMEORIGIN");
+    } else if (!result.headers.has("Referrer-Policy")) {
       result.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    }
     if (result.headers.get("content-type")?.includes("text/html"))
       result.headers.append("Content-Security-Policy", "base-uri 'self'; object-src 'none'");
     return result;

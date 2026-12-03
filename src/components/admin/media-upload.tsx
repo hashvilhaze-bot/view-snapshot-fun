@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Upload, LoaderCircle } from "lucide-react";
 import { accepts, formatBytes, type MediaUse } from "@/lib/media-formats";
 import "./media-upload.css";
@@ -13,6 +13,7 @@ type Props = {
   activity?: (delta: number) => void;
 };
 export function MediaUpload({ use, apply, share = false, activity, standalone = false }: Props) {
+  const visibilityHint = useId();
   const [asset, setAsset] = useState<MediaAsset>(),
     [library, openLibrary] = useState(false);
   const picker = useRef<HTMLInputElement>(null),
@@ -102,6 +103,7 @@ export function MediaUpload({ use, apply, share = false, activity, standalone = 
         type="button"
         className="cms-upload-button"
         disabled={busy}
+        aria-describedby={visibilityHint}
         onClick={() => picker.current?.click()}
       >
         {busy ? (
@@ -111,6 +113,10 @@ export function MediaUpload({ use, apply, share = false, activity, standalone = 
         )}
         {label}
       </button>
+      <small id={visibilityHint}>
+        מרגע ההעלאה, כל מי שיש לו קישור יכול לפתוח את הקובץ, גם כשהעמוד בטיוטה. העלו רק קבצים
+        שמיועדים לפרסום.
+      </small>
       {!status && (
         <small>
           {use === "file"

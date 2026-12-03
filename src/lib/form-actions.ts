@@ -19,7 +19,7 @@ export const mailFields = {
   name: "שם",
   phone: "טלפון",
   email: "מייל",
-  note: "הודעה ושדות נוספים",
+  note: "הודעה ופרטים נוספים",
   dates: "מועד הטיול",
   travelers: "מספר מטיילים",
   selected: "מסלולים שנבחרו",

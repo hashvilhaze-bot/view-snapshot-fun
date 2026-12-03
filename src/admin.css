@@ -519,3 +519,14 @@
 #live-content-preview .site-doc-preview > header { padding-inline-start:2.6rem; min-height:44px; }
 
 .form-mail-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.45rem 1rem;margin-block:.6rem;}
+.form-mail-preview { border:1px solid var(--site-line); border-radius:.7rem; background:white; min-inline-size:0; }
+.pilot.admin-surface .form-mail-preview summary { display:flex; align-items:center; gap:.6rem; padding:.75rem 1rem; min-height:44px; color:var(--site-ink); background:var(--site-mist); border-radius:inherit; font-weight:700; cursor:pointer; }
+.pilot.admin-surface .form-mail-preview summary::after { content:none; }
+.form-mail-preview summary::-webkit-details-marker { display:none; }
+.form-mail-preview summary svg { inline-size:1.15em; block-size:1.15em; flex:none; }
+.form-mail-preview summary svg:last-child { margin-inline-start:auto; }
+.form-mail-preview[open] summary svg:last-child { transform:rotate(180deg); }
+.mail-example { padding:clamp(.8rem,1.4vw,1.3rem); display:grid; gap:1rem; }
+.mail-example > p { color:var(--admin-muted); }
+.mail-example .ops-dl { grid-template-columns:auto minmax(0,1fr); justify-content:start; }
+.mail-example-body { display:grid; gap:.75em; white-space:pre-wrap; overflow-wrap:anywhere; border-block-start:1px solid var(--site-line); padding-block-start:1rem; }

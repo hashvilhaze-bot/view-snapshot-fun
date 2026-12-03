@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Module, FetchState } from "@/components/admin/operations";
+import { FormMailPreview } from "@/components/admin/form-mail-preview";
 import { useAuth } from "@/hooks/use-auth";
 import { useSave } from "@/hooks/use-operations";
 import { teamRequest } from "@/lib/team";
@@ -59,6 +60,7 @@ function FormActions() {
           <RuleEditor
             key={scope}
             initial={rule}
+            sender={data.connection.sender}
             save={save}
             ready={!!data.connection.sender && data.connection.hasKey}
             pages={publicPages(cms)}
@@ -134,12 +136,14 @@ function Connection({
 }
 function RuleEditor({
   initial,
+  sender,
   ready,
   pages,
   delivery,
   save,
 }: {
   initial: SavedRule;
+  sender: string;
   ready: boolean;
   pages: { path: string; name: string }[];
   delivery: FormActionsState["delivery"][string] | undefined;
@@ -151,23 +155,23 @@ function RuleEditor({
     saving = useSave();
   const set = <K extends keyof SavedRule>(key: K, value: SavedRule[K]) =>
     setRule((r) => ({ ...r, [key]: value }));
+  const addresses = Array.from(
+    new Set(
+      recipients
+        .split(",")
+        .map((address) => address.trim())
+        .filter(Boolean),
+    ),
+  );
   return (
     <form
       className="ops-settings"
       onSubmit={(e) => {
         e.preventDefault();
         void saving.run(async () => {
-          const list = Array.from(
-            new Set(
-              recipients
-                .split(",")
-                .map((v) => v.trim())
-                .filter(Boolean),
-            ),
-          );
           await save(initial.scope, rule.version, {
             ...rule,
-            recipients: list,
+            recipients: addresses,
             reply_to: fixed ? rule.reply_to : "",
           });
           set("version", rule.version + 1);
@@ -219,12 +223,15 @@ function RuleEditor({
             type="email"
             multiple
             required
+            aria-describedby="form-mail-recipients-hint"
             dir="ltr"
             value={recipients}
             onChange={(e) => setRecipients(e.target.value)}
           />
-          <small>אפשר להזין עד עשר כתובות, עם פסיק בין כתובת לכתובת.</small>
         </label>
+        <small id="form-mail-recipients-hint">
+          אפשר להזין עד עשר כתובות, עם פסיק בין כתובת לכתובת.
+        </small>
         <label>
           שם השולח שיוצג בתיבה
           <input
@@ -309,6 +316,7 @@ function RuleEditor({
           </div>
         </fieldset>
         {!rule.fields.length && <p role="alert">בחרו לפחות פרט אחד להודעה.</p>}
+        <FormMailPreview rule={rule} sender={sender} recipients={addresses} fixedReply={fixed} />
         <p>
           ב־30 הימים האחרונים התקבלו אצל ספק המייל {delivery?.accepted ?? 0} התראות. ממתינות לשליחה{" "}
           {delivery?.waiting ?? 0}. נכשלו {delivery?.failed ?? 0}.

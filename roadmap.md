@@ -41,7 +41,7 @@
 - [x] English/LTR infrastructure built (src/lib/i18n.ts + useLocale, header/footer wired). Hebrew stays default; `ENGLISH_ENABLED = false` so no partial English is exposed. Flip it on once full EN copy exists.
 - [x] Facts completed: rafting grades + seasons, gear list, walking hours, Tsum extension, Chitwan/yoga durations, festival timing
 - [x] Lead integration left untouched by request (new webhook not connected to a Make scenario yet)
-- [x] Make webhook connected on 2026-09-09 to `https://hook.eu1.make.com/nmdv2k2jjslg9rttlwlpah9wxs8gw14x` — quote form submits form fields + trip context
+- [x] Quote form submissions forward form fields and trip context through the Make connection configured in the site vault.
 - [x] Kathmandu spelling normalised to קטמנדו site-wide
 
 ## Still missing — needs client input (do not invent)

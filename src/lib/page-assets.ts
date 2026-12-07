@@ -2,6 +2,7 @@ import { richChildren } from "./visual-scene";
 import { storedRuns, type RichSpan } from "./inline-text";
 import type { SiteDocument, SiteElement as El, SiteChild } from "./site-document";
 import { blankMeta } from "./photo-meta";
+import { PUBLIC_ORIGIN } from "./public-meta";
 import { isFaqGroup, synchronizeFaq } from "./visual-faq";
 import type { Inventory, Picture, Presentation } from "./page-presentation";
 const children = (n: El) => n.children.filter((v): v is El => typeof v !== "string" && "tag" in v);
@@ -171,12 +172,12 @@ export function applyPageAssets(doc: SiteDocument, settings: Presentation) {
             (x.attributes["property"] === "og:image" || x.attributes["name"] === "twitter:image") &&
             !settingsHasShare(doc)
           )
-            x.attributes["content"] = new URL(p.src, "https://view-snapshot-fun.lovable.app").href;
+            x.attributes["content"] = new URL(p.src, PUBLIC_ORIGIN).href;
           if (x.tag === "script" && x.attributes["type"] === "application/ld+json") {
             try {
               const ld = JSON.parse(words(x));
               if (ld["@type"] === "Article") {
-                ld.image = new URL(p.src, "https://view-snapshot-fun.lovable.app").href;
+                ld.image = new URL(p.src, PUBLIC_ORIGIN).href;
                 x.children = [JSON.stringify(ld).replaceAll("<", "\\u003c")];
               }
             } catch {

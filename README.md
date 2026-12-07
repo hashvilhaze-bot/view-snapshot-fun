@@ -4,7 +4,7 @@ Implement exactly the screenshot and nothing else
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://view-snapshot-fun.lovable.app
+**Live app**: https://this-path-napal.lovable.app
 
 ## Build with Lovable
 

@@ -252,7 +252,7 @@ const siteServer = {
 const editorPreviewHosts = new Set([
   "id-preview--31592ec4-b87a-4f6d-acb6-2d8aac792a46.lovable.app",
   "31592ec4-b87a-4f6d-acb6-2d8aac792a46.lovableproject.com",
-  "preview--view-snapshot-fun.lovable.app",
+  "preview--this-path-napal.lovable.app",
 ]);
 
 export default {

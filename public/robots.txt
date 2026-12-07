@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /profile
 Disallow: /auth
 
-Sitemap: https://view-snapshot-fun.lovable.app/sitemap.xml
+Sitemap: https://this-path-napal.lovable.app/sitemap.xml

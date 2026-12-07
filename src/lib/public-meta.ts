@@ -1,7 +1,7 @@
 import defaultShareImage from "@/assets/valley-golden.jpg";
 import { siteName } from "./site-controls";
 
-export const PUBLIC_ORIGIN = "https://view-snapshot-fun.lovable.app";
+export const PUBLIC_ORIGIN = "https://this-path-napal.lovable.app";
 export function publicMeta(
   title: string,
   description: string,

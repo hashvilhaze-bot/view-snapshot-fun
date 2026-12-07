@@ -106,7 +106,7 @@ function useNativePage() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggle(t.slug)}
-                className={`rounded-xl px-4 py-2.5 text-[0.84375rem] font-medium ring-1 transition-colors ${
+                className={`rounded-control px-4 py-2.5 text-[0.84375rem] font-medium ring-1 transition-colors ${
                   on ? "bg-saffron text-white ring-saffron" : "bg-parchment text-ink/80 ring-ink/10"
                 }`}
               >
@@ -201,7 +201,7 @@ function useNativePage() {
             <button
               type="button"
               onClick={toQuote}
-              className="rounded-xl bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment"
+              className="rounded-control bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment"
             >
               {chosen.length > 1 ? "לקבלת הצעה למסלולים האלה" : "לקבלת הצעה למסלול הזה"}
             </button>

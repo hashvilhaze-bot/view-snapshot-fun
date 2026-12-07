@@ -37,6 +37,7 @@
   --color-brand-line: var(--brand-line);
   --font-display: var(--site-display);
   --font-body: var(--site-font);
+  --radius-control: var(--site-control-radius);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

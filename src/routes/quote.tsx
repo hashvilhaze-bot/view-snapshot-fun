@@ -261,13 +261,13 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 to="/treks"
-                className="rounded-xl bg-saffron px-5 py-3 text-[0.875rem] font-semibold text-parchment"
+                className="rounded-control bg-saffron px-5 py-3 text-[0.875rem] font-semibold text-parchment"
               >
                 טרקים ומסלולים
               </Link>
               <Link
                 to="/knowledge"
-                className="rounded-xl bg-parchment px-5 py-3 text-[0.875rem] font-medium text-ink ring-1 ring-ink/10"
+                className="rounded-control bg-parchment px-5 py-3 text-[0.875rem] font-medium text-ink ring-1 ring-ink/10"
               >
                 מרכז ידע
               </Link>
@@ -298,7 +298,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
                       type="button"
                       onClick={() => toggle(s)}
                       aria-label={`להסיר את ${s.name}`}
-                      className="rounded-xl bg-saffron px-4 py-2.5 text-[0.84375rem] font-semibold text-parchment"
+                      className="rounded-control bg-saffron px-4 py-2.5 text-[0.84375rem] font-semibold text-parchment"
                     >
                       {s.name}
                       <span className="ms-2 opacity-70">✕</span>
@@ -343,7 +343,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggle({ kind: "trek", slug: t.slug, name: t.name })}
-                      className={`rounded-xl px-4 py-2.5 text-[0.875rem] font-medium ring-1 transition-colors ${
+                      className={`rounded-control px-4 py-2.5 text-[0.875rem] font-medium ring-1 transition-colors ${
                         on
                           ? "bg-saffron text-white ring-saffron"
                           : "bg-parchment text-ink/80 ring-ink/10"
@@ -367,7 +367,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggle({ kind: "experience", slug: x.slug, name: x.name })}
-                      className={`rounded-xl px-4 py-2.5 text-[0.875rem] font-medium ring-1 transition-colors ${
+                      className={`rounded-control px-4 py-2.5 text-[0.875rem] font-medium ring-1 transition-colors ${
                         on
                           ? "bg-saffron text-white ring-saffron"
                           : "bg-parchment text-ink/80 ring-ink/10"
@@ -496,7 +496,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
               type="submit"
               aria-describedby="quote-privacy"
               disabled={state === "sending"}
-              className="w-full rounded-xl bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment disabled:opacity-50 sm:w-auto"
+              className="w-full rounded-control bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment disabled:opacity-50 sm:w-auto"
             >
               {state === "sending" ? "שולח…" : (copy["submit"] ?? "שלחו בקשה להצעה")}
             </button>

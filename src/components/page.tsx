@@ -199,7 +199,7 @@ export function WhatsappButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`rounded-xl bg-parchment px-5 py-3 text-[0.875rem] font-medium text-ink ring-1 ring-ink/10 ${className}`}
+      className={`rounded-control bg-parchment px-5 py-3 text-[0.875rem] font-medium text-ink ring-1 ring-ink/10 ${className}`}
     >
       {label}
     </a>

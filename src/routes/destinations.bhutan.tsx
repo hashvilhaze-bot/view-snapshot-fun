@@ -68,7 +68,7 @@ function BhutanPage() {
             />
             <Link
               to="/nepal"
-              className="rounded-xl bg-parchment px-5 py-3 text-center text-[0.875rem] font-medium text-ink ring-1 ring-ink/10"
+              className="rounded-control bg-parchment px-5 py-3 text-center text-[0.875rem] font-medium text-ink ring-1 ring-ink/10"
             >
               בינתיים — לגלות את נפאל
             </Link>

@@ -196,7 +196,7 @@ function AboutPage() {
           <p className="font-display text-[1.125rem] font-bold">נתחיל מהשיחה הראשונה?</p>
           <Link
             to="/match"
-            className="mt-4 inline-block rounded-xl bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment"
+            className="mt-4 inline-block rounded-control bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment"
           >
             בואו נמצא את השביל שלכם
           </Link>

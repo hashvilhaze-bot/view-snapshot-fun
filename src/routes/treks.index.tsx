@@ -117,7 +117,7 @@ function TreksPage() {
                         {t.fit}
                       </p>
                     )}
-                    <span className="mt-auto inline-block self-start rounded-xl bg-parchment px-4 py-2 text-[0.8125rem] font-semibold text-saffron ring-1 ring-ink/10 group-hover:bg-saffron group-hover:text-parchment">
+                    <span className="mt-auto inline-block self-start rounded-control bg-parchment px-4 py-2 text-[0.8125rem] font-semibold text-saffron ring-1 ring-ink/10 group-hover:bg-saffron group-hover:text-parchment">
                       פרטים
                     </span>
                   </div>
@@ -136,13 +136,13 @@ function TreksPage() {
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
             <Link
               to="/match"
-              className="rounded-xl bg-saffron px-5 py-3 text-center text-[0.875rem] font-semibold text-parchment"
+              className="rounded-control bg-saffron px-5 py-3 text-center text-[0.875rem] font-semibold text-parchment"
             >
               בואו נמצא את השביל שלכם
             </Link>
             <Link
               to="/treks/compare"
-              className="rounded-xl bg-parchment px-5 py-3 text-center text-[0.875rem] font-medium text-ink ring-1 ring-ink/10"
+              className="rounded-control bg-parchment px-5 py-3 text-center text-[0.875rem] font-medium text-ink ring-1 ring-ink/10"
             >
               להשוות בין מסלולים
             </Link>

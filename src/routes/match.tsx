@@ -161,7 +161,7 @@ function useNativePage() {
               <button
                 type="button"
                 onClick={toQuote}
-                className="mt-4 rounded-xl bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment"
+                className="mt-4 rounded-control bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment"
               >
                 להעביר את זה אלינו
               </button>
@@ -234,7 +234,7 @@ function useNativePage() {
                           cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key],
                         )
                       }
-                      className={`rounded-xl px-4 py-2.5 text-[0.84375rem] font-semibold ring-1 transition-colors ${
+                      className={`rounded-control px-4 py-2.5 text-[0.84375rem] font-semibold ring-1 transition-colors ${
                         on
                           ? "bg-saffron text-white ring-saffron"
                           : "bg-parchment text-ink/80 ring-ink/10"
@@ -261,7 +261,7 @@ function useNativePage() {
             type="button"
             onClick={toQuote}
             disabled={picked.length === 0}
-            className="rounded-xl bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment disabled:opacity-45"
+            className="rounded-control bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment disabled:opacity-45"
           >
             {picked.length > 1 ? "לקבלת הצעה לכיוונים שבחרתי" : "לקבלת הצעה לכיוון שבחרתי"}
           </button>
@@ -332,7 +332,7 @@ function useNativePage() {
                   onClick={() =>
                     current === "interests" ? toggleInterest(opt) : setSingle(current, opt)
                   }
-                  className={`rounded-xl px-4 py-3 text-[0.90625rem] font-medium ring-1 transition-colors sm:px-5 sm:py-4 sm:text-[1rem] ${
+                  className={`rounded-control px-4 py-3 text-[0.90625rem] font-medium ring-1 transition-colors sm:px-5 sm:py-4 sm:text-[1rem] ${
                     on
                       ? "bg-saffron text-white ring-saffron"
                       : "bg-parchment text-ink/80 ring-ink/10"
@@ -360,7 +360,7 @@ function useNativePage() {
                 type="button"
                 onClick={next}
                 disabled={!answered}
-                className="rounded-xl bg-saffron px-5 py-3 text-[0.90625rem] font-semibold text-parchment disabled:opacity-45"
+                className="rounded-control bg-saffron px-5 py-3 text-[0.90625rem] font-semibold text-parchment disabled:opacity-45"
               >
                 {copy["next"] ?? "להמשיך"}
               </button>

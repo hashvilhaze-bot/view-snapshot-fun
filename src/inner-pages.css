@@ -228,7 +228,7 @@
 }
 .hub-filters button {
   border: 1px solid var(--p-line);
-  border-radius: 2rem;
+  border-radius: var(--site-control-radius);
   min-height: var(--site-touch-size);
   padding: 0.45rem 1rem;
   color: var(--p-ink);

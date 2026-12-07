@@ -1,5 +1,6 @@
 import { formattedLines } from "@/lib/inline-text";
 import { FormattedText } from "@/components/formatted-text";
+import { Insight } from "@/components/page";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ContactCtas } from "@/components/renewed/contact-ctas";
 import { TrekComparePrompt } from "@/components/trek-compare-prompt";
@@ -212,10 +213,7 @@ function TrekPage() {
             <ul className="p-aligned-list mt-4 space-y-3">
               {items("highlights", trek.highlights)}
             </ul>
-            <div className="p-card mt-6 p-5" data-trek-field="insight">
-              <p className="p-kicker">שווה לדעת</p>
-              <p className="mt-2">{format("insight", trek.surprise)}</p>
-            </div>
+            <Insight className="mt-6" data-trek-field="insight" text={format("insight", trek.surprise)} />
           </div>
         </div>
       </section>

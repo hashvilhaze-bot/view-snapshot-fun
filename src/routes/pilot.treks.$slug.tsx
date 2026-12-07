@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { PilotCtas } from "@/components/pilot/pilot-ctas";
+import { Insight } from "@/components/page";
 import { treks } from "@/lib/pilot/legacy-treks";
 import { galleries } from "@/lib/galleries";
 import { examples, faqSchema, trekFaq } from "@/lib/pilot/itineraries";
@@ -112,10 +113,7 @@ function PilotTrek() {
                 <li key={h}>{h}</li>
               ))}
             </ul>
-            <div className="p-card mt-6 p-5">
-              <p className="p-kicker">שווה לדעת</p>
-              <p className="mt-2">{copy?.insight ?? trek.surprise}</p>
-            </div>
+            <Insight className="mt-6" text={copy?.insight ?? trek.surprise} />
           </div>
         </div>
       </section>

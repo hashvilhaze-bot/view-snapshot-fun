@@ -1,5 +1,5 @@
 import { FormattedText } from "./formatted-text";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { useRouteContext } from "@tanstack/react-router";
 import { LibrarySections } from "./library-sections";
 import { appPages } from "@/lib/public-address";
@@ -141,11 +141,16 @@ export function Accordion({
 }
 
 /** A short "didn't know that" note — professionalism shown, not declared. */
-export function Insight({ text, title = "שווה לדעת" }: { text: ReactNode; title?: string }) {
+export function Insight({
+  text,
+  title = "שווה לדעת",
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"div"> & { text: ReactNode }) {
   return (
-    <div className="rounded-2xl border-e-4 border-saffron bg-parchment/70 px-5 py-4">
-      <p className="text-[0.6875rem] font-semibold tracking-wide text-saffron">{title}</p>
-      <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink/80">{text}</p>
+    <div className={cn("site-insight", className)} {...props}>
+      <p className="site-insight-label">{title}</p>
+      <p className="site-insight-text">{text}</p>
     </div>
   );
 }

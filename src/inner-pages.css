@@ -1,4 +1,21 @@
 /* Public interior layouts share the typography, surfaces and gutters of the trek pages. */
+.site-insight {
+  background-color: color-mix(in srgb, var(--site-warm) 25%, var(--site-paper));
+  border-inline-start: 0.25rem solid var(--site-cta);
+  border-radius: var(--site-card-radius);
+  padding: 1rem 1.35rem;
+}
+.site-insight-label {
+  color: var(--site-cta-hover);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.site-insight-text {
+  margin-block-start: 0.35rem;
+  color: var(--site-ink);
+  line-height: 1.65;
+}
+
 .inner-hero {
   color: var(--p-ink);
   background: var(--p-paper);

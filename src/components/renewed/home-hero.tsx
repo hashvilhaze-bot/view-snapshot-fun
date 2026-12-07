@@ -111,7 +111,7 @@ export function HomeHero({
       </div>
       <div className="p-hero-local-light" aria-hidden="true" />
       <div className="p-wrap p-hero-content">
-        <div className="p-hero-copy">
+        <div className="p-hero-copy motion-hero">
           {content.kicker && <p className="p-kicker">{content.kicker}</p>}
           <Heading data-site-bind="home.heading" className="p-h1 mt-4">
             {content.titleStart}

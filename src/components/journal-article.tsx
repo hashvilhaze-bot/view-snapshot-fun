@@ -97,7 +97,7 @@ export function JournalArticle({
     <article className="journal" lang="he" dir="rtl">
       <Breadcrumbs group="knowledge" slug={article.slug} name={article.title} />
       <div className="site-frame jr-intro">
-        <div className="jr-heading">
+        <div className="jr-heading motion-hero">
           <p className="jr-meta">
             {article.kicker} <span aria-hidden="true">·</span> {meta.minutes} דקות קריאה
           </p>

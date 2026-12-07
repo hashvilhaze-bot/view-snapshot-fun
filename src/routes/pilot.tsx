@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { logoUrl } from "@/lib/brand-assets";
 import { TechnicalPage } from "@/components/technical-page";
 import { PilotFooter } from "@/components/pilot/pilot-footer";
-import { usePilotMotion } from "@/components/pilot/pilot-motion";
+import { useSiteMotion } from "@/components/renewed/site-motion";
 import { Button } from "@/components/ui/button";
 import { validPilotSlug } from "@/lib/pilot/itineraries";
 
@@ -47,7 +47,7 @@ function PilotLayout({ missing = false }: { missing?: boolean } = {}) {
   const trek = validPilotSlug(
     pathname.startsWith("/pilot/treks/") ? pathname.split("/").pop() : search["trek"],
   );
-  usePilotMotion(pathname);
+  useSiteMotion(pathname);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {

@@ -139,13 +139,13 @@ function TrekPage() {
       <Breadcrumbs group="treks" slug={trek.slug} name={trek.name} />
       <section className="p-wrap pt-6">
         <div className="grid items-end gap-8 lg:grid-cols-[1.1fr_1fr]">
-          <div>
+          <div className="motion-hero">
             <p className="p-kicker">טרק בנפאל</p>
             <h1 className="p-h1 mt-2">{trek.name}</h1>
             <p className="p-lead mt-4">
               <FormattedText text={example.description} runs={pageItem?.doc.summaryRich} />
             </p>
-            <div className="mt-7">
+            <div className="mt-7 motion-actions">
               <ContactCtas trek={trek.slug} />
             </div>
           </div>

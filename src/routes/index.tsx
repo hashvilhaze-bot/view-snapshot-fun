@@ -141,7 +141,7 @@ function Home() {
               נכיר את האפשרויות ונבחר מה מתאים. אפשר גם לשלב כמה כיוונים בטיול אחד.
             </p>
           </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-[1.3fr_1fr_1fr]">
+          <div className="motion-group mt-8 grid gap-4 md:grid-cols-[1.3fr_1fr_1fr]">
             {mountains && mountainRoute && (
               <Link to="/treks/$slug" params={{ slug: mountainRoute.slug }} className="p-cat">
                 <img src={mountains.src} alt={mountains.alt} loading="lazy" />
@@ -286,7 +286,7 @@ function Home() {
               תכנון אישי, הכנה לנסיעה וקשר שממשיך גם במהלך הטיול.
             </p>
           </div>
-          <ol className="mt-10 grid list-none gap-8 p-0 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="motion-group mt-10 grid list-none gap-8 p-0 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(([t, d], i) => (
               <li key={t} className="p-rule pt-5">
                 <span className="text-[0.875rem] font-semibold" style={{ color: "var(--p-cta)" }}>
@@ -332,7 +332,7 @@ function Home() {
               </div>
               <p className="p-rule mt-6 pt-4 text-[0.9375rem]">קטמנדו ← כפרים ושבילים ← פוקרה</p>
             </div>
-            <div className="relative">
+            <div className="motion-reveal relative">
               <img
                 src={village.src}
                 alt={village.alt}

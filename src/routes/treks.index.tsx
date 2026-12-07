@@ -53,7 +53,7 @@ function TreksPage() {
           כאן אפשר לבחור נקודת מוצא לטיול. אפשר להוסיף לילה בכפר, להקדיש יום לתצפית או לשלב כמה ימים
           לצד האגם בפוקרה. את הדרך נבנה יחד לפי מי שנוסע.
         </p>
-        <div data-site-list="trek" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-site-list="trek" className="motion-group grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {treks.map((t) => {
             const photo = galleries[t.sourceSlug]?.[0];
             return (

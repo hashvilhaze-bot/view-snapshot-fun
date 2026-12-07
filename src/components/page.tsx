@@ -52,7 +52,7 @@ export function PageHeroMarkup({
     <>
       <section className="inner-hero">
         <div className={WIDTH[size] + " inner-hero-grid" + (hasImage ? " has-image" : "")}>
-          <div className="inner-hero-copy">
+          <div className="inner-hero-copy motion-hero">
             {(doc?.fields["kicker"] ?? kicker) && (
               <p className="p-kicker">{doc?.fields["kicker"] ?? kicker}</p>
             )}

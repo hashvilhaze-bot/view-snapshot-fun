@@ -10,5 +10,8 @@ export function brandLogo(configured?: string, onDark = false) {
 }
 
 export function brandIcon(configured?: string) {
-  return configured && configured !== "/favicon.png" ? configured : symbolUrl;
+  if (!configured || configured === "/favicon.png" || configured === symbolUrl) {
+    return symbolUrl + "?v=2";
+  }
+  return configured;
 }

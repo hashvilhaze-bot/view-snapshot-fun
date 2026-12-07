@@ -1,12 +1,13 @@
 import { useRouterState, useRouteContext } from "@tanstack/react-router";
 import { useEffect } from "react";
-import logo from "@/assets/hashvil-haze-logo.png.asset.json";
+import { brandLogo } from "@/lib/brand-assets";
 import { useLocale } from "@/hooks/use-locale";
 import { publishedCatalog } from "@/lib/published-catalog";
 import { whatsappHref } from "@/lib/leads";
 import { navigation } from "@/lib/public-navigation";
 import { defaultHeader } from "@/lib/site-menus";
 import { siteName } from "@/lib/site-controls";
+import { WhatsappIcon } from "./whatsapp-icon";
 
 export function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -25,7 +26,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="site-frame site-nav-bar">
         <a href="/" aria-label={name + ", דף הבית"} className="site-brand">
-          <img src={brand?.logo || logo.url} alt={name} width={160} height={72} />
+          <img src={brandLogo(brand?.logo)} alt={name} width={268} height={138} />
         </a>
         <nav
           key={pathname}
@@ -103,6 +104,7 @@ export function SiteHeader() {
         <div className="site-header-actions">
           {wa && (
             <a className="site-contact" href={wa} target="_blank" rel="noopener noreferrer">
+              <WhatsappIcon />
               {t("cta.writeOhad")}
             </a>
           )}

@@ -4,7 +4,7 @@ import { measure, choiceKey } from "@/lib/site-measurement";
 export function Measurement({ path }: { path: string }) {
   const cfg = Root.useRouteContext().cms.integrations;
   const [choice, setChoice] = useState("loading");
-  const isPublic = !/^\/(auth|profile|admin|pilot|design-guide)(\/|$)/.test(path);
+  const isPublic = !/^\/(auth|profile|admin(?:-5452)?|pilot|design-guide)(\/|$)/.test(path);
   useEffect(() => {
     try {
       setChoice(localStorage.getItem(choiceKey) || "ask");

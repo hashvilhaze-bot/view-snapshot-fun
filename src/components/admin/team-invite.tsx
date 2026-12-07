@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { StaffSignIn } from "./staff-sign-in";
 import { z } from "zod";
 import { teamRequest } from "@/lib/team";
 export function TeamInvite({
@@ -51,9 +51,7 @@ export function TeamInvite({
       ) : (
         <>
           <p>כדי לקבל את ההזמנה, היכנסו עם חשבון Google שאליו היא נשלחה.</p>
-          <Link className="p-btn p-btn-primary" to="/auth" search={{ next: "admin" }}>
-            כניסה עם Google
-          </Link>
+          <StaffSignIn />
         </>
       )}
       {message && <p role="alert">{message}</p>}

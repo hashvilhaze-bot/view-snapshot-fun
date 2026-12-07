@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { editCms, settingsSchema, type Integrations } from "@/lib/cms";
@@ -111,7 +111,7 @@ function Settings({
           </button>
         )}
         {initial.googleClient && (initial.property || initial.searchProperty) && (
-          <a href="/admin/statistics">בדיקת החיבור במסך הסטטיסטיקות</a>
+          <Link to="/admin/statistics">בדיקת החיבור במסך הסטטיסטיקות</Link>
         )}
         <details>
           <summary>איך מחברים את Google?</summary>

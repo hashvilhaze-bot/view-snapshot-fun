@@ -9,7 +9,7 @@ type Visit = {
 function publicPath(value?: string) {
   return value &&
     /^\/[a-z0-9/-]{0,239}$/.test(value) &&
-    !/^\/(admin|profile|api|auth|pilot|design-guide)(\/|$)/.test(value)
+    !/^\/(admin(?:-5452)?|profile|api|auth|pilot|design-guide)(\/|$)/.test(value)
     ? value
     : "";
 }

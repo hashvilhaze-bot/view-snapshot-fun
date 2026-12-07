@@ -2,7 +2,7 @@ export const appPages = new Set(["/treks/compare", "/quote", "/match"]);
 export function isContentAddress(path: string) {
   return (
     path === "/" ||
-    /^\/(?!admin(?:\/|$)|api(?:\/|$)|auth(?:\/|$)|profile(?:\/|$)|pilot(?:\/|$)|design-guide(?:\/|$))[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?$/.test(
+    /^\/(?!admin(?:-5452)?(?:\/|$)|api(?:\/|$)|auth(?:\/|$)|profile(?:\/|$)|pilot(?:\/|$)|design-guide(?:\/|$))[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?$/.test(
       path,
     )
   );

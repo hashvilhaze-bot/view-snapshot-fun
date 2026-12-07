@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import logo from "@/assets/hashvil-haze-logo.png.asset.json";
+import { lightLogoUrl } from "@/lib/brand-assets";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/leads";
 import { treks } from "@/lib/pilot/legacy-treks";
 import { PilotCtas } from "./pilot-ctas";
@@ -18,7 +18,7 @@ export function PilotFooter({ trek }: { trek?: string }) {
           <div>
             <Link to="/pilot">
               <span className="p-footer-logo">
-                <img src={logo.url} alt="השביל הזה" width={180} height={80} />
+                <img src={lightLogoUrl} alt="השביל הזה" width={268} height={138} />
               </span>
             </Link>
             <p className="p-muted mt-5 max-w-[34ch]">

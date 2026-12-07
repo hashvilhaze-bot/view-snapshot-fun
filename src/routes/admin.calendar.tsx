@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { calendarSchema, editCms } from "@/lib/cms";
 import { GooglePerformance } from "@/components/admin/google-performance";
@@ -40,7 +40,9 @@ function Calendar() {
                         <th>
                           <a href={p}>{a.title}</a>
                           <br />
-                          <a href={"/admin/content?kind=article&id=" + a.id}>עריכת המאמר</a>
+                          <Link to="/admin/content" search={{ kind: "article", id: a.id }}>
+                            עריכת המאמר
+                          </Link>
                         </th>
                         <td>
                           <PublicationDate

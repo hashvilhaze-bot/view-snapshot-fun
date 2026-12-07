@@ -78,7 +78,8 @@
 .site-nav-link:is(:focus-visible,[aria-current="page"],[aria-expanded="true"],[data-current="true"]) { color: var(--p-cta); }
 .site-nav-link:is(:focus-visible,[aria-current="page"],[aria-expanded="true"],[data-current="true"])::after { transform: scaleX(1); }
 .site-contact, .site-menu-toggle { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--site-touch-size); padding-inline: .95rem; font-size: .92rem; font-weight: 600; cursor: pointer; }
-.site-contact { border: 1px solid var(--p-ink); border-radius: .35rem; }
+.site-contact { gap: .45em; border: 1px solid var(--p-ink); border-radius: .35rem; }
+.site-contact svg { width: 1.2em; height: 1.2em; flex: none; }
 .site-menu-toggle { display: none; }
 .dest-nav { position: relative; }
 .dest-popover { position: absolute; inset-block-start: 100%; inset-inline-start: -.7rem; inline-size: min(26rem, 45vw); padding-block-start: .4rem; z-index: 2; }

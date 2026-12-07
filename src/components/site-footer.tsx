@@ -1,5 +1,5 @@
 import { useRouteContext } from "@tanstack/react-router";
-import logo from "@/assets/hashvil-haze-logo.png.asset.json";
+import { brandLogo } from "@/lib/brand-assets";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/leads";
 import { publishedCatalog } from "@/lib/published-catalog";
 import { ContactCtas } from "./renewed/contact-ctas";
@@ -43,10 +43,10 @@ export function SiteFooter({ trek }: { trek?: string }) {
           <div className="footer-brand">
             <a href="/" className="p-footer-logo">
               <img
-                src={brand?.logo || logo.url}
+                src={brandLogo(brand?.logo, true)}
                 alt={brand?.name || siteName}
-                width={180}
-                height={80}
+                width={268}
+                height={138}
               />
             </a>
             <p className="p-muted">

@@ -7,7 +7,7 @@ import {
   defaultHomeTitle,
   defaultHomeDescription,
 } from "@/lib/site-controls";
-import logo from "@/assets/hashvil-haze-logo.png.asset.json";
+import { logoUrl, symbolUrl } from "@/lib/brand-assets";
 import { heroPhotos } from "@/lib/home-hero-photos";
 
 export const Route = createFileRoute("/admin/settings")({ component: SiteSettings });
@@ -58,8 +58,8 @@ function SiteSettings() {
             <h3>תמונות האתר</h3>
             {(
               [
-                ["logo", "לוגו האתר", logo.url],
-                ["icon", "סמל בלשונית הדפדפן", "/favicon.png"],
+                ["logo", "לוגו האתר", logoUrl],
+                ["icon", "סמל בלשונית הדפדפן", symbolUrl],
                 ["share", "תמונת ברירת מחדל לשיתוף", heroPhotos[0].src],
               ] as const
             ).map(([key, label, fallback]) => (

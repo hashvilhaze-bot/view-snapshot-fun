@@ -53,7 +53,7 @@ import { VisualFrame } from "./visual-frame";
 import { VisualContextMenu, type MenuPoint, type MenuCommand } from "./visual-context-menu";
 import { ElementPanel } from "./visual-fields";
 import { designRequest, useVisualSession } from "./visual-session";
-import logo from "@/assets/hashvil-haze-logo.png.asset.json";
+import { logoUrl } from "@/lib/brand-assets";
 type Bundle = { document: SiteDocument; records: Record<string, LayerRecord> };
 type Props = {
   embedded?: boolean;
@@ -550,7 +550,7 @@ function Workspace({
           >
             <ArrowRight size={19} />
           </button>
-          <img src={logo.url} alt="השביל הזה" />
+          <img src={logoUrl} alt="השביל הזה" />
           <div className="ve-title">
             <span>עורך ויזואלי</span>
             <h2>{doc.title}</h2>

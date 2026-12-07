@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import logo from "@/assets/hashvil-haze-logo.png.asset.json";
+import { logoUrl } from "@/lib/brand-assets";
 import { TechnicalPage } from "@/components/technical-page";
 import { PilotFooter } from "@/components/pilot/pilot-footer";
 import { usePilotMotion } from "@/components/pilot/pilot-motion";
@@ -77,7 +77,7 @@ function PilotLayout({ missing = false }: { missing?: boolean } = {}) {
       >
         <div className="p-wrap flex items-center justify-between gap-6 py-3">
           <Link to="/pilot" aria-label="השביל הזה — דף הבית של הפיילוט" className="shrink-0">
-            <img src={logo.url} alt="השביל הזה" className="h-12 w-auto" />
+            <img src={logoUrl} alt="השביל הזה" className="h-12 w-auto" />
           </Link>
           <nav aria-label="ניווט ראשי" className="p-nav hidden items-center gap-8 md:flex">
             {links}

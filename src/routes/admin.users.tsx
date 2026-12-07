@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { adminEntry } from "@/lib/admin-address";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Module, FetchState } from "@/components/admin/operations";
@@ -136,7 +137,7 @@ function Users() {
         ...(permissions ? { permissions } : {}),
       });
       if (res.token && res.expires) {
-        const link = new URL("/admin", location.origin);
+        const link = new URL(adminEntry, location.origin);
         link.hash = "invite=" + res.token;
         setIssued({ url: link.href, expires: res.expires, email: target });
       } else setMessage(operation === "disable" ? "הגישה לחשבון הוסרה." : "ההרשאות עודכנו.");

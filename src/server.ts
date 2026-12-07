@@ -5,6 +5,7 @@ import { sitePages } from "./lib/site-pages";
 import { fetchPublicConfig } from "./lib/cms";
 import { normalizePath, redirectTarget } from "./lib/site-controls";
 import { PUBLIC_ORIGIN } from "./lib/public-meta";
+import { adminAddress, adminEntry } from "./lib/admin-address";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -62,6 +63,18 @@ const siteServer = {
   async fetch(request: Request, env: unknown, ctx: unknown): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (request.method === "GET" || request.method === "HEAD") {
+      if (/^\/admin(?:\/|$)/.test(path))
+        return new Response(null, {
+          status: 308,
+          headers: { Location: adminAddress(path) + url.search },
+        });
+      if (/^\/(?:auth|profile)\/?$/.test(path) || path === adminEntry.slice(0, -1))
+        return new Response(null, {
+          status: 308,
+          headers: { Location: adminEntry + (path.startsWith("/admin") ? url.search : "") },
+        });
+    }
     // The router trims a trailing slash before its loaders see the original request.
     if (
       path.length > 1 &&
@@ -251,7 +264,7 @@ export default {
         ? missingResponse(response, request.method)
         : new Response(response.body, response);
     result.headers.set("X-Content-Type-Options", "nosniff");
-    if (/^\/(admin|auth|profile)(\/|$)/i.test(url.pathname)) {
+    if (/^\/(admin(?:-5452)?|auth|profile)(\/|$)/i.test(url.pathname)) {
       result.headers.set("Cache-Control", "private, no-store");
       result.headers.set("X-Robots-Tag", "noindex, nofollow");
       result.headers.set("Referrer-Policy", "no-referrer");

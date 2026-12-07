@@ -12,7 +12,7 @@ import { usesPublicDocument } from "@/lib/public-address";
 import { currentPreview } from "@/lib/current-preview";
 import runtimeUrl from "@/lib/public-runtime.ts?worker&url";
 import { fetchPublicConfig } from "@/lib/cms";
-import siteLogo from "@/assets/hashvil-haze-logo.png.asset.json";
+import { brandIcon, brandLogo } from "@/lib/brand-assets";
 import { ArrowUpLeft } from "lucide-react";
 import { observePage } from "@/lib/form-attribution";
 import { Measurement } from "@/components/measurement";
@@ -158,7 +158,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: match.context.cms?.controls?.site_brand?.icon || "/favicon.png" },
+      { rel: "icon", href: brandIcon(match.context.cms?.controls?.site_brand?.icon) },
     ],
   }),
 
@@ -233,7 +233,7 @@ function RootComponent() {
                 <div className="site-frame">
                   <Link className="admin-brand" to="/admin">
                     <img
-                      src={cms?.controls?.site_brand?.logo || siteLogo.url}
+                      src={brandLogo(cms?.controls?.site_brand?.logo)}
                       alt={cms?.controls?.site_brand?.name || siteName}
                       width={136}
                       height={60}

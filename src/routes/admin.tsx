@@ -7,6 +7,7 @@ import { canOpen, TeamContext, teamRequest, permissionsSchema } from "@/lib/team
 import { adminSections } from "@/components/admin/sections";
 import { TeamNav } from "@/components/admin/team-nav";
 import { TeamInvite } from "@/components/admin/team-invite";
+import { StaffSignIn } from "@/components/admin/staff-sign-in";
 import { readInvite, forgetInvite } from "@/lib/team-invite-storage";
 
 const requestOrigin = createIsomorphicFn()
@@ -90,6 +91,17 @@ function Admin() {
     setToken(null);
     if (user) void q.refetch();
   }
+  if (ready && !loading && !user && !token) {
+    return (
+      <section className="staff-login">
+        <h1 className="p-h1">כניסה לניהול האתר</h1>
+        <p>
+          הכניסה מיועדת לצוות ״השביל הזה״. בחרו בחשבון Google שקיבל הרשאה לניהול או לעריכת האתר.
+        </p>
+        <StaffSignIn />
+      </section>
+    );
+  }
   return (
     <section className="site-frame p-section content-admin">
       <div className="team-heading">
@@ -112,14 +124,7 @@ function Admin() {
         <p role="status">בודקים הרשאת כניסה…</p>
       ) : token ? (
         <TeamInvite token={token} email={user?.email} signOut={leave} finish={finish} />
-      ) : !user ? (
-        <>
-          <p>כדי להיכנס למערכת, התחברו עם חשבון Google שלכם.</p>
-          <Link className="p-btn p-btn-primary" to="/auth" search={{ next: "admin" }}>
-            כניסה עם Google
-          </Link>
-        </>
-      ) : q.isError ? (
+      ) : !user ? null : q.isError ? (
         <>
           <p role="alert">לא הצלחנו לבדוק את ההרשאה כרגע.</p>
           <button onClick={() => void q.refetch()}>בדיקה חוזרת</button>

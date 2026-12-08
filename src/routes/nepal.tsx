@@ -1,9 +1,9 @@
+import { journalPhotos } from "@/lib/journal/photos";
 import { MatchPrompt, Breadcrumbs } from "@/components/content-navigation";
 import { breadcrumbData } from "@/lib/navigation-meta";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import heroHimalaya from "@/assets/hero-himalaya.jpg";
 import annapurna1 from "@/assets/gallery/annapurna-1.jpg";
 import kathmandu2 from "@/assets/gallery/kathmandu-2.jpg";
 import { Card, Insight, PageHero, Section } from "@/components/page";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/nepal")({
       "נפאל בכמה רגעים: הרים, ערים, כפרים וג׳ונגל במדינה קטנה אחת — ומכאן הכניסה לטרקים, לחוויות שמעבר להם ולמרכז הידע.",
       "/nepal",
       "website",
-      heroHimalaya,
+      journalPhotos.mountain.src,
       {
         title: "נפאל — מה יש שם, ולמה זה מיוחד",
         description: "מדינה קטנה שמכילה עולמות: הרים, עמקים, ערים ותרבות חיה.",
@@ -48,8 +48,8 @@ function NepalPage() {
         kicker="נפאל"
         title="נפאל היא הרבה יותר מטרק"
         lead="טרק בגובה, כמה ימים בין כפרים או ביקור בערים של עמק קטמנדו. בנפאל נמצאות שמונה מ־14 הפסגות בעולם שגובהן מעל 8,000 מטר, ומדרום להן משתרעים יערות ומישורים חמים."
-        image={heroHimalaya}
-        imageAlt="רכס מושלג בהימלאיה באור ראשון"
+        image={journalPhotos.mountain.src}
+        imageAlt={journalPhotos.mountain.alt}
       />
 
       <Section kicker="נפאל בכמה רגעים" className="!py-4 sm:!py-6">

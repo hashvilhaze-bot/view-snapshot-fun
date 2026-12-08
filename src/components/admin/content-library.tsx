@@ -47,7 +47,7 @@ import { galleries } from "@/lib/galleries";
 import { ContentFields, SeoFields } from "./content-form";
 import { PageParts } from "./page-parts";
 import { FetchState } from "./operations";
-import ridge from "@/assets/valley-golden.jpg";
+import ridge from "@/assets/gallery/khopra-danda.jpg";
 
 type Base = "/admin/content" | "/admin/treks" | "/admin/home";
 const icons = {

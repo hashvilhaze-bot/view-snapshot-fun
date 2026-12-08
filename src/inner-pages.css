@@ -276,6 +276,7 @@
   background: linear-gradient(270deg, rgb(17 40 61 / .97) 10%, rgb(17 40 61 / .86) 58%, rgb(17 40 61 / .66));
 }
 .match-prompt .p-h3 { color: white; font-size: clamp(1.5rem, 2.7vw, 2.6rem); }
+.match-prompt .experience-match-link { color: #fff; text-decoration: underline; text-underline-offset: .18em; padding-block: .7rem; }
 .match-prompt-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
 .match-prompt .match-prompt-secondary { color: white; border: 1px solid currentColor; background: #183149; }
 .match-prompt p {

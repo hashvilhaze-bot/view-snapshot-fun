@@ -1,6 +1,5 @@
-import bhutanImg from "@/assets/destinations/bhutan.jpg";
+import { journalPhotos } from "@/lib/journal/photos";
 import tibetImg from "@/assets/destinations/tibet.jpg";
-import nepalImg from "@/assets/hero-himalaya.jpg";
 
 /**
  * Destination registry. "השביל הזה" is the brand; Nepal is simply the most
@@ -35,8 +34,8 @@ export const destinations: Destination[] = [
     blurb:
       "היעד המרכזי שלנו, והמפותח ביותר באתר: טרקים בכל רמות המאמץ, ערים ותרבות חיה, כפרים בגבעות וג׳ונגל בשפלה. כאן יש לנו הכי הרבה ניסיון, הכי הרבה שותפים בשטח והכי הרבה דרכים להרכיב טיול שמתאים לכם.",
     cta: "לגלות את נפאל",
-    image: nepalImg,
-    imageAlt: "רכס מושלג בהימלאיה באור ראשון",
+    image: journalPhotos.mountain.src,
+    imageAlt: journalPhotos.mountain.alt,
     status: "developed",
   },
   {
@@ -47,8 +46,8 @@ export const destinations: Destination[] = [
     blurb:
       "בהוטן היא חוויה אחרת לגמרי מנפאל: קטנה, מסודרת, שקטה, עם נוכחות בודהיסטית חזקה ומספר מבקרים מוגבל. אנחנו בונים כרגע את התוכן המקצועי ליעד הזה, ובינתיים אפשר לדבר איתנו ישירות.",
     cta: "לגלות את בהוטן",
-    image: bhutanImg,
-    imageAlt: "מבנה מנזר בהוטני לבן על רכס מיוער מעל עמק אפוף ערפל",
+    image: journalPhotos.monastery.src,
+    imageAlt: journalPhotos.monastery.alt,
     status: "opening",
   },
   {

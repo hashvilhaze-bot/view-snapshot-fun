@@ -1,11 +1,10 @@
+import { editorialPhoto } from "./editorial-photos";
 import { gosaikundaCredit, khopraCredit } from "./treks/photo-credits";
 import manaslu1 from "@/assets/gallery/manaslu-1.jpg";
 import manaslu2 from "@/assets/gallery/manaslu-2.jpg";
 import manaslu3 from "@/assets/gallery/manaslu-3.jpg";
 import manaslu4 from "@/assets/gallery/manaslu-4.jpg";
 import annapurna1 from "@/assets/gallery/annapurna-1.jpg";
-import annapurna2 from "@/assets/gallery/annapurna-2.jpg";
-import annapurna3 from "@/assets/gallery/annapurna-3.jpg";
 import annapurna4 from "@/assets/gallery/annapurna-4.jpg";
 import ph1 from "@/assets/gallery/pokhara-hills-1.jpg";
 import ph2 from "@/assets/gallery/pokhara-hills-2.jpg";
@@ -13,23 +12,11 @@ import ph3 from "@/assets/gallery/pokhara-hills-3.jpg";
 import ph4 from "@/assets/gallery/pokhara-hills-4.jpg";
 import ktm1 from "@/assets/gallery/kathmandu-1.jpg";
 import ktm2 from "@/assets/gallery/kathmandu-2.jpg";
-import ktm3 from "@/assets/gallery/kathmandu-3.jpg";
-import ktm4 from "@/assets/gallery/kathmandu-4.jpg";
-import pkr1 from "@/assets/gallery/pokhara-1.jpg";
 import pkr2 from "@/assets/gallery/pokhara-2.jpg";
 import pkr3 from "@/assets/gallery/pokhara-3.jpg";
-import vil1 from "@/assets/gallery/villages-1.jpg";
-import vil2 from "@/assets/gallery/villages-2.jpg";
-import vil3 from "@/assets/gallery/villages-3.jpg";
-import raft1 from "@/assets/gallery/rafting-1.jpg";
-import raft2 from "@/assets/gallery/rafting-2.jpg";
-import raft3 from "@/assets/gallery/rafting-3.jpg";
 import chit1 from "@/assets/gallery/chitwan-1.jpg";
 import chit2 from "@/assets/gallery/chitwan-2.jpg";
 import chit3 from "@/assets/gallery/chitwan-3.jpg";
-import yoga1 from "@/assets/gallery/yoga-rest-1.jpg";
-import yoga2 from "@/assets/gallery/yoga-rest-2.jpg";
-import yoga3 from "@/assets/gallery/yoga-rest-3.jpg";
 import poon1 from "@/assets/gallery/poonhill-1.jpg";
 import poon2 from "@/assets/gallery/poonhill-2.jpg";
 import poon3 from "@/assets/gallery/poonhill-3.jpg";
@@ -86,16 +73,8 @@ export const galleries: Record<string, Photo[]> = {
       alt: "מבני מחנה הבסיס של אנפורנה על השלג, למרגלות רכס מואר",
       caption: "הבוקר בתוך האגן",
     },
-    {
-      src: annapurna2,
-      alt: "מדרגות אבן ארוכות עולות ביער רודודנדרון אפוף ערפל",
-      caption: "מדרגות אבן ורודודנדרון",
-    },
-    {
-      src: annapurna3,
-      alt: "בית תה פשוט על רכס, גג פח כחול, ספסלי עץ וכבל כביסה",
-      caption: "בית תה על הרכס",
-    },
+    editorialPhoto("annapurna-2"),
+    editorialPhoto("annapurna-3"),
     {
       src: annapurna4,
       alt: "פסגת סלע חדה מתנשאת מעל רכסים מיוערים כהים",
@@ -215,23 +194,11 @@ export const galleries: Record<string, Photo[]> = {
       alt: "כיכר מקדשים נווארית עם גגות פגודה מדורגים וקורות עץ מגולפות",
       caption: "כיכר מקדשים",
     },
-    {
-      src: ktm3,
-      alt: "דוכן אוכל רחוב בקטמנדו, סירי מומו מהבילים וירקות חתוכים",
-      caption: "מומו על הדוכן",
-    },
-    {
-      src: ktm4,
-      alt: "סטופה בודהיסטית לבנה ודגלי תפילה, אנשים מקיפים אותה ויונים בכיכר",
-      caption: "סטופה בשעת בוקר",
-    },
+    editorialPhoto("kathmandu-3"),
+    editorialPhoto("kathmandu-4"),
   ],
   pokhara: [
-    {
-      src: pkr1,
-      alt: "סירה על אגם פווה בפוקרה, גבעות ירוקות משתקפות במים",
-      caption: "האגם לפני שהעיר מתעוררת",
-    },
+    editorialPhoto("pokhara-1"),
     {
       src: pkr2,
       alt: "מרפסת בית קפה על שפת האגם עם נוף לפסגות מושלגות",
@@ -244,55 +211,19 @@ export const galleries: Record<string, Photo[]> = {
     },
   ],
   villages: [
-    {
-      src: vil1,
-      alt: "תושבי כפר דשים תבואה בחצר בין בתי טיט וגגות סכך",
-      caption: "חצר בזמן קציר",
-    },
-    {
-      src: vil2,
-      alt: "אישה מבשלת דאל בהאט על כירת חימר במטבח כפרי",
-      caption: "דאל בהאט על הכירה",
-    },
-    {
-      src: vil3,
-      alt: "שביל בין טרסות מעובדות ונחל, בתים על המדרון וגשר חבלים",
-      caption: "השביל בין שני כפרים",
-    },
+    editorialPhoto("villages-1"),
+    editorialPhoto("villages-2"),
+    editorialPhoto("villages-3"),
   ],
   rafting: [
-    {
-      src: raft1,
-      alt: "רפסודה עם חותרים בתוך אשדות בנהר נפאלי",
-      caption: "בתוך האשדות",
-    },
-    {
-      src: raft2,
-      alt: "נהר טורקיז רחב בערוץ ירוק, כביש חצוב במדרון מעליו",
-      caption: "הנהר מהכביש",
-    },
-    {
-      src: raft3,
-      alt: "מחנה על גדת חול לצד הנהר, רפסודות על החוף, אוהלים ומדורה",
-      caption: "לילה על גדת החול",
-    },
+    editorialPhoto("rafting-1"),
+    editorialPhoto("rafting-2"),
+    editorialPhoto("rafting-3"),
   ],
   "yoga-rest": [
-    {
-      src: yoga1,
-      alt: "שביל לצד בית הארחה בהרים ושלט המכוון למטיילים",
-      caption: "בית הארחה על השביל",
-    },
-    {
-      src: yoga2,
-      alt: "גן שקט של אכסניה בגבעות, ערסל בין עצים וכיסא עץ עם ספר",
-      caption: "גן, ערסל, ספר",
-    },
-    {
-      src: yoga3,
-      alt: "ידיים מחזיקות כוס תה חמה על מעקה מרפסת מול רכסים מעורפלים",
-      caption: "בוקר בלי לוח זמנים",
-    },
+    editorialPhoto("yoga-rest-1"),
+    editorialPhoto("yoga-rest-2"),
+    editorialPhoto("yoga-rest-3"),
   ],
   chitwan: [
     {

@@ -2,7 +2,7 @@ import { managedMeta } from "@/lib/public-meta";
 import { collectionData } from "@/lib/navigation-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import valleyGolden from "@/assets/valley-golden.jpg";
+import khopraMountain from "@/assets/gallery/khopra-danda.jpg";
 import { Card, PageHero, Section } from "@/components/page";
 import { publishedCatalog } from "@/lib/published-catalog";
 
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/destinations/")({
       "נפאל, בהוטן וטיבט נמצאות באותו אזור של העולם ומציעות חוויות שונות מאוד. אפשר להתחיל מיעד, ואפשר להתחיל מסוג החוויה שמחפשים.",
       "/destinations",
       "website",
-      valleyGolden,
+      khopraMountain,
       {
         title: "לאן השביל יכול לקחת אתכם?",
         description: "שלושה עולמות שונים באותו אזור של ההימלאיה — ודרך אחת למצוא את שלכם.",
@@ -34,8 +34,8 @@ function DestinationsPage() {
         kicker="יעדים"
         title="לאן השביל יכול לקחת אתכם?"
         lead="נפאל, בהוטן וטיבט נמצאות באותו אזור של העולם, אבל מציעות חוויות שונות מאוד."
-        image={valleyGolden}
-        imageAlt="ענן זהוב מעל פסגה מושלגת בהימלאיה"
+        image={khopraMountain}
+        imageAlt="פסגת דהאולגירי כפי שהיא נראית מרכס קופרה דנדה"
       />
 
       <Section className="pb-10">

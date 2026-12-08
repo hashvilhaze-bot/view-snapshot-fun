@@ -29,6 +29,7 @@ export function PageHeroMarkup({
   lead,
   image,
   imageAlt,
+  imageCaption,
   size = "default",
   actions,
   managed = true,
@@ -39,6 +40,7 @@ export function PageHeroMarkup({
   lead?: string;
   image?: string | undefined;
   imageAlt?: string | undefined;
+  imageCaption?: string | undefined;
   size?: SectionSize;
   actions?: ReactNode;
   managed?: boolean;
@@ -47,6 +49,17 @@ export function PageHeroMarkup({
   const doc =
     managed && (item?.kind === "page" || item?.kind === "destination") ? item.doc : undefined;
   const customCover = doc && appPages.has(doc.path) ? doc.presentation?.cover : undefined;
+  const coverPhoto = image ? (
+    <img
+      data-editor-photo="cover"
+      src={image}
+      alt={imageAlt ?? ""}
+      width={1000}
+      height={700}
+      fetchPriority="high"
+      className="inner-hero-photo"
+    />
+  ) : null;
   const hasImage = customCover === undefined ? !!image : !!customCover?.src;
   return (
     <>
@@ -70,18 +83,13 @@ export function PageHeroMarkup({
             customCover?.src ? (
               <LivePhoto photo={customCover} />
             ) : null
+          ) : imageCaption && coverPhoto ? (
+            <figure>
+              {coverPhoto}
+              <figcaption className="mt-1 text-sm text-ink/80">{imageCaption}</figcaption>
+            </figure>
           ) : (
-            image && (
-              <img
-                data-editor-photo="cover"
-                src={image}
-                alt={imageAlt ?? ""}
-                width={1000}
-                height={700}
-                fetchPriority="high"
-                className="inner-hero-photo"
-              />
-            )
+            coverPhoto
           )}
         </div>
       </section>

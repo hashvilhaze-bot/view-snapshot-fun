@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { libraryRows, singular } from "@/lib/library";
 import { ChevronLeft } from "lucide-react";
-import ridge from "@/assets/valley-golden.jpg";
+import ridge from "@/assets/gallery/khopra-danda.jpg";
 export const Route = createFileRoute("/admin/")({ component: Overview });
 function LeadMetrics() {
   const q = useSection("overview", overviewSchema);

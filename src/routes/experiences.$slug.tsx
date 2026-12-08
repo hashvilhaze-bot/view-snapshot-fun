@@ -1,5 +1,5 @@
 import { FormattedText } from "@/components/formatted-text";
-import { Breadcrumbs, MatchPrompt } from "@/components/content-navigation";
+import { Breadcrumbs } from "@/components/content-navigation";
 import { breadcrumbData, structuredData } from "@/lib/navigation-meta";
 import { PUBLIC_ORIGIN, managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
@@ -9,6 +9,12 @@ import { findCatalogItem } from "@/lib/catalog";
 import { experiences } from "@/lib/content";
 import { LibrarySections } from "@/components/library-sections";
 import { galleries } from "@/lib/galleries";
+import { FaqList } from "@/components/renewed/faq";
+import { WhatsappIcon } from "@/components/whatsapp-icon";
+import { whatsappHref } from "@/lib/leads";
+import { experienceGuide } from "@/lib/experience-guides";
+import { faqSchema } from "@/lib/treks/itineraries";
+import { heroPhotos } from "@/lib/home-hero-photos";
 import { saveTripContext } from "@/lib/trip-context";
 
 export const Route = createFileRoute("/experiences/$slug")({
@@ -26,19 +32,26 @@ export const Route = createFileRoute("/experiences/$slug")({
           combine: doc.fields["combine"] ?? "",
           details: [] as string[],
         },
+        faq: (doc.presentation?.faq ?? []).filter((q) => q.question.trim() && q.answer.trim()),
         sections: doc.sections,
         originalSlug: source?.split("/").pop() ?? params.slug,
       };
     }
     const item = experiences.find((e) => e.slug === params.slug);
     if (!item) throw notFound();
-    return { item, sections: null, originalSlug: item.slug };
+    const guide = experienceGuide(item.slug);
+    return {
+      item,
+      sections: guide?.sections ?? [],
+      faq: guide?.faq ?? [],
+      originalSlug: item.slug,
+    };
   },
   head: ({ loaderData, match }) => {
     if (!loaderData) {
       return { meta: [{ title: "לא נמצא" }, { name: "robots", content: "noindex" }] };
     }
-    const { item } = loaderData;
+    const { item, faq, originalSlug } = loaderData;
     return {
       ...managedMeta(
         match.context.cms,
@@ -46,10 +59,11 @@ export const Route = createFileRoute("/experiences/$slug")({
         item.intro,
         "/experiences/" + item.slug,
         "article",
-        galleries[item.slug]?.[0]?.src,
+        galleries[originalSlug]?.[0]?.src,
       ),
       scripts: [
         breadcrumbData("experiences", item.slug, item.name),
+        ...(faq.length ? [structuredData(faqSchema(faq))] : []),
         structuredData({
           "@context": "https://schema.org",
           "@type": "Article",
@@ -57,8 +71,8 @@ export const Route = createFileRoute("/experiences/$slug")({
           description: item.intro,
           inLanguage: "he",
           mainEntityOfPage: PUBLIC_ORIGIN + "/experiences/" + item.slug,
-          image: galleries[item.slug]?.[0]?.src
-            ? new URL(galleries[item.slug]![0]!.src, PUBLIC_ORIGIN).href
+          image: galleries[originalSlug]?.[0]?.src
+            ? new URL(galleries[originalSlug]![0]!.src, PUBLIC_ORIGIN).href
             : undefined,
         }),
       ],
@@ -69,7 +83,11 @@ export const Route = createFileRoute("/experiences/$slug")({
 
 function ExperiencePage() {
   const formats = Route.useRouteContext().item?.doc.fieldFormats;
-  const { item, sections, originalSlug } = Route.useLoaderData();
+  const { item, sections, originalSlug, faq } = Route.useLoaderData();
+  const guide = experienceGuide(originalSlug);
+  const messageLink = whatsappHref(
+    "היי אוהד, קראתי באתר על " + item.name + " ואשמח לשלב את החוויה בטיול לנפאל.",
+  );
   const photos = galleries[originalSlug] ?? [];
   const catalogItem = findCatalogItem("experience", item.slug);
   const facts: { label: string; value: string }[] = [];
@@ -93,7 +111,10 @@ function ExperiencePage() {
         lead={item.intro}
         image={photos[0]?.src}
         imageAlt={photos[0]?.alt}
+        imageCaption={photos[0]?.src.startsWith("/travel-images/") ? photos[0].caption : undefined}
       />
+
+      {sections[0] && <LibrarySections sections={[sections[0]]} />}
 
       {photos.length > 1 && (
         <Section>
@@ -116,7 +137,7 @@ function ExperiencePage() {
         </Section>
       )}
 
-      <Section title="מה יש שם">
+      <Section>
         <Insight text={<FormattedText text={item.surprise} runs={formats?.["surprise"]} />} />
         <ul className="mt-4 space-y-3">
           {item.details.map((d) => (
@@ -128,8 +149,8 @@ function ExperiencePage() {
         </ul>
       </Section>
 
-      {sections && <LibrarySections sections={sections} />}
-      <Section title="משתלב טוב עם...">
+      <LibrarySections sections={sections.slice(1)} />
+      <Section title="איך לשלב בטיול">
         <Card>
           <p className="text-[0.9375rem] leading-relaxed text-ink/75">
             {<FormattedText text={item.combine} runs={formats?.["combine"]} />}
@@ -142,13 +163,27 @@ function ExperiencePage() {
         </Card>
       </Section>
 
-      {/* One primary action: the experience is already part of the request. */}
-      <Section className="!pb-12">
-        <Card className="text-center">
-          <p className="text-[0.84375rem] leading-relaxed text-ink/70">
-            הבקשה תכלול את החוויה הזו — לא נבקש לבחור אותה שוב.
-          </p>
-          <div className="mt-3">
+      {faq.length > 0 && (
+        <Section title={"שאלות ותשובות על " + item.name}>
+          <FaqList
+            items={faq.map((q) => ({
+              question: q.question,
+              answer: <FormattedText text={q.answer} runs={q.answerRich} />,
+            }))}
+          />
+        </Section>
+      )}
+      <Section>
+        <aside className="match-prompt">
+          <img className="match-prompt-scenery" src={heroPhotos[2].src} alt="" loading="lazy" />
+          <div>
+            <h2 className="p-h3">{guide?.invitation ?? "איך תרצו לשלב את החוויה בטיול?"}</h2>
+            <p>
+              {guide?.invitationText ??
+                "ספרו לנו מי נוסע ומה מעניין אתכם, ונבדוק יחד איך לשלב את החוויה בדרך."}
+            </p>
+          </div>
+          <div className="match-prompt-actions">
             <Link
               to="/quote"
               search={{ experience: item.slug }}
@@ -163,16 +198,25 @@ function ExperiencePage() {
                   summary: `${item.name} — ${item.kicker}`,
                 })
               }
-              className="inline-block rounded-control bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment"
+              className="p-btn p-btn-primary"
             >
-              הבקשה כוללת: {item.name}
+              לתכנון הטיול עם אוהד
+            </Link>
+            {messageLink && (
+              <a
+                href={messageLink}
+                className="p-btn match-prompt-secondary"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <WhatsappIcon /> לכתוב לאוהד
+              </a>
+            )}
+            <Link to="/match" className="experience-match-link">
+              לשאלון ההכוונה
             </Link>
           </div>
-        </Card>
-      </Section>
-
-      <Section>
-        <MatchPrompt />
+        </aside>
       </Section>
     </>
   );

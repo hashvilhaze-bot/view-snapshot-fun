@@ -1,7 +1,7 @@
 import { MatchPrompt } from "@/components/content-navigation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import valleyGolden from "@/assets/valley-golden.jpg";
+import khopraMountain from "@/assets/gallery/khopra-danda.jpg";
 import { Card, EffortBars, PageHero, Section } from "@/components/page";
 import { publishedCatalog } from "@/lib/published-catalog";
 import { collectionData } from "@/lib/navigation-meta";
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/treks/")({
         : "מפון היל ועד אוורסט בייס קמפ. משווים בין תשעה מסלולים לפי החוויה, הגובה ומספר ימי ההליכה ומתכננים טיול אישי.",
       "/treks",
       "website",
-      valleyGolden,
+      khopraMountain,
     ),
     scripts: [collectionData("treks", publishedCatalog(match.context.cms).treks)],
   }),
@@ -36,8 +36,8 @@ function TreksPage() {
         kicker="טרקים ומסלולים"
         title="יש יותר מדרך אחת לפגוש את ההימלאיה"
         lead="יש מי שרוצה ללכת גבוה ורחוק, ויש מי שמעדיף כמה ימים בהרים ואחריהם מרפסת מול האגם בפוקרה. ההבדל האמיתי הוא בגובה, במספר הימים ובאופי החוויה."
-        image={valleyGolden}
-        imageAlt="ענן זהוב מעל פסגה מושלגת בהימלאיה"
+        image={khopraMountain}
+        imageAlt="פסגת דהאולגירי כפי שהיא נראית מרכס קופרה דנדה"
         size="xwide"
       />
 

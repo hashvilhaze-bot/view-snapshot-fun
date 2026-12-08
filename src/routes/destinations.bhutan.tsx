@@ -1,10 +1,10 @@
+import { journalPhotos } from "@/lib/journal/photos";
 import { Breadcrumbs } from "@/components/content-navigation";
 import { breadcrumbData } from "@/lib/navigation-meta";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { Card, PageHero, Section, WhatsappButton } from "@/components/page";
-import bhutanImg from "@/assets/destinations/bhutan.jpg";
 
 export const Route = createFileRoute("/destinations/bhutan")({
   component: BhutanPage,
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/destinations/bhutan")({
       "בהוטן היא חוויה שקטה ומסודרת בהימלאיה המזרחית, שונה מאוד מנפאל. אנחנו בונים כרגע את התוכן המקצועי ליעד, ואפשר לדבר איתנו על טיול בבהוטן.",
       "/destinations/bhutan",
       "website",
-      bhutanImg,
+      journalPhotos.monastery.src,
       {
         title: "בהוטן — הימלאיה בקצב אחר",
         description: "יעד שאנחנו בונים כרגע, בלי הבטחות ובלי פרטים שלא אימתנו.",
@@ -33,8 +33,8 @@ function BhutanPage() {
         kicker="בהוטן"
         title="הימלאיה בקצב אחר"
         lead="בהוטן היא מדינה קטנה בהימלאיה המזרחית, שקטה ומסודרת, עם נוכחות בודהיסטית חזקה ומספר מבקרים מוגבל. מי שמגיע לשם מחפש בדרך כלל משהו אחר ממי שהולך לטרק ארוך בנפאל."
-        image={bhutanImg}
-        imageAlt="מנזר בהוטני לבן על רכס מיוער מעל עמק אפוף ערפל"
+        image={journalPhotos.monastery.src}
+        imageAlt={journalPhotos.monastery.alt}
       />
 
       <Section title="למי זה יכול להתאים">

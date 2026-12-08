@@ -1,4 +1,4 @@
-import defaultShareImage from "@/assets/valley-golden.jpg";
+import defaultShareImage from "@/assets/gallery/khopra-danda.jpg";
 import { siteName } from "./site-controls";
 
 export const PUBLIC_ORIGIN = "https://this-path-napal.lovable.app";

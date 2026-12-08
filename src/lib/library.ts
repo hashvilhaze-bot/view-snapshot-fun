@@ -202,7 +202,14 @@ export async function libraryRows() {
 export async function libraryEntry(id: string) {
   const { data, error } = await supabase.rpc("library_read", { item_id: id });
   if (error) throw error;
-  return entrySchema.parse(data);
+  const entry = entrySchema.parse(data);
+  if (entry.kind !== "experience") return entry;
+  const { includeExperienceGuide } = await import("./experience-guides");
+  return {
+    ...entry,
+    doc: includeExperienceGuide(entry.doc, entry.source),
+    published: entry.published && includeExperienceGuide(entry.published, entry.source),
+  };
 }
 export async function writeEntry(
   id: string,
@@ -239,7 +246,10 @@ export async function publicEntry(path: string) {
     .rpc("library_public", { address: path })
     .abortSignal(AbortSignal.timeout(3000));
   if (error) throw error;
-  return publicationSchema.nullable().parse(data);
+  const entry = publicationSchema.nullable().parse(data);
+  if (entry?.state !== "published" || entry.kind !== "experience") return entry;
+  const { includeExperienceGuide } = await import("./experience-guides");
+  return { ...entry, doc: includeExperienceGuide(entry.doc, entry.source) };
 }
 
 export const librarySearch = (v: Record<string, unknown>) =>

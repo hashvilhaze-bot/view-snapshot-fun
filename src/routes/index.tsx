@@ -1,5 +1,5 @@
+import { journalPhotos } from "@/lib/journal/photos";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import heroHimalaya from "@/assets/hero-himalaya.jpg";
 import ohadPhotoAsset from "@/assets/ohad-coffee-portrait.jpg.asset.json";
 import { ManagedForm } from "@/components/managed-form";
 import { defaultForm } from "@/lib/page-presentation";
@@ -367,7 +367,7 @@ function Home() {
                     <div className="p-story-detail p-story-trail" data-p-story-frame>
                       <img
                         src={p.src}
-                        alt="תקריב מתוך אותו צילום: מטיילים בשביל שבין הטרסות"
+                        alt=""
                         loading="lazy"
                         decoding="async"
                         width={960}
@@ -377,7 +377,7 @@ function Home() {
                     <div className="p-story-detail p-story-bridge" data-p-story-frame>
                       <img
                         src={p.src}
-                        alt="תקריב מתוך אותו צילום: גשר מעל הנחל ובתי הכפר על המדרון"
+                        alt=""
                         loading="lazy"
                         decoding="async"
                         width={960}
@@ -433,7 +433,7 @@ function Home() {
         <div className="p-wrap">
           <div className="home-contact-grid">
             <div className="home-contact-copy p-on-photo">
-              <img src={heroHimalaya} alt="" loading="lazy" width={1000} height={750} />
+              <img src={journalPhotos.mountain.src} alt="" loading="lazy" width={1000} height={750} />
               <div className="home-contact-intro">
                 <h2 id="home-contact-title" className="p-h2">
                   איזה טיול לנפאל מתאים לכם?

@@ -1,19 +1,22 @@
 import { managedMeta } from "@/lib/public-meta";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import bedNathRegmi from "@/assets/bed-nath-regmi.jpg";
 import kathmanduDusk from "@/assets/kathmandu-dusk.jpg";
 import ohadPortraitAsset from "@/assets/ohad-coffee-portrait.jpg.asset.json";
 import ohadWideAsset from "@/assets/ohad-coffee-wide.jpg.asset.json";
 import shalomTeam from "@/assets/shalom-team.jpg";
-import { Accordion, Card, PageHero, Section } from "@/components/page";
+import { Accordion, PageHero, Section } from "@/components/page";
+import { MatchPrompt } from "@/components/content-navigation";
+import { faqSchema } from "@/lib/treks/itineraries";
+import { structuredData } from "@/lib/navigation-meta";
 import { galleries } from "@/lib/galleries";
 import { NEPAL_PARTNER_NAME, NEPAL_PARTNER_ROLE } from "@/lib/leads";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
-  head: ({ match }) =>
-    managedMeta(
+  head: ({ match }) => ({
+    ...managedMeta(
       match.context.cms,
       "מי אנחנו — השביל הזה",
       "היכרות אישית ותכנון בעברית עם אוהד, וניסיון מקומי עמוק בנפאל עם סוכנות שלום מקטמנדו — מעטפת אחת מהשיחה הראשונה ועד החזרה הביתה.",
@@ -25,39 +28,36 @@ export const Route = createFileRoute("/about")({
         description: "האנשים, הניסיון המקומי והליווי שנמשך לאורך כל הטיול.",
       },
     ),
+    scripts: [structuredData(faqSchema(aboutFaq))],
+  }),
 });
 
-const steps: [string, string, string][] = [
-  [
-    "01",
-    "מכירים ומקשיבים",
-    "שיחה שבה מבינים מה אתם מחפשים, כמה זמן יש, מי נוסע, מה מעניין אתכם ומה הניסיון שלכם.",
-  ],
-  [
-    "02",
-    "בוחנים את האפשרויות",
-    "מציגים כמה כיוונים שיכולים באמת להתאים ומסבירים את ההבדלים, בלי להציף בעשרות מסלולים.",
-  ],
-  [
-    "03",
-    "בונים את הטיול",
-    "מתאימים את המסלול, הקצב, מספר הימים, הלינה, ההתאקלמות, התחבורה והחוויות סביב הדרך.",
-  ],
-  [
-    "04",
-    "סוגרים את הפרטים",
-    "אחרי אישור המסלול מטפלים בתיאומים ובהזמנות הרלוונטיים, ומכינים אתכם ליציאה בצורה מסודרת.",
-  ],
-  [
-    "05",
-    "מלווים גם בנפאל",
-    "בזמן הטיול יש לכם כתובת לשאלות ולשינויים, וצוות מקומי מנוסה שיכול לפעול בשטח.",
-  ],
-  [
-    "06",
-    "עד שחוזרים הביתה",
-    "הליווי לא נגמר בנחיתה בקטמנדו. אנחנו נשארים איתכם עד סוף הטיול והחזרה הביתה.",
-  ],
+const aboutFaq = [
+  {
+    question: "האם אתם עוזרים לי לתכנן טיול לנפאל?",
+    answer:
+      "כן. בשיחה עם אוהד מספרים מי נוסע, כמה זמן עומד לרשותכם ומה מושך אתכם בנפאל. משם בוחרים יחד אילו מקומות וחוויות לשלב בדרך.",
+  },
+  {
+    question: "איך בוחרים טרק שמתאים לי?",
+    answer:
+      "נדבר על הניסיון שלכם בהליכה, על הקצב שנוח לכם ועל מה תרצו לראות. נשווה בין כמה מסלולים ונסביר מה המשמעות של כל בחירה מבחינת ימי הליכה, גובה ולינה.",
+  },
+  {
+    question: "אפשר לשלב טרק עם כמה ימים רגועים בנפאל?",
+    answer:
+      "כן. אפשר לשלב את ימי ההליכה עם שהייה בכפרים, ביקור בקטמנדו או מנוחה בפוקרה. בונים את סדר הימים סביב מה שמעניין אתכם ומשאירים זמן להגעה ולהתאקלמות.",
+  },
+  {
+    question: "מי מטפל בלינה, בתחבורה ובהזמנות?",
+    answer:
+      "אחרי שמאשרים את המסלול, אוהד והצוות בנפאל מתאמים את השירותים שסיכמתם עליהם ועוברים איתכם על הפרטים לפני היציאה.",
+  },
+  {
+    question: "למי פונים אם צריך לשנות תוכנית במהלך הטיול?",
+    answer:
+      "אפשר לפנות לאוהד או לצוות המקומי בנפאל. הצוות מכיר את המסלול שתכננתם, בודק מה אפשרי בשטח ועוזר לתאם את השינוי עד החזרה הביתה.",
+  },
 ];
 
 function AboutPage() {
@@ -177,30 +177,17 @@ function AboutPage() {
         </div>
       </section>
 
-      {/* "How we work" lives only here, folded so the page stays short. */}
-      <Section title="איך אנחנו עובדים" className="py-6 sm:py-7">
+      <Section title="שאלות על תכנון טיול לנפאל" className="py-6 sm:py-7">
         <Accordion
-          items={steps.map(([n, t, d]) => ({
-            title: `${n} · ${t}`,
-            content: <p>{d}</p>,
+          items={aboutFaq.map(({ question, answer }) => ({
+            title: question,
+            content: <p>{answer}</p>,
           }))}
         />
-        <p className="mt-4 text-[0.875rem] leading-relaxed text-ink/70">
-          גם כשצריך לשנות תוכנית באמצע הטיול, יש מי שמטפל בזה — מי שנמצא בשטח יודע מה הובטח לכם, ומי
-          שתכנן איתכם יודע מה קורה שם עכשיו.
-        </p>
       </Section>
 
       <Section className="!pt-2 !pb-12">
-        <Card className="text-center">
-          <p className="font-display text-[1.125rem] font-bold">נתחיל מהשיחה הראשונה?</p>
-          <Link
-            to="/match"
-            className="mt-4 inline-block rounded-control bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment"
-          >
-            בואו נמצא את השביל שלכם
-          </Link>
-        </Card>
+        <MatchPrompt />
       </Section>
     </>
   );

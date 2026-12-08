@@ -144,7 +144,8 @@
   outline-offset: 0.15rem;
 }
 .route-viewer {
-  max-inline-size: 64rem;
+  inline-size: 100%;
+  min-inline-size: 0;
   margin-block: var(--site-gap);
 }
 .route-legend,

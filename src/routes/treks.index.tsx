@@ -1,3 +1,4 @@
+import { MatchPrompt } from "@/components/content-navigation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import valleyGolden from "@/assets/valley-golden.jpg";
@@ -53,7 +54,10 @@ function TreksPage() {
           כאן אפשר לבחור נקודת מוצא לטיול. אפשר להוסיף לילה בכפר, להקדיש יום לתצפית או לשלב כמה ימים
           לצד האגם בפוקרה. את הדרך נבנה יחד לפי מי שנוסע.
         </p>
-        <div data-site-list="trek" className="motion-group grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          data-site-list="trek"
+          className="motion-group grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {treks.map((t) => {
             const photo = galleries[t.sourceSlug]?.[0];
             return (
@@ -129,25 +133,7 @@ function TreksPage() {
       </Section>
 
       <Section size="xwide" className="!pt-2 !pb-10">
-        <Card>
-          <p className="text-[0.9375rem] leading-relaxed text-ink/75">
-            לא בטוחים מה מתאים לכם? כמה שאלות קצרות, ואחריהן כמה כיוונים עם הסבר.
-          </p>
-          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-            <Link
-              to="/match"
-              className="rounded-control bg-saffron px-5 py-3 text-center text-[0.875rem] font-semibold text-parchment"
-            >
-              בואו נמצא את השביל שלכם
-            </Link>
-            <Link
-              to="/treks/compare"
-              className="rounded-control bg-parchment px-5 py-3 text-center text-[0.875rem] font-medium text-ink ring-1 ring-ink/10"
-            >
-              להשוות בין מסלולים
-            </Link>
-          </div>
-        </Card>
+        <MatchPrompt compare />
       </Section>
     </>
   );

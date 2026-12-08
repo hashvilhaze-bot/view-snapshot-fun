@@ -252,13 +252,36 @@
   justify-content: space-between;
   padding: clamp(1.3rem, 3.4vw, 3rem);
   border-radius: var(--site-card-radius);
-  background: var(--p-mist);
-  color: var(--p-ink);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-block-size: clamp(12rem, 17vw, 19rem);
+  background: #183149;
+  color: white;
 }
+.match-prompt .match-prompt-scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 44%;
+}
+.match-prompt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(270deg, rgb(17 40 61 / .97) 10%, rgb(17 40 61 / .86) 58%, rgb(17 40 61 / .66));
+}
+.match-prompt .p-h3 { color: white; font-size: clamp(1.5rem, 2.7vw, 2.6rem); }
+.match-prompt-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.match-prompt .match-prompt-secondary { color: white; border: 1px solid currentColor; background: #183149; }
 .match-prompt p {
   max-width: 55ch;
-  margin-block-start: 0.4rem;
-  color: var(--p-muted);
+  margin-block-start: 0.5rem;
+  color: #f4f6f7;
 }
 .contact-layout {
   display: grid;

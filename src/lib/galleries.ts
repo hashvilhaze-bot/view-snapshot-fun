@@ -1,3 +1,4 @@
+import { gosaikundaCredit, khopraCredit } from "./treks/photo-credits";
 import manaslu1 from "@/assets/gallery/manaslu-1.jpg";
 import manaslu2 from "@/assets/gallery/manaslu-2.jpg";
 import manaslu3 from "@/assets/gallery/manaslu-3.jpg";
@@ -50,13 +51,13 @@ import gosaikunda from "@/assets/gallery/gosaikunda.jpg";
 export type Photo = { src: string; alt: string; caption: string; credit?: { author: string; source: string } };
 
 /**
- * Original photography produced for this site (no third-party stock licensing).
+ * Gallery entries carry source attribution where it is documented.
  * Each gallery mixes landscape, trail, village/lodging, people and one
  * distinctive detail, so a visitor can picture the day, not just the view.
  */
 export const galleries: Record<string, Photo[]> = {
-  gosaikunda: [{ src: gosaikunda, alt: "אגם גוסאיקונדה בין המדרונות הגבוהים של לנגטנג", caption: "אגם גוסאיקונדה", credit: { author: "Ummidnp", source: "https://commons.wikimedia.org/wiki/File:The_Gosaikunda_lake.jpg" } }],
-  "khopra-danda": [{ src: khopra, alt: "פסגת דהאולגירי כפי שהיא נראית מרכס קופרה דנדה", caption: "דהאולגירי מרכס קופרה", credit: { author: "Thapaliyashreeram", source: "https://commons.wikimedia.org/wiki/File:View_from_Khopra.jpg" } }],
+  gosaikunda: [{ src: gosaikunda, alt: "אגם גוסאיקונדה בין המדרונות הגבוהים של לנגטנג", caption: "אגם גוסאיקונדה", credit: gosaikundaCredit }],
+  "khopra-danda": [{ src: khopra, alt: "פסגת דהאולגירי כפי שהיא נראית מרכס קופרה דנדה", caption: "דהאולגירי מרכס קופרה", credit: khopraCredit }],
   "manaslu-circuit": [
     {
       src: manaslu1,

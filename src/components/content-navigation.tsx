@@ -1,3 +1,4 @@
+import { heroPhotos } from "@/lib/home-hero-photos";
 import { Link } from "@tanstack/react-router";
 import { contentTrail, type Collection } from "@/lib/navigation-meta";
 
@@ -39,14 +40,22 @@ export function MatchLink() {
     </Link>
   );
 }
-export function MatchPrompt() {
+export function MatchPrompt({ compare = false }: { compare?: boolean }) {
   return (
     <aside className="match-prompt">
+      <img className="match-prompt-scenery" src={heroPhotos[2].src} loading="lazy" alt="" />
       <div>
         <h2 className="p-h3">איזה מסלול מתאים לכם?</h2>
         <p>ספרו כמה זמן יש לכם ומה תרצו לחוות, וקבלו כיוונים לטיול שלכם בנפאל.</p>
       </div>
-      <MatchLink />
+      <div className="match-prompt-actions">
+        <MatchLink />
+        {compare && (
+          <Link className="p-btn match-prompt-secondary" to="/treks/compare">
+            להשוות בין מסלולים
+          </Link>
+        )}
+      </div>
     </aside>
   );
 }

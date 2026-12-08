@@ -58,6 +58,14 @@ const stage = z.object({
   end: z.string(),
   time: z.string(),
   story: z.string(),
+  startElevation: z
+    .string()
+    .regex(/^\d{0,4}$/)
+    .optional(),
+  maxElevation: z
+    .string()
+    .regex(/^\d{0,4}$/)
+    .optional(),
   kind: z.enum(["walk", "acclimatization", "transfer"]),
 });
 const seo = z.object({

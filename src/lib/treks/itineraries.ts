@@ -5,6 +5,8 @@ export type Stage = {
   start: string;
   end: string;
   kind: StageKind;
+  startElevation?: string | undefined;
+  maxElevation?: string | undefined;
   time: string;
   story: string;
 };

@@ -1,3 +1,4 @@
+import { MatchPrompt } from "@/components/content-navigation";
 import { collectionData } from "@/lib/navigation-meta";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -91,18 +92,7 @@ function ExperiencesPage() {
       ))}
 
       <Section className="pt-2 pb-12">
-        <Card className="text-center">
-          <p className="font-display text-[1.125rem] font-bold">לא בטוחים מה מתאים לכם?</p>
-          <p className="mx-auto mt-2 max-w-[42ch] text-[0.875rem] leading-relaxed text-ink/70">
-            כמה שאלות קצרות, ואז נציע לכם כמה כיוונים מתוך הטרקים והחוויות שלנו.
-          </p>
-          <Link
-            to="/match"
-            className="mt-4 inline-block rounded-control bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment"
-          >
-            בואו נמצא את השביל שלכם
-          </Link>
-        </Card>
+        <MatchPrompt />
       </Section>
     </>
   );

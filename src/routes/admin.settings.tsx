@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { usePermissions } from "@/lib/team";
 import { MediaUpload } from "@/components/admin/media-upload";
 import { SiteControlPanel } from "@/components/admin/site-control-panel";
 import {
@@ -12,6 +13,16 @@ import { heroPhotos } from "@/lib/home-hero-photos";
 
 export const Route = createFileRoute("/admin/settings")({ component: SiteSettings });
 function SiteSettings() {
+  const access = usePermissions();
+  return (
+    <>
+      <BrandSettings />
+      {access.role === "admin" && <RecoverySettings />}
+    </>
+  );
+}
+
+function BrandSettings() {
   return (
     <SiteControlPanel
       section="site_brand"
@@ -89,5 +100,44 @@ function SiteSettings() {
         </>
       )}
     </SiteControlPanel>
+  );
+}
+
+function RecoverySettings() {
+  return (
+    <section className="ops ops-panel admin-recovery" aria-labelledby="recovery-title">
+      <h2 className="p-h3" id="recovery-title">
+        גיבויים ושחזור
+      </h2>
+      <p>
+        <strong>שינוי בעמוד אחד?</strong> פתחו את העמוד בספריית התוכן ובחרו ״שחזור גרסה קודמת״.
+        תוכלו לבדוק את הטיוטה לפני הפרסום.
+      </p>
+      <p>
+        <strong>שחזור תוכן ופניות בכל האתר.</strong> ב־Lovable פתחו <bdi>Manage → Backups</bdi>{" "}
+        ובחרו תאריך. שעות הגיבוי מוצגות ב־UTC. השחזור מחליף את כל מסד הנתונים, כולל לידים שנוספו
+        מאז. לפני שחזור אפשר לייצא את המצב הנוכחי דרך <bdi>Manage → Settings → Export data</bdi>.
+      </p>
+      <p>
+        קובצי תמונות וסרטונים שמורים בנפרד ב־Storage. גרסאות הקוד שמורות ב־GitHub. אחרי שחזור בודקים
+        גם כניסה לניהול, טפסים ושליחת מייל.
+      </p>
+      <div className="admin-actions">
+        <a
+          href="https://lovable.dev/projects/31592ec4-b87a-4f6d-acb6-2d8aac792a46?view=more&amp;subview=database"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          פתיחת מסד הנתונים ב־Lovable ↗
+        </a>
+        <a
+          href="https://docs.lovable.dev/features/database-backups"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          מדריך הגיבוי והשחזור ↗
+        </a>
+      </div>
+    </section>
   );
 }

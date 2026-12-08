@@ -175,12 +175,45 @@
 .ops-panel legend {
   padding-inline: 0.35rem;
 }
-.ops-lead summary {
-  padding: 1rem;
+.pilot.admin-surface .ops-lead > summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: .5rem clamp(.75rem, 1.8vw, 1.6rem);
+  padding: clamp(.9rem, 1.6vw, 1.35rem);
+  text-align: start;
 }
-.ops-lead summary span,
-.ops-lead summary strong {
-  margin-inline-end: 1rem;
+.ops-lead > summary strong { flex: 1 1 8rem; }
+.ops-lead > summary > span:not(.ops-status) { flex: 2 1 12rem; }
+.ops-lead > summary::after { margin-inline-start: auto; }
+.ops-lead > summary .ops-status { flex: none; }
+.ops-work :is(fieldset, .ops-scroll, .ops-panel, .ops-head, .library-history, .library-editor-head) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.admin-recovery { margin-block-start: var(--site-gap); display: grid; gap: .8rem; }
+.admin-recovery a { text-decoration: underline; text-underline-offset: .18em; }
+.library-editor-head .library-restore-link {
+  justify-self: start;
+  width: fit-content;
+  min-block-size: 2.75rem;
+  color: var(--admin-accent);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.ops-work :is(.ops-head,.library-history,.library-editor-head) { overflow-wrap: anywhere; }
+.ops .ops-controls > .ops-check { flex-direction: row; align-self: center; min-block-size: 2.75rem; }
+.ops .ops-controls > .ops-check input { margin: 0; flex: none; min-height: 0; }
+@media (max-width: 40rem) {
+  .ops-controls { align-items: stretch; }
+  .ops-work .ops-controls > label { flex: 1 1 100%; }
+  .ops-work :is(input, select, textarea) { max-inline-size: 100%; min-inline-size: 0; }
+  .ops-work .ops-dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+  .pilot.admin-surface .ops-lead > summary { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+  .ops-lead > summary > :not(strong) { grid-column: 1; }
+  .ops-lead > summary .ops-status { justify-self: start; }
+  .ops-lead > summary::after { grid-column: 2; grid-row: 1; }
 }
 .ops-detail {
   border-top: 1px solid var(--p-line);

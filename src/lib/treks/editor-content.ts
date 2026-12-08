@@ -13,6 +13,14 @@ const editorContent = z.object({
         id: requiredText,
         start: requiredText,
         end: requiredText,
+        startElevation: z
+          .string()
+          .regex(/^\d{0,4}$/)
+          .optional(),
+        maxElevation: z
+          .string()
+          .regex(/^\d{0,4}$/)
+          .optional(),
         kind: z.enum(["walk", "acclimatization", "transfer"]),
         time: z.string(),
         story: requiredText,

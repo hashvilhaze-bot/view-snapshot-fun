@@ -1,5 +1,13 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronLeft, ChevronRight, Clock3, Footprints, Mountain, Route } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Footprints,
+  MapPin,
+  Mountain,
+  Route,
+} from "lucide-react";
 import { STAGE_LABELS, type Stage } from "@/lib/treks/itineraries";
 import { FormattedText } from "../formatted-text";
 import type { InlineFields } from "@/lib/inline-text";
@@ -10,6 +18,25 @@ const TIME_FALLBACK = {
   walk: "משך ההליכה ייקבע לפי חלוקת היום",
 };
 const icons = { walk: Footprints, acclimatization: Mountain, transfer: Route };
+
+function DayElevations({ day }: { day: Stage }) {
+  return (
+    <>
+      {day.startElevation && (
+        <span>
+          <MapPin aria-hidden="true" />
+          גובה התחלתי {Number(day.startElevation).toLocaleString("he-IL")} מ׳
+        </span>
+      )}
+      {day.maxElevation && (
+        <span>
+          <Mountain aria-hidden="true" />
+          גובה מרבי {Number(day.maxElevation).toLocaleString("he-IL")} מ׳
+        </span>
+      )}
+    </>
+  );
+}
 
 function DayTitle({ day }: { day: Stage }) {
   return day.start === day.end ? (
@@ -123,6 +150,7 @@ export function Itinerary({
                       runs={formats?.[stage.id]?.["time"]}
                     />
                   </span>
+                  <DayElevations day={stage} />
                 </p>
                 <p>
                   <FormattedText text={stage.story} runs={formats?.[stage.id]?.["story"]} />
@@ -160,12 +188,15 @@ export function Itinerary({
               <h3 className="p-h3">
                 יום {n + 1} · <DayTitle day={s} />
               </h3>
-              <p className="p-muted">
-                {STAGE_LABELS[s.kind]} ·{" "}
-                <FormattedText
-                  text={s.time || TIME_FALLBACK[s.kind]}
-                  runs={formats?.[s.id]?.["time"]}
-                />
+              <p className="p-muted route-facts">
+                <span>
+                  {STAGE_LABELS[s.kind]} ·{" "}
+                  <FormattedText
+                    text={s.time || TIME_FALLBACK[s.kind]}
+                    runs={formats?.[s.id]?.["time"]}
+                  />
+                </span>
+                <DayElevations day={s} />
               </p>
               <p>
                 <FormattedText text={s.story} runs={formats?.[s.id]?.["story"]} />

@@ -1,3 +1,4 @@
+import { gosaikundaCredit, khopraCredit } from "@/lib/treks/photo-credits";
 import { journalPhotos } from "@/lib/journal/photos";
 
 export function PhotoCredits() {
@@ -5,8 +6,8 @@ export function PhotoCredits() {
     <details className="p-photo-credits">
       <summary>קרדיטים לצילומים</summary>
       <ul>
-        {Object.values(journalPhotos).map((photo) => (
-          <li key={photo.src}>
+        {[...Object.values(journalPhotos), gosaikundaCredit, khopraCredit].map((photo) => (
+          <li key={photo.source}>
             <a href={photo.source}>{photo.name}</a> של <bdi>{photo.author}</bdi>
             {" · "}
             <a href={photo.licenseUrl}>

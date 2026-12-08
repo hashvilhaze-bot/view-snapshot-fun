@@ -383,7 +383,9 @@ function EntryEditor({
             trash: "להעביר את הפריט לסל המיחזור?",
             unpublish: "להסיר את הפריט מהפרסום?",
             recover: "להחזיר את הפריט מהסל כטיוטה?",
-            restore: "לטעון את הגרסה שנבחרה ולשמור אותה כטיוטה?",
+            restore: dirty
+              ? "השינויים שטרם שמרתם יוחלפו. לשחזר את הגרסה שנבחרה לטיוטה?"
+              : "לשחזר את הגרסה שנבחרה לטיוטה?",
           } as Record<string, string>
         )[op],
       )
@@ -464,6 +466,16 @@ function EntryEditor({
           {entry && !copy ? " · גרסה " + revision : " · טיוטה חדשה"}
         </span>
         <h2>{form.title || "פריט חדש"}</h2>
+        {!isNew && !trashed && tab !== "גרסאות" && (
+          <button
+            type="button"
+            className="library-restore-link"
+            disabled={busy || visualPending}
+            onClick={() => setTab("גרסאות")}
+          >
+            שחזור גרסה קודמת
+          </button>
+        )}
       </header>
       {trashed ? (
         <section className="ops-panel">
@@ -676,6 +688,10 @@ function EntryEditor({
             {tab === "גרסאות" && (
               <section className="ops-panel">
                 <h3>היסטוריית הפריט</h3>
+                <p>
+                  בחרו גרסה לפי התאריך. השחזור ייצור טיוטה שתוכלו לבדוק בתצוגה המקדימה ולפרסם כשתהיו
+                  מוכנים.
+                </p>
                 {!isNew &&
                   entry?.history.map((h) => (
                     <div key={h.revision} id={"revision-" + h.revision} className="library-history">

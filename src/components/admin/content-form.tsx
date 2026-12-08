@@ -267,6 +267,29 @@ export function ContentFields({
                             ))}
                           </select>
                         </label>
+                        <div className="library-pair">
+                          {(
+                            [
+                              ["startElevation", "גובה התחלתי במטרים"],
+                              ["maxElevation", "גובה מרבי במטרים"],
+                            ] as const
+                          ).map(([key, label]) => (
+                            <label key={key}>
+                              {label}
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                pattern="[0-9]{0,4}"
+                                maxLength={4}
+                                value={s[key] ?? ""}
+                                onChange={(e) => {
+                                  if (/^[0-9]*$/.test(e.target.value))
+                                    changeStage(key, e.target.value);
+                                }}
+                              />
+                            </label>
+                          ))}
+                        </div>
                         {(["time", "story"] as const).map((k) => (
                           <RichTextField
                             key={k}

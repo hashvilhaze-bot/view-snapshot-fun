@@ -29,6 +29,15 @@ function LeadListRoute() {
   const search = Route.useSearch();
   return <Leads key={JSON.stringify(search)} />;
 }
+const mailStatus: Record<string, string> = {
+  mail_pending: "התראה במייל ממתינה לשליחה",
+  mail_queued: "ההתראה במייל בתהליך שליחה",
+  mail_accepted: "שירות המייל קיבל את ההתראה לשליחה",
+  mail_failed: "שליחת ההתראה במייל נכשלה. הפנייה נשמרה במערכת.",
+  site_only: "הפנייה נשמרה כשההתראות במייל היו כבויות",
+  sent: "הפנייה הועברה למערכת הקודמת",
+  failed: "ההעברה למערכת הקודמת נכשלה. הפנייה נשמרה כאן.",
+};
 const fieldNames: Record<string, string> = {
   email: "מייל",
   note: "הודעת המטייל",
@@ -395,26 +404,7 @@ function LeadEditor({
           </div>
         )}
         {row.form !== "manual" && (
-          <small>
-            שליחה ל־Make ·{" "}
-            {row.delivery === "sent"
-              ? "נמסר"
-              : row.delivery === "failed"
-                ? "נדרשת שליחה חוזרת"
-                : "ממתין למסירה"}
-          </small>
-        )}
-        {!row.archived_at && row.delivery === "failed" && (
-          <button
-            onClick={() =>
-              save.run(async () => {
-                await editCms("retry", row.id, 0, {});
-                await reload();
-              })
-            }
-          >
-            שליחה חוזרת ל־Make
-          </button>
+          <small>{mailStatus[row.delivery] ?? "הפנייה נשמרה במערכת"}</small>
         )}
         {canArchive && (
           <button

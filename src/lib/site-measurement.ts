@@ -65,15 +65,22 @@ function onContactClick(event: MouseEvent) {
     measureAction("phone_click");
 }
 
-function addScript(id: string, src: string) {
+function addScript(id: string, src: string, ready?: () => void) {
   if (document.getElementById(id)) return;
   const script = document.createElement("script");
   script.src = src;
   script.id = id;
   script.async = true;
   script.referrerPolicy = "strict-origin";
+  if (ready) script.onload = ready;
   document.head.append(script);
 }
+function startTagManager() {
+  if (activeId !== siteGoogle.measurement || document.getElementById("site-gtm")) return;
+  (window.dataLayer ??= []).push({ "gtm.start": Date.now(), event: "gtm.js" });
+  addScript("site-gtm", "https://www.googletagmanager.com/gtm.js?id=" + siteGoogle.container);
+}
+let googleLoaded = false;
 export function measure(
   cfg: { ga?: string | undefined; pixel?: string | undefined },
   choice: string,
@@ -101,6 +108,12 @@ export function measure(
     const pageChanged = activeId !== cfg.ga || lastPage !== path;
     activeId = cfg.ga;
     lastPage = path;
+    const page = {
+      page_location: location.origin + path,
+      page_title: document.title,
+      page_referrer: document.referrer.split(/[?#]/)[0],
+    };
+    const initialize = !window.gtag;
     if (!window.gtag) {
       window.dataLayer ??= [];
       window.gtag = function () {
@@ -114,29 +127,28 @@ export function measure(
         ad_user_data: "denied",
         ad_personalization: "denied",
       });
-      window.gtag("js", new Date());
     } else if (consentChanged) {
       window.gtag("consent", "update", { analytics_storage: "granted" });
     }
-    addScript("site-ga", "https://www.googletagmanager.com/gtag/js?id=" + cfg.ga);
     if (pageChanged) {
-      const page = {
-        page_location: location.origin + path,
-        page_title: document.title,
-        page_referrer: document.referrer.split(/[?#]/)[0],
-      };
-      window.gtag("config", cfg.ga, {
+      // Apply defaults before the loader starts. A config-only flag can miss its initial view.
+      const defaults = {
         ...page,
         send_page_view: false,
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
-      });
+      };
+      window.gtag("set", defaults);
+      if (initialize) window.gtag("js", new Date());
+      window.gtag("config", cfg.ga, defaults);
       window.gtag("event", "page_view", { ...page, send_to: cfg.ga });
     }
-    if (cfg.ga === siteGoogle.measurement && !document.getElementById("site-gtm")) {
-      (window.dataLayer ??= []).push({ "gtm.start": Date.now(), event: "gtm.js" });
-      addScript("site-gtm", "https://www.googletagmanager.com/gtm.js?id=" + siteGoogle.container);
-    }
+    if (googleLoaded) startTagManager();
+    else
+      addScript("site-ga", "https://www.googletagmanager.com/gtag/js?id=" + cfg.ga, () => {
+        googleLoaded = true;
+        startTagManager();
+      });
   }
   if (cfg.pixel) {
     if (!window.fbq) {

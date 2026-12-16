@@ -39,6 +39,7 @@ function FormActions() {
     client.setQueryData(key, state);
   };
   const data = query.data,
+    ready = !!data?.connection.sender && data.connection.hasKey,
     rule = data?.forms.find((v) => v.scope === scope);
   return (
     <Module title="פעולות טפסים">
@@ -56,13 +57,35 @@ function FormActions() {
                 ))}
               </select>
             </label>
+            <div role="status" style={{ overflowWrap: "anywhere" }}>
+              {ready ? (
+                <>
+                  <strong>
+                    התראות במייל פעילות ב־{data.forms.filter((f) => f.notify).length} מתוך{" "}
+                    {data.forms.length} סוגי טפסים
+                  </strong>
+                  <p>
+                    {rule.notify ? (
+                      <>
+                        הפניות מהטופס הנבחר נשלחות אל{" "}
+                        <bdi dir="ltr">{rule.recipients.join(", ")}</bdi>
+                      </>
+                    ) : (
+                      "ההתראות לטופס הנבחר כבויות. הפניות נשמרות בניהול הלידים."
+                    )}
+                  </p>
+                </>
+              ) : (
+                <p>כדי לקבל התראות יש להשלים את חיבור שירות המייל בתחתית העמוד.</p>
+              )}
+            </div>
           </div>
           <RuleEditor
             key={scope}
             initial={rule}
             sender={data.connection.sender}
             save={save}
-            ready={!!data.connection.sender && data.connection.hasKey}
+            ready={ready}
             pages={publicPages(cms)}
             delivery={data.delivery[scope]}
           />

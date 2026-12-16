@@ -28,7 +28,7 @@ export function AccessibilityTools() {
         hidden
         aria-haspopup="dialog"
         aria-controls="reading-panel"
-        aria-label="פתיחת סרגל הנגישות"
+        aria-label="נגישות, פתיחת הסרגל"
       >
         <Accessibility aria-hidden="true" />
         <span>נגישות</span>

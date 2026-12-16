@@ -1,5 +1,5 @@
 import { FormattedText } from "./formatted-text";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from "react";
 import { useRouteContext } from "@tanstack/react-router";
 import { LibrarySections } from "./library-sections";
 import { appPages } from "@/lib/public-address";
@@ -36,9 +36,9 @@ export function PageHeroMarkup({
   item,
 }: {
   kicker?: string;
-  title: string;
+  title: ReactNode;
   lead?: string;
-  image?: string | undefined;
+  image?: string | ReactElement | undefined;
   imageAlt?: string | undefined;
   imageCaption?: string | undefined;
   size?: SectionSize;
@@ -49,17 +49,20 @@ export function PageHeroMarkup({
   const doc =
     managed && (item?.kind === "page" || item?.kind === "destination") ? item.doc : undefined;
   const customCover = doc && appPages.has(doc.path) ? doc.presentation?.cover : undefined;
-  const coverPhoto = image ? (
-    <img
-      data-editor-photo="cover"
-      src={image}
-      alt={imageAlt ?? ""}
-      width={1000}
-      height={700}
-      fetchPriority="high"
-      className="inner-hero-photo"
-    />
-  ) : null;
+  const coverPhoto =
+    typeof image === "string" ? (
+      <img
+        data-editor-photo="cover"
+        src={image}
+        alt={imageAlt ?? ""}
+        width={1000}
+        height={700}
+        fetchPriority="high"
+        className="inner-hero-photo"
+      />
+    ) : (
+      image
+    );
   const hasImage = customCover === undefined ? !!image : !!customCover?.src;
   return (
     <>

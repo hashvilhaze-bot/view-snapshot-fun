@@ -1,4 +1,5 @@
 import { LivePage } from "@/components/live-page";
+import { measureAction } from "@/lib/site-measurement";
 import { publishedCatalog } from "@/lib/published-catalog";
 import { managedMeta } from "@/lib/public-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -74,6 +75,7 @@ function useNativePage() {
   useEffect(() => {
     if (previousScreen.current === screen) return;
     previousScreen.current = screen;
+    if (done) measureAction("questionnaire_complete");
     const heading = document.querySelector<HTMLElement>(done ? "main h1" : "[data-match-question]");
     if (heading) {
       heading.tabIndex = -1;

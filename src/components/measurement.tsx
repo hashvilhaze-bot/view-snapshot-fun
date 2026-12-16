@@ -33,7 +33,8 @@ export function Measurement({ path }: { path: string }) {
   return (
     <aside className="cms-consent" aria-label="העדפות מדידה">
       <p>
-        אפשר לאשר מדידת ביקורים באתר כדי לעזור לי לשפר אותו. <a href="/privacy">פרטים על הפרטיות</a>
+        אפשר למדוד ביקורים, לחיצות ליצירת קשר והשלמת שאלונים וטפסים כדי לעזור לי לשפר את האתר?{" "}
+        <a href="/privacy">פרטים על הפרטיות</a>
       </p>
       <button onClick={() => save("allow")}>לאפשר מדידה</button>
       <button onClick={() => save("deny")}>להמשיך בלי מדידה</button>

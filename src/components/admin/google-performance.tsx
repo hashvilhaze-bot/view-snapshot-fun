@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { usePermissions } from "@/lib/team";
 import { integrationsSchema } from "@/lib/cms";
 import { useSection } from "@/hooks/use-operations";
+import { fetchReports, type Traffic } from "@/lib/google-reports";
 import { FetchState } from "./operations";
 type OAuthReply = { access_token?: string; error?: string };
 type GoogleSdk = {
@@ -22,26 +23,13 @@ declare global {
     google?: GoogleSdk;
   }
 }
-export type Metrics = { views?: number; clicks?: number; impressions?: number };
-type Traffic = { pages: Record<string, Metrics>; ga: boolean; search: boolean };
-async function queryGoogle(url: string, token: string, body: object) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) throw new Error("Google " + response.status);
-  return response.json();
-}
-function dateAgo(n: number) {
-  return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
-}
 export function GooglePerformance({
   days,
+  trends = false,
   children,
 }: {
   days: number;
+  trends?: boolean;
   children: (traffic: Traffic | null) => ReactNode;
 }) {
   const access = usePermissions();
@@ -71,87 +59,39 @@ export function GooglePerformance({
     return () => script.remove();
   }, [configured, attempt]);
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     if (!token || !cfg || !configured) {
       setTraffic(null);
       setRefreshedAt(null);
       setBusy(false);
       return;
     }
-    const pages: Record<string, Metrics> = {};
-    const errors: string[] = [];
-    const ga = async () => {
-      if (!cfg.property) return false;
-      try {
-        const result = await queryGoogle(
-          "https://analyticsdata.googleapis.com/v1beta/properties/" + cfg.property + ":runReport",
-          token,
-          {
-            dateRanges: [{ startDate: dateAgo(days), endDate: dateAgo(1) }],
-            dimensions: [{ name: "pagePath" }],
-            metrics: [{ name: "screenPageViews" }],
-            limit: "10000",
-          },
-        );
-        for (const r of result.rows ?? []) {
-          const p = r.dimensionValues[0].value;
-          pages[p] = { ...pages[p], views: Number(r.metricValues[0].value) };
-        }
-        return true;
-      } catch {
-        errors.push("Google Analytics");
-        return false;
-      }
-    };
-    const gsc = async () => {
-      if (!cfg.searchProperty) return false;
-      try {
-        const result = await queryGoogle(
-          "https://www.googleapis.com/webmasters/v3/sites/" +
-            encodeURIComponent(cfg.searchProperty) +
-            "/searchAnalytics/query",
-          token,
-          {
-            startDate: dateAgo(days),
-            endDate: dateAgo(1),
-            dimensions: ["page"],
-            rowLimit: 25000,
-          },
-        );
-        for (const row of result.rows ?? []) {
-          const p = new URL(row.keys[0]).pathname;
-          const old = pages[p];
-          pages[p] = {
-            ...old,
-            clicks: (old?.clicks ?? 0) + row.clicks,
-            impressions: (old?.impressions ?? 0) + row.impressions,
-          };
-        }
-        return true;
-      } catch {
-        errors.push("Search Console");
-        return false;
-      }
-    };
     setTraffic(null);
     setBusy(true);
     setMessage("");
-    void Promise.all([ga(), gsc()]).then(([ga, search]) => {
-      if (active) {
-        setTraffic({ ga, search, pages });
-        setRefreshedAt(ga || search ? new Date() : null);
-        setMessage(
-          errors.length
-            ? "קריאת הנתונים נכשלה עבור " + errors.join(", ") + ". בדקו הרשאות לנכס ושה־API מופעל."
-            : "",
-        );
-        setBusy(false);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [token, cfg, configured, days, attempt]);
+    setRefreshedAt(null);
+    void fetchReports(cfg, token, days, trends, controller.signal)
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        setTraffic(result);
+        if (result.ga || result.search || result.daily.some((day) => Object.keys(day).length > 1))
+          setRefreshedAt(new Date());
+        if (result.errors.length)
+          setMessage(
+            "לא הצלחנו לטעון את הדוחות הבאים מ־Google. " +
+              result.errors.join(", ") +
+              ". נסו להתחבר מחדש עם חשבון שיש לו גישה לנכסים.",
+          );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setMessage("לא הצלחנו להציג את הדוחות. נסו לרענן את הנתונים.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setBusy(false);
+      });
+    return () => controller.abort();
+  }, [token, cfg, configured, days, attempt, trends]);
   function connect() {
     if (!window.google || !cfg?.googleClient) return;
     const scope = [
@@ -178,26 +118,31 @@ export function GooglePerformance({
     <>
       <FetchState query={q} />
       {cfg && (
-        <div className="ops-panel">
+        <div className="ops-panel google-connection">
           <h3>נתוני Google</h3>
           {configured ? (
             <>
-              <p>
-                הדוח מציג את התקופה שנבחרה עד אתמול. הכניסה מתבצעת בחשבון שיש לו הרשאת קריאה לנכס.
-              </p>
-              <button disabled={sdk !== "ready" || busy} onClick={connect}>
-                {token ? "חיבור מחדש ל־Google" : "התחברות לנתוני Google"}
-              </button>
-              {sdk === "error" && <small role="alert">טעינת החיבור ל־Google נכשלה.</small>}
-              {token && (
-                <button disabled={busy} onClick={() => setAttempt((n) => n + 1)}>
-                  רענון הנתונים
-                </button>
-              )}
-              {refreshedAt && (
+              {!token && (
                 <p>
-                  רענון אחרון {refreshedAt.toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" })}
+                  בחרו חשבון עם הרשאת קריאה כדי לראות נתונים מ־Google Analytics ומ־Search Console עד
+                  אתמול.
                 </p>
+              )}
+              <div className="ops-controls">
+                <button disabled={sdk !== "ready" || busy} onClick={connect}>
+                  {token ? "חיבור מחדש ל־Google" : "התחברות לנתוני Google"}
+                </button>
+                {sdk === "error" && <small role="alert">טעינת החיבור ל־Google נכשלה.</small>}
+                {token && (
+                  <button disabled={busy} onClick={() => setAttempt((n) => n + 1)}>
+                    רענון הנתונים
+                  </button>
+                )}
+              </div>
+              {refreshedAt && (
+                <small>
+                  רענון אחרון {refreshedAt.toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" })}
+                </small>
               )}
               {sdk === "error" && (
                 <button onClick={() => setAttempt((n) => n + 1)}>טעינה מחדש של החיבור</button>

@@ -118,7 +118,7 @@ function measurement(root: HTMLElement) {
       box.className = "cms-consent";
       box.setAttribute("aria-label", "העדפות מדידה");
       box.innerHTML =
-        '<p>אפשר לאשר מדידת ביקורים באתר כדי לעזור לי לשפר אותו. <a href="/privacy">פרטים על הפרטיות</a></p>';
+        '<p>אפשר למדוד ביקורים, לחיצות ליצירת קשר והשלמת שאלונים וטפסים כדי לעזור לי לשפר את האתר? <a href="/privacy">פרטים על הפרטיות</a></p>';
       root.append(box);
       add(box, "לאפשר מדידה", "allow");
       add(box, "להמשיך בלי מדידה", "deny");

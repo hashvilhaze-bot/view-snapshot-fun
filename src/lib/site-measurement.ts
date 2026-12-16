@@ -1,3 +1,5 @@
+import { CONTACT_PHONE, WHATSAPP_NUMBER } from "./contact-numbers";
+
 type Pixel = ((...args: unknown[]) => void) & {
   queue: unknown[][];
   callMethod?: (...args: unknown[]) => void;
@@ -14,6 +16,55 @@ declare global {
   }
 }
 export const choiceKey = "hashvil-measurement-choice";
+// The container is separate from the built-in GA4 measurement. Never load it for another property.
+export const siteGoogle = { measurement: "G-1VE71EX5WP", container: "GTM-5NCWXRBF" };
+type Action = "whatsapp_click" | "phone_click" | "questionnaire_complete" | "generate_lead";
+type FormId = "contact" | "home" | "page" | "quote";
+let activeId = "";
+let lastPage = "";
+
+// No form contents, answer choices or link URLs in the event payload.
+export function measureAction(event: Action, formId?: FormId) {
+  if (!activeId || window.self !== window.top || lastPage !== location.pathname) return;
+  try {
+    const stored = localStorage.getItem(choiceKey);
+    if (stored && stored !== "allow") return;
+  } catch {
+    // Consent may only be available in memory for this page.
+  }
+  try {
+    window.gtag?.("event", event, {
+      send_to: activeId,
+      page_location: location.origin + location.pathname,
+      ...(formId ? { form_id: formId } : {}),
+    });
+  } catch {
+    // Analytics must not block a contact or change a successful form receipt.
+  }
+}
+
+export function measureLead(kind: "contact" | "quote") {
+  if (!activeId) return;
+  const path = location.pathname.replace(/\/+$/, "");
+  measureAction(
+    "generate_lead",
+    kind === "quote" ? "quote" : !path ? "home" : path === "/contact" ? "contact" : "page",
+  );
+}
+
+function onContactClick(event: MouseEvent) {
+  if (event.defaultPrevented || !(event.target instanceof Element)) return;
+  const link = event.target.closest<HTMLAnchorElement>("a[href]");
+  if (!link) return;
+  if (link.origin === "https://wa.me" && link.pathname === "/" + WHATSAPP_NUMBER)
+    measureAction("whatsapp_click");
+  else if (
+    link.protocol === "tel:" &&
+    [CONTACT_PHONE.replace(/-/g, ""), WHATSAPP_NUMBER].includes(link.pathname.replace(/\D/g, ""))
+  )
+    measureAction("phone_click");
+}
+
 function addScript(id: string, src: string) {
   if (document.getElementById(id)) return;
   const script = document.createElement("script");
@@ -29,13 +80,27 @@ export function measure(
   isPublic: boolean,
   path: string,
 ) {
-  const allowed = choice === "allow" && isPublic;
+  const allowed = choice === "allow" && isPublic && window.self === window.top;
+  document.removeEventListener("click", onContactClick);
+  if (!allowed || !cfg.ga) {
+    if (activeId) {
+      Object.assign(window, { ["ga-disable-" + activeId]: true });
+      window.gtag?.("consent", "update", { analytics_storage: "denied" });
+    }
+    activeId = "";
+    lastPage = "";
+  }
   if (cfg.ga) Object.assign(window, { ["ga-disable-" + cfg.ga]: !allowed });
   if (!allowed) {
     window.fbq?.("consent", "revoke");
     return;
   }
   if (cfg.ga) {
+    document.addEventListener("click", onContactClick);
+    const consentChanged = activeId !== cfg.ga;
+    const pageChanged = activeId !== cfg.ga || lastPage !== path;
+    activeId = cfg.ga;
+    lastPage = path;
     if (!window.gtag) {
       window.dataLayer ??= [];
       window.gtag = function () {
@@ -43,15 +108,35 @@ export function measure(
         // eslint-disable-next-line prefer-rest-params
         window.dataLayer!.push(arguments);
       };
+      window.gtag("consent", "default", {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
       window.gtag("js", new Date());
+    } else if (consentChanged) {
+      window.gtag("consent", "update", { analytics_storage: "granted" });
     }
     addScript("site-ga", "https://www.googletagmanager.com/gtag/js?id=" + cfg.ga);
-    window.gtag("config", cfg.ga, { send_page_view: false, allow_google_signals: false });
-    window.gtag("event", "page_view", {
-      page_location: location.origin + path,
-      page_title: document.title,
-      page_referrer: document.referrer.split(/[?#]/)[0],
-    });
+    if (pageChanged) {
+      const page = {
+        page_location: location.origin + path,
+        page_title: document.title,
+        page_referrer: document.referrer.split(/[?#]/)[0],
+      };
+      window.gtag("config", cfg.ga, {
+        ...page,
+        send_page_view: false,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+      });
+      window.gtag("event", "page_view", { ...page, send_to: cfg.ga });
+    }
+    if (cfg.ga === siteGoogle.measurement && !document.getElementById("site-gtm")) {
+      (window.dataLayer ??= []).push({ "gtm.start": Date.now(), event: "gtm.js" });
+      addScript("site-gtm", "https://www.googletagmanager.com/gtm.js?id=" + siteGoogle.container);
+    }
   }
   if (cfg.pixel) {
     if (!window.fbq) {

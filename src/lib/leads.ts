@@ -1,10 +1,9 @@
 import { useRef, useState } from "react";
 import { formAttribution } from "./form-attribution";
 import { formTrap } from "./form-trap";
-/** International format, digits only, no plus. e.g. "9725XXXXXXX" */
-export const WHATSAPP_NUMBER = "972546545275";
-
-export const CONTACT_PHONE = "054-6545275";
+import { WHATSAPP_NUMBER } from "./contact-numbers";
+import { measureLead } from "./site-measurement";
+export { WHATSAPP_NUMBER, CONTACT_PHONE } from "./contact-numbers";
 export const CONTACT_EMAIL = "hashvilhaze@gmail.com";
 
 export const WHATSAPP_DEFAULT_MESSAGE =
@@ -46,15 +45,20 @@ export async function deliverLead(
     if (response.status === 429) throw new LeadRateLimitError();
     if (!response.ok) throw Error("Submission failed");
     const data: unknown = await response.json();
-    if (data === true) return "/thank-you";
+    if (data === true) {
+      if (!website) measureLead(kind);
+      return "/thank-you";
+    }
     if (
       data &&
       typeof data === "object" &&
       "redirect" in data &&
       typeof data.redirect === "string" &&
       (data.redirect === "" || /^\/(?!\/)[a-z0-9/-]*$/.test(data.redirect))
-    )
+    ) {
+      if (!website) measureLead(kind);
       return data.redirect;
+    }
     if (data !== false) throw Error("Missing submission receipt");
     await new Promise((r) => setTimeout(r, 900));
   }

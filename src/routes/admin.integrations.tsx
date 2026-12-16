@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { siteGoogle } from "@/lib/site-measurement";
 import { editCms, settingsSchema, type Integrations } from "@/lib/cms";
 import { useSave, useSection } from "@/hooks/use-operations";
 import { FetchState, Module } from "@/components/admin/operations";
@@ -91,6 +92,12 @@ function Settings({
         <legend>מדידה באתר</legend>
         {fields.slice(0, 3).map(field)}
         <small>תגי המדידה פועלים בעמודים הציבוריים לאחר שהמבקר מאשר מדידה.</small>
+        {initial.ga === siteGoogle.measurement && (
+          <small>
+            האתר טוען גם את Google Tag Manager ‏(<bdi>{siteGoogle.container}</bdi>). האתר כבר מדווח
+            ישירות ל־Analytics, לכן הוספת תג נוסף לאותו נכס עלולה להכפיל את הספירה.
+          </small>
+        )}
       </fieldset>
       <fieldset className="ops-panel">
         <legend>דוחות Google במערכת</legend>

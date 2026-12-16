@@ -1,3 +1,4 @@
+import { embedVideo, resolvedRatio } from "./video-source";
 import type { SiteChild, SiteDocument } from "./site-document";
 import { expandCard } from "./site-card-template";
 const voids = new Set(
@@ -19,7 +20,31 @@ export function renderFragment(
       return part ? render(part) : "";
     }
     if ("instance" in n) return render(expandCard(doc.cards[n.instance]!, n));
-    const { tag, attributes: a } = n;
+    let { tag, attributes: a } = n;
+    if (
+      tag === "video" &&
+      (a["class"]?.split(" ").includes("site-video") ||
+        a["data-ratio"] ||
+        embedVideo(a["src"] || ""))
+    ) {
+      const src = a["src"] || "";
+      const embed = embedVideo(src);
+      a = {
+        ...a,
+        "data-ratio": resolvedRatio(src, a["data-ratio"]),
+        class: "site-video " + (a["class"] ?? ""),
+      };
+      if (embed) {
+        tag = "iframe";
+        a["src"] = embed.url;
+        a["allowfullscreen"] = "";
+        a["title"] = a["aria-label"] || "סרטון " + embed.provider;
+        a["loading"] = "lazy";
+        a["referrerpolicy"] = "strict-origin-when-cross-origin";
+        a["allow"] = "fullscreen; picture-in-picture";
+        for (const k of ["poster", "controls", "playsinline", "preload"]) delete a[k];
+      }
+    }
     if (
       options.preview &&
       (tag === "script" || tag === "base" || (tag === "meta" && a["http-equiv"] === "refresh"))
@@ -43,7 +68,7 @@ export function renderFragment(
         : "";
     const previewHead =
       options.preview && tag === "head"
-        ? '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src &apos;self&apos; https: data:; media-src &apos;self&apos; https:; style-src &apos;self&apos; &apos;unsafe-inline&apos;; font-src &apos;self&apos; data:; form-action &apos;none&apos;; base-uri &apos;none&apos;"><meta name="robots" content="noindex,nofollow">'
+        ? '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src &apos;self&apos; https: data:; media-src &apos;self&apos; https:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; style-src &apos;self&apos; &apos;unsafe-inline&apos;; font-src &apos;self&apos; data:; form-action &apos;none&apos;; base-uri &apos;none&apos;"><meta name="robots" content="noindex,nofollow">'
         : "";
     return (
       open +

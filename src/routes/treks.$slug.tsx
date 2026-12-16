@@ -129,8 +129,12 @@ function TrekPage() {
   const photos = galleries[originalSlug] ?? [];
   const hero = photos[0];
   const facts: [string, string, string?][] = [
-    ["ימי הליכה במסלול המוצע", String(example.stages.filter((s) => s.kind === "walk").length)],
-    ["סך ימי המסלול", String(example.stages.length)],
+    [
+      "ימי הליכה במסלול המוצע",
+      doc?.fields["walkingDays"] || String(example.stages.filter((s) => s.kind === "walk").length),
+      "walkingDays",
+    ],
+    ["סך ימי המסלול", doc?.fields["totalDays"] || String(example.stages.length), "totalDays"],
     ["קושי", trek.effortLabel, "effortLabel"],
     ["הנקודה הגבוהה במסלול המוצע", example.altitude, "altitude"],
     ["אופי האזור", trek.character, "character"],
@@ -176,7 +180,10 @@ function TrekPage() {
       </section>
 
       <section className="p-wrap mt-10">
-        <dl className="p-mist m-0 grid gap-x-6 gap-y-4 rounded-[0.625rem] p-6 sm:grid-cols-2 lg:grid-cols-5">
+        <dl
+          data-content-control="trekFacts"
+          className="p-mist m-0 grid gap-x-6 gap-y-4 rounded-[0.625rem] p-6 sm:grid-cols-2 lg:grid-cols-5"
+        >
           {facts.map(([k, v, field]) => (
             <div key={k} data-trek-field={field}>
               <dt className="p-muted text-[0.875rem]">{k}</dt>
@@ -213,7 +220,11 @@ function TrekPage() {
             <ul className="p-aligned-list mt-4 space-y-3">
               {items("highlights", trek.highlights)}
             </ul>
-            <Insight className="mt-6" data-trek-field="insight" text={format("insight", trek.surprise)} />
+            <Insight
+              className="mt-6"
+              data-trek-field="insight"
+              text={format("insight", trek.surprise)}
+            />
           </div>
         </div>
       </section>

@@ -1,3 +1,4 @@
+import { PlayerCheck, RatioField } from "./block-fields";
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import {
@@ -69,20 +70,24 @@ export function ElementPanel({
     [prop, setProp] = useState<Prop>("color");
   const activeDevice = devices[device === 390 ? 2 : device === 1024 ? 1 : 0]!,
     target = node.addresses[scope];
-  const latest = ops
-    .slice()
-    .reverse()
-    .find(
-      (o) =>
-        o.op === "edit" &&
-        o.target === target &&
-        o.patch.field === "style" &&
-        o.patch.value.prop === prop &&
-        o.patch.value.state === state &&
-        o.patch.value.device === activeDevice,
-    );
-  const value =
-    latest?.op === "edit" && latest.patch.field === "style" ? latest.patch.value.value : "";
+  const last = (prop: Prop, state: (typeof states)[number]) => {
+    const latest = ops
+      .slice()
+      .reverse()
+      .find(
+        (o) =>
+          o.op === "edit" &&
+          o.target === target &&
+          o.patch.field === "style" &&
+          o.patch.value.prop === prop &&
+          o.patch.value.state === state &&
+          o.patch.value.device === activeDevice,
+      );
+    return latest?.op === "edit" && latest.patch.field === "style" ? latest.patch.value.value : "";
+  };
+  const value = last(prop, state);
+  const quick = (prop: Prop, value: string) =>
+    patch({ field: "style", value: { device: activeDevice, state: "base", prop, value } });
   const textScope = !scope.startsWith("card:") && !scope.startsWith("template:");
   const style = (value: string) =>
     patch({ field: "style", value: { device: activeDevice, state, prop, value } });
@@ -169,10 +174,24 @@ export function ElementPanel({
           <Address
             key={node.id + node.attributes["src"]}
             media
-            name="כתובת קובץ המדיה"
+            name={
+              node.tag === "video" ? "קישור ל־YouTube, ל־Vimeo או לקובץ וידאו" : "כתובת קובץ המדיה"
+            }
             value={node.attributes["src"] ?? ""}
             onApply={(value) => patch({ field: "src", value })}
           />
+          {node.tag === "video" && (
+            <>
+              <RatioField
+                value={node.attributes["data-ratio"] || "auto"}
+                change={(value) => patch({ field: "ratio", value })}
+              />
+              <PlayerCheck
+                src={node.attributes["src"] ?? ""}
+                ratio={node.attributes["data-ratio"] ?? "auto"}
+              />
+            </>
+          )}
           {node.tag === "video" && (
             <details>
               <summary>תמונת כיסוי לסרטון</summary>
@@ -218,7 +237,86 @@ export function ElementPanel({
           )}
         </>
       )}
-      <h4>עיצוב ב{deviceNames[activeDevice]}</h4>
+      <h4>גודל ויישור ב{deviceNames[activeDevice]}</h4>
+      <div className="ve-quick">
+        {(["marginInline", "textAlign"] as const).map((p) => (
+          <div
+            key={p}
+            role="group"
+            aria-label={p === "marginInline" ? "מיקום הרכיב" : "יישור הטקסט"}
+          >
+            <strong>{p === "marginInline" ? "מיקום הרכיב" : "יישור הטקסט"}</strong>
+            <div className="ve-filters">
+              {["ימין", "מרכז", "שמאל", "איפוס"].map((t, i) => {
+                const v = (
+                  p === "marginInline"
+                    ? ["0 auto", "auto", "auto 0", ""]
+                    : ["start", "center", "end", ""]
+                )[i]!;
+                return (
+                  <button
+                    type="button"
+                    key={t}
+                    aria-pressed={last(p, "base") === v}
+                    onClick={() => quick(p, v)}
+                  >
+                    {t}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <div className="ve-quick-grid">
+          {(
+            [
+              "width",
+              "maxWidth",
+              "marginBlock",
+              "padding",
+              "gap",
+              "fontSize",
+              "order",
+              "minHeight",
+            ] as const
+          ).map((p) => (
+            <label key={p}>
+              {designProps[p]}
+              <input
+                key={[scope, node.id, activeDevice, last(p, "base")].join(".")}
+                dir="ltr"
+                defaultValue={last(p, "base")}
+                placeholder={
+                  p === "width" ? "80%" : p === "order" ? "1" : p === "fontSize" ? "1.2rem" : "2vw"
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                }}
+                onChange={(e) => {
+                  e.target.setCustomValidity("");
+                }}
+                onBlur={(e) => {
+                  const el = e.currentTarget;
+                  let v = el.value.trim();
+                  if (p !== "order" && /^\d+(?:\.\d+)?$/.test(v))
+                    v += p === "width" || p === "maxWidth" ? "%" : "vw";
+                  if (!validStyle(p, v)) {
+                    el.setCustomValidity("בדקו את המידה והיחידות");
+                    el.reportValidity();
+                    return;
+                  }
+                  if (v !== last(p, "base")) quick(p, v);
+                }}
+              />
+            </label>
+          ))}
+        </div>
+        <small>
+          כדי למרכז רכיב צר יותר מהעמוד, הגדירו רוחב כמו 70% ובחרו מרכז. אפשר להזין מידות ב־vw, ב־px
+          או ב־rem. רוקנו שדה לאיפוס.
+        </small>
+      </div>
+      <h4>עיצוב מתקדם ב{deviceNames[activeDevice]}</h4>
       <div className="ve-row">
         <label>
           מצב

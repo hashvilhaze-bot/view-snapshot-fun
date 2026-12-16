@@ -1,3 +1,4 @@
+import { embedVideo, resolvedRatio } from "@/lib/video-source";
 import type { RichSpan } from "@/lib/inline-text";
 import { FormattedText } from "./formatted-text";
 import type { EditorialBlock } from "@/lib/editorial-blocks";
@@ -20,16 +21,34 @@ export function EditorialElement({
           )}
         </figure>
       ) : null;
-    case "video":
+    case "video": {
+      const embed = embedVideo(b.src);
+      const ratio = resolvedRatio(b.src, b.ratio);
       return b.src ? (
         <figure className="story-media" data-media-size={b.size}>
-          <video
-            controls
-            playsInline
-            preload="metadata"
-            src={b.src}
-            aria-label={b.title || "סרטון"}
-          />
+          {embed ? (
+            <iframe
+              className="site-video"
+              data-original-video={b.src}
+              data-ratio={ratio}
+              loading="lazy"
+              allowFullScreen
+              allow="fullscreen; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              title={b.title || "סרטון " + embed.provider}
+              src={embed.url}
+            />
+          ) : (
+            <video
+              className="site-video"
+              data-ratio={ratio}
+              controls
+              playsInline
+              preload="metadata"
+              src={b.src}
+              aria-label={b.title || "סרטון"}
+            />
+          )}
           {b.title && <figcaption>{b.title}</figcaption>}
           {b.transcript && (
             <details>
@@ -41,6 +60,7 @@ export function EditorialElement({
           )}
         </figure>
       ) : null;
+    }
     case "quote":
       return b.text ? (
         <blockquote className="story-quote">

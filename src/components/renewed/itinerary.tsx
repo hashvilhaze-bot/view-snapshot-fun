@@ -89,7 +89,7 @@ export function Itinerary({
   }
 
   return (
-    <div className="route-viewer" data-trek-field="stages">
+    <div className="route-viewer" data-trek-field="stages" data-content-control="trekDays">
       <ul className="route-legend" aria-label="מקרא לסוגי הימים">
         {Object.entries(STAGE_LABELS)
           .filter(([kind]) => stages.some((stage) => stage.kind === kind))
@@ -105,6 +105,7 @@ export function Itinerary({
           {stages.map((stage, n) => (
             <button
               key={stage.id}
+              data-stage-id={stage.id}
               type="button"
               role="tab"
               id={id + "-tab-" + n}

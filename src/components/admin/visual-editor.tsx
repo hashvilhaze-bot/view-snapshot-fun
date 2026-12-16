@@ -66,9 +66,9 @@ type Props = {
   saveContent: (next: LibraryDoc, publish: boolean) => Promise<void>;
 };
 const panels = [
+  ["הוספה", Plus],
   ["מבנה", Layers],
   ["תוכן", FileText],
-  ["הוספה", Plus],
   ["אלמנט", Settings2],
   ["עמוד", FileText],
 ] as const;
@@ -191,7 +191,8 @@ function Workspace({
     pageScope = "page:" + id;
   const [scope, setScope] = useState(pageScope),
     [selected, select] = useState<string | null>(null),
-    [tab, setTab] = useState<string>("מבנה"),
+    [tab, setTab] = useState<string>("הוספה"),
+    [stageId, pickStage] = useState(doc.stages[0]?.id ?? ""),
     [device, setDevice] = useState(1440),
     [publish, setPublish] = useState(false);
   const [impactPages, setImpact] = useState<{ path: string; title: string }[] | null>(null),
@@ -212,6 +213,28 @@ function Workspace({
   }, [publish, id, scope]);
   const frame = useRef<HTMLIFrameElement>(null),
     workspace = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const panel = workspace.current?.querySelector<HTMLElement>(".ve-inspector");
+    if (!panel) return;
+    const row =
+      tab === "תוכן" && part === "trekDays" && stageId
+        ? panel.querySelector<HTMLElement>('.stage-row[data-current="true"]')
+        : null;
+    if (!row) {
+      panel.scrollTop = 0;
+      return;
+    }
+    if (getComputedStyle(panel).overflowY === "visible") {
+      const bar = workspace.current?.querySelector<HTMLElement>(".ve-top");
+      row.style.scrollMarginTop = (bar?.offsetHeight ?? 0) + 12 + "px";
+      row.scrollIntoView({ block: "start", behavior: "instant" });
+      return;
+    }
+    const tabs = panel.querySelector<HTMLElement>(".ve-tabs");
+    const top = panel.getBoundingClientRect().top + (tabs?.offsetHeight ?? 0) + 12;
+    const delta = row.getBoundingClientRect().top - top;
+    if (delta < 0 || delta > panel.clientHeight * 0.34) panel.scrollTop += delta;
+  }, [stageId, tab, part]);
   const record = session.records[scope]!,
     ops = session.local[scope] ?? record.draft,
     history = session.history[scope];
@@ -654,21 +677,71 @@ function Workspace({
               {tab === "תוכן" && (
                 <>
                   <h3>תוכן העמוד</h3>
-                  <ContentFields
-                    kind={kind}
-                    doc={editedDoc}
-                    change={editDoc}
-                    activity={uploadActivity}
-                    chaptersOnly
-                  />
-                  <PageParts
-                    id={id}
-                    kind={kind}
-                    doc={editedDoc}
-                    section={part}
-                    activity={uploadActivity}
-                    change={(presentation) => editDoc({ ...editedDoc, presentation })}
-                  />
+                  {kind === "trek" && (
+                    <>
+                      <div className="ve-filters">
+                        {Object.entries({
+                          trekFacts: "נתוני המסלול",
+                          trekDays: "ימי המסלול",
+                          other: "שאר התוכן",
+                        }).map(([k, label]) => (
+                          <button
+                            key={k}
+                            aria-pressed={
+                              k === (part === "trekFacts" || part === "trekDays" ? part : "other")
+                            }
+                            onClick={() => openPart(k)}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                      {part === "trekDays" && editedDoc.stages.length > 0 && (
+                        <label>
+                          בחירת יום להצגה
+                          <select value={stageId} onChange={(e) => pickStage(e.target.value)}>
+                            <option value="">בחירת יום</option>
+                            {editedDoc.stages.map((s, i) => (
+                              <option key={s.id} value={s.id}>
+                                יום {i + 1} · {s.start} ← {s.end}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                      {(part === "trekFacts" || part === "trekDays") && (
+                        <ContentFields
+                          kind={kind}
+                          doc={editedDoc}
+                          activity={uploadActivity}
+                          change={editDoc}
+                          detailsOnly
+                          stageId={stageId}
+                          pickStage={pickStage}
+                          trekPanel={part}
+                        />
+                      )}
+                    </>
+                  )}
+                  {!(kind === "trek" && (part === "trekFacts" || part === "trekDays")) && (
+                    <>
+                      <ContentFields
+                        kind={kind}
+                        doc={editedDoc}
+                        change={editDoc}
+                        activity={uploadActivity}
+                        chaptersOnly
+                      />
+                      <PageParts
+                        id={id}
+                        kind={kind}
+                        doc={editedDoc}
+                        section={part}
+                        activity={uploadActivity}
+                        change={(presentation) => editDoc({ ...editedDoc, presentation })}
+                      />
+                    </>
+                  )}
                   <div className="ve-tool-group">
                     <button
                       disabled={!partsDirty || boundPending}
@@ -954,6 +1027,13 @@ function Workspace({
               <bdi>{device} px</bdi>
             </div>
             <VisualFrame
+              stageId={stageId}
+              onDay={(id) => {
+                pickStage(id);
+                openPart("trekDays");
+                setTab("תוכן");
+                setScope(pageScope);
+              }}
               base={baseDocument}
               scene={scene}
               selected={node?.id ?? null}
@@ -1351,7 +1431,12 @@ const shelf = [
   ["question", "שאלה ותשובה", "קבוצות"],
   ["menuGroup", "תת תפריט", "קבוצות"],
   ["menuLink", "קישור בתפריט", "אלמנטים"],
-  ["section", "אזור עם קונטיינר", "אזורים"],
+  ["videoSection", "סרטון עם כותרת", "אזורים"],
+  ["photoSection", "תמונה וכיתוב", "אזורים"],
+  ["gallerySection", "גלריית תמונות", "אזורים"],
+  ["splitSection", "תמונה לצד טקסט", "אזורים"],
+  ["actionSection", "הנעה לפעולה", "אזורים"],
+  ["section", "אזור ריק", "אזורים"],
 ] as const;
 function Miniature({ model, html, title }: { model: SiteDocument; html: string; title: string }) {
   const holder = useRef<HTMLSpanElement>(null),
@@ -1390,7 +1475,7 @@ function Miniature({ model, html, title }: { model: SiteDocument; html: string; 
     return (
       '<!doctype html><html dir="rtl" lang="he"><head><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src &apos;self&apos; https: data:; style-src &apos;self&apos; &apos;unsafe-inline&apos;; font-src &apos;self&apos; data:; form-action &apos;none&apos;">' +
       links +
-      '<style>body{margin:6px;background:#f7f7f1;pointer-events:none}img{max-height:95px;object-fit:cover}section{padding:2px!important}</style></head><body class="pilot site-public" inert>' +
+      '<style>html,body{overflow:hidden!important}.ve-tiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}.ve-preset{gap:10px!important}.ve-split{grid-template-columns:1fr 1fr!important}video{height:100px!important}body{margin:6px;background:#f7f7f1;pointer-events:none}img{max-height:95px;object-fit:cover}section{padding:2px!important}</style></head><body class="pilot site-public" inert>' +
       html +
       "</body></html>"
     );
@@ -1417,7 +1502,7 @@ function Library({
   frame: React.RefObject<HTMLIFrameElement | null>;
 }) {
   const [query, search] = useState(""),
-    [level, filter] = useState("אלמנטים");
+    [level, filter] = useState("אזורים");
   const drop = useDropElement();
   const target = node.addresses[scope];
   const container = node.canInsert,
@@ -1481,7 +1566,7 @@ function Library({
         />
       </label>
       <div className="ve-filters">
-        {["אלמנטים", "קבוצות", "אזורים"].map((k) => (
+        {["אזורים", "קבוצות", "אלמנטים"].map((k) => (
           <button key={k} aria-pressed={k === level} onClick={() => filter(k)}>
             {k}
           </button>
@@ -1492,7 +1577,7 @@ function Library({
           ? (container ? "יתווסף בתוך " : "יתווסף אחרי ") + node.name
           : "בחרו בעץ אזור או רכיב שאפשר להוסיף לידו."}
       </p>
-      <div className="ve-shelf">
+      <div className="ve-shelf" data-presets={level === "אזורים"}>
         {shelf
           .filter(
             ([kind, label, l]) =>
@@ -1509,11 +1594,19 @@ function Library({
               key={kind}
               onClick={() => enabled && add(kind, level)}
             >
-              <Miniature
-                model={scene.doc}
-                title={label}
-                html={renderFragment(scene.doc, block(kind, "mini"))}
-              />
+              {level === "אזורים" ? (
+                <span aria-hidden="true" className={"preset-sketch " + kind}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              ) : (
+                <Miniature
+                  model={scene.doc}
+                  title={label}
+                  html={renderFragment(scene.doc, block(kind, "mini"))}
+                />
+              )}
               <span>
                 <Plus size={13} />
                 {label}

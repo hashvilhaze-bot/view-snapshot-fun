@@ -1,3 +1,4 @@
+import { embedVideo, resolvedRatio, ratios, ratioNames, type Ratio } from "@/lib/video-source";
 import { RichTextField } from "./paragraph-editor";
 import type { RichSpan } from "@/lib/inline-text";
 import { MediaUpload } from "./media-upload";
@@ -64,9 +65,15 @@ export function BlockFields({
         }
       />
       <label>
-        {b.type === "image" ? "כתובת התמונה" : "קישור ישיר לקובץ וידאו"}
+        {b.type === "image" ? "כתובת התמונה" : "קישור ל־YouTube, ל־Vimeo או לקובץ וידאו"}
         <input dir="ltr" value={b.src} onChange={(e) => change({ ...b, src: e.target.value })} />
       </label>
+      {b.type === "video" && (
+        <>
+          <RatioField value={b.ratio ?? "auto"} change={(ratio) => change({ ...b, ratio })} />
+          <PlayerCheck src={b.src} ratio={b.ratio ?? "auto"} />
+        </>
+      )}
       <label>
         גודל התצוגה
         <select
@@ -108,5 +115,46 @@ export function BlockFields({
         </>
       )}
     </>
+  );
+}
+
+export function RatioField({ value, change }: { value: string; change: (r: Ratio) => void }) {
+  return (
+    <label>
+      יחס התצוגה של הסרטון
+      <select value={value} onChange={(e) => change(e.target.value as Ratio)}>
+        {ratios.map((k) => (
+          <option key={k} value={k}>
+            {ratioNames[k]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function PlayerCheck({ src, ratio }: { src: string; ratio: string }) {
+  const provider = embedVideo(src);
+  if (!provider)
+    return /^(?:https?:\/\/)?(?:[\w-]+\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be|vimeo\.com)\//i.test(
+      src,
+    ) ? (
+      <small role="alert">
+        הקישור לא זוהה. העתיקו את כתובת השיתוף המלאה של הסרטון שמתחילה ב־https.
+      </small>
+    ) : null;
+  return (
+    <details>
+      <summary>בדיקת הסרטון ב־{provider.provider}</summary>
+      <iframe
+        src={provider.url}
+        title={"נגן " + provider.provider}
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+        style={{ width: "100%", border: 0, aspectRatio: resolvedRatio(src, ratio) }}
+      />
+      <small>אם הסרטון לא מתנגן, בדקו שהבעלים מאפשרים הצגה באתר הזה.</small>
+    </details>
   );
 }

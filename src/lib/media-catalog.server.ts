@@ -11,10 +11,15 @@ const request = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("list"),
     args: z.object({
+      trash: z.boolean().optional(),
       search: z.string().max(150).optional(),
       use: z.enum(["file", "image", "video"]).optional(),
       offset: z.number().int().min(0).max(100000).optional(),
     }),
+  }),
+  z.object({
+    action: z.enum(["trash", "restore"]),
+    args: z.object({ path, revision: z.number().int().positive() }),
   }),
   z.object({ action: z.literal("get"), args: z.object({ path }) }),
   z.object({

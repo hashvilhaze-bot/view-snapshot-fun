@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { downloadReport } from "@/lib/lead-export";
 import { submittedFormScope } from "@/lib/form-actions";
 import { reportsSchema } from "@/lib/cms";
 import { reportGroupLabel, reportGroups, reportPeriod } from "@/lib/report-filters";
@@ -78,6 +79,28 @@ function Reports() {
               ))}
             </select>
           </label>
+          {groups.size > 0 && (
+            <button
+              className="p-link"
+              onClick={() =>
+                downloadReport("conversions-" + days + "d-" + group, [
+                  [reportGroups[group], "פניות", "נסגרו", "שיעור סגירה", "תקופה בימים"],
+                  ...[...groups]
+                    .sort((a, b) => b[1].leads - a[1].leads)
+                    .map(([k, x]) => [
+                      reportGroupLabel(group, k, library),
+                      x.leads,
+                      x.won,
+                      Math.round((100 * x.won) / x.leads) + "%",
+                      days,
+                    ]),
+                  ["סך הכול", total, won, Math.round((100 * won) / total) + "%", days],
+                ])
+              }
+            >
+              ייצוא דוח המרות ל־CSV
+            </button>
+          )}
           {groups.size ? (
             <div className="ops-scroll">
               <table>

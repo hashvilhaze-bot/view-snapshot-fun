@@ -1,3 +1,4 @@
+import { StageRow } from "./stage-row";
 import { useState, type ReactNode } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import { fieldLabels, type Kind, type LibraryDoc } from "@/lib/library";
@@ -149,11 +150,17 @@ export function ContentFields({
   chaptersOnly = false,
   detailsOnly = false,
   previewOrder = [],
+  stageId,
+  pickStage,
+  trekPanel,
 }: {
   activity: (n: number) => void;
   chaptersOnly?: boolean;
   detailsOnly?: boolean;
   previewOrder?: string[];
+  stageId?: string;
+  pickStage?: (id: string) => void;
+  trekPanel?: string;
   kind: Kind;
   doc: LibraryDoc;
   change: (d: LibraryDoc) => void;
@@ -225,231 +232,269 @@ export function ContentFields({
       )}
       {detailsOnly && (
         <section className="ops-panel">
-          {orderedKeys.map((key) => {
-            if (key === "stages")
-              return (
-                <Fold
-                  key={key}
-                  anchor="@trek:stages"
-                  title={"ימי המסלול (" + doc.stages.length + ")"}
-                >
-                  {doc.stages.map((s, i) => {
-                    const changeStage = (key: string, value: string) =>
-                      patch({
-                        stages: doc.stages.map((d, n) => (n === i ? { ...d, [key]: value } : d)),
-                      });
-                    return (
-                      <Fold
-                        key={s.id}
-                        title={"יום " + (i + 1) + (s.start ? " · " + s.start + " ← " + s.end : "")}
-                      >
-                        <div className="library-pair">
-                          <Field
-                            label="נקודת יציאה"
-                            value={s.start}
-                            change={(v) => changeStage("start", v)}
-                          />
-                          <Field
-                            label="נקודת סיום"
-                            value={s.end}
-                            change={(v) => changeStage("end", v)}
-                          />
-                        </div>
-                        <label>
-                          סוג היום
-                          <select
-                            value={s.kind}
-                            onChange={(e) => changeStage("kind", e.target.value)}
-                          >
-                            {Object.entries(STAGE_LABELS).map(([k, v]) => (
-                              <option key={k} value={k}>
-                                {v}
-                              </option>
+          {orderedKeys
+            .filter(
+              (key) =>
+                !trekPanel ||
+                (trekPanel === "trekDays"
+                  ? key === "stages"
+                  : ["walkingDays", "totalDays", "effortLabel", "altitude", "character"].includes(
+                      key,
+                    )),
+            )
+            .map((key) => {
+              if (key === "walkingDays" || key === "totalDays") {
+                const computed =
+                  key === "walkingDays"
+                    ? doc.stages.filter((d) => d.kind === "walk").length
+                    : doc.stages.length;
+                return (
+                  <label key={key} data-preview-anchor={"@trek:" + key}>
+                    {fieldLabels.trek[key]}
+                    <input
+                      inputMode="numeric"
+                      value={doc.fields[key] ?? ""}
+                      placeholder={"אוטומטי · " + computed}
+                      onChange={(e) => {
+                        if (/^(?:[1-9]\d{0,2})?$/.test(e.target.value))
+                          patch({ fields: { ...doc.fields, [key]: e.target.value } });
+                      }}
+                    />
+                    <small>
+                      {doc.fields[key]
+                        ? "ערך ידני. מחקו את המספר לחישוב אוטומטי."
+                        : "מחושב לפי ימי המסלול. אפשר להזין מספר אחר."}
+                    </small>
+                  </label>
+                );
+              }
+              if (key === "stages")
+                return (
+                  <Fold
+                    key={key}
+                    anchor="@trek:stages"
+                    autoOpen={!!trekPanel}
+                    title={"ימי המסלול (" + doc.stages.length + ")"}
+                  >
+                    {doc.stages.map((s, i) => {
+                      const changeStage = (key: string, value: string) =>
+                        patch({
+                          stages: doc.stages.map((d, n) => (n === i ? { ...d, [key]: value } : d)),
+                        });
+                      return (
+                        <StageRow
+                          key={s.id}
+                          doc={doc}
+                          i={i}
+                          patch={patch}
+                          selected={stageId}
+                          onPick={pickStage}
+                        >
+                          <div className="library-pair">
+                            <Field
+                              label="נקודת יציאה"
+                              value={s.start}
+                              change={(v) => changeStage("start", v)}
+                            />
+                            <Field
+                              label="נקודת סיום"
+                              value={s.end}
+                              change={(v) => changeStage("end", v)}
+                            />
+                          </div>
+                          <label>
+                            סוג היום
+                            <select
+                              value={s.kind}
+                              onChange={(e) => changeStage("kind", e.target.value)}
+                            >
+                              {Object.entries(STAGE_LABELS).map(([k, v]) => (
+                                <option key={k} value={k}>
+                                  {v}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <div className="library-pair">
+                            {(
+                              [
+                                ["startElevation", "גובה התחלתי במטרים"],
+                                ["maxElevation", "גובה מרבי במטרים"],
+                              ] as const
+                            ).map(([key, label]) => (
+                              <label key={key}>
+                                {label}
+                                <input
+                                  type="text"
+                                  inputMode="numeric"
+                                  pattern="[0-9]{0,4}"
+                                  maxLength={4}
+                                  value={s[key] ?? ""}
+                                  onChange={(e) => {
+                                    if (/^[0-9]*$/.test(e.target.value))
+                                      changeStage(key, e.target.value);
+                                  }}
+                                />
+                              </label>
                             ))}
-                          </select>
-                        </label>
-                        <div className="library-pair">
-                          {(
-                            [
-                              ["startElevation", "גובה התחלתי במטרים"],
-                              ["maxElevation", "גובה מרבי במטרים"],
-                            ] as const
-                          ).map(([key, label]) => (
-                            <label key={key}>
-                              {label}
-                              <input
-                                type="text"
-                                inputMode="numeric"
-                                pattern="[0-9]{0,4}"
-                                maxLength={4}
-                                value={s[key] ?? ""}
-                                onChange={(e) => {
-                                  if (/^[0-9]*$/.test(e.target.value))
-                                    changeStage(key, e.target.value);
-                                }}
-                              />
-                            </label>
+                          </div>
+                          {(["time", "story"] as const).map((k) => (
+                            <RichTextField
+                              key={k}
+                              label={k === "time" ? "משך משוער" : "תיאור היום"}
+                              value={s[k]}
+                              formats={doc.stageFormats?.[s.id]?.[k]}
+                              change={(v, runs) =>
+                                patch({
+                                  stages: doc.stages.map((d) =>
+                                    d.id === s.id ? { ...d, [k]: v } : d,
+                                  ),
+                                  stageFormats: {
+                                    ...doc.stageFormats,
+                                    [s.id]: { ...doc.stageFormats?.[s.id], [k]: runs },
+                                  },
+                                })
+                              }
+                            />
                           ))}
-                        </div>
-                        {(["time", "story"] as const).map((k) => (
+                        </StageRow>
+                      );
+                    })}
+                    <button
+                      onClick={() =>
+                        patch({
+                          stages: [
+                            ...doc.stages,
+                            {
+                              id: crypto.randomUUID(),
+                              kind: "walk",
+                              start: "",
+                              end: "",
+                              time: "",
+                              story: "",
+                            },
+                          ],
+                        })
+                      }
+                      disabled={doc.stages.length >= 65}
+                    >
+                      <Plus size={16} /> הוספת יום
+                    </button>
+                  </Fold>
+                );
+              if (key === "extensions")
+                return (
+                  <Fold
+                    key={key}
+                    anchor="@trek:extensions"
+                    title={"הרחבות ושילובים (" + doc.extensions.length + ")"}
+                  >
+                    {doc.extensions.map((x, i) => (
+                      <div className="library-group" key={i}>
+                        {(["title", "description", "timing", "stages"] as const).map((key, n) => (
                           <RichTextField
-                            key={k}
-                            label={k === "time" ? "משך משוער" : "תיאור היום"}
-                            value={s[k]}
-                            formats={doc.stageFormats?.[s.id]?.[k]}
+                            key={key}
+                            label={
+                              [
+                                "שם ההרחבה",
+                                "תיאור ההרחבה",
+                                "תוספת זמן",
+                                "תחנות בדרך, אחת בכל שורה",
+                              ][n]!
+                            }
+                            value={key === "stages" ? (x.stages ?? []).join("\n") : x[key]}
+                            formats={doc.extensionFormats?.[i]?.[key]}
                             change={(v, runs) =>
                               patch({
-                                stages: doc.stages.map((d) =>
-                                  d.id === s.id ? { ...d, [k]: v } : d,
+                                extensionFormats: doc.extensions.map((_, j) =>
+                                  j === i
+                                    ? { ...doc.extensionFormats?.[i], [key]: runs }
+                                    : (doc.extensionFormats?.[j] ?? null),
                                 ),
-                                stageFormats: {
-                                  ...doc.stageFormats,
-                                  [s.id]: { ...doc.stageFormats?.[s.id], [k]: runs },
-                                },
+                                extensions: doc.extensions.map((a, j) =>
+                                  j === i
+                                    ? { ...a, [key]: key === "stages" ? v.split("\n") : v }
+                                    : a,
+                                ),
                               })
                             }
                           />
                         ))}
                         <RowActions
-                          item="ליום"
+                          item="להרחבה"
                           index={i}
-                          size={doc.stages.length}
-                          move={(by) => patch({ stages: reorder(doc.stages, i, by) })}
+                          size={doc.extensions.length}
+                          move={(by) =>
+                            patch({
+                              extensions: reorder(doc.extensions, i, by),
+                              ...(doc.extensionFormats
+                                ? {
+                                    extensionFormats: reorder(
+                                      doc.extensions.map(
+                                        (_, j) => doc.extensionFormats?.[j] ?? null,
+                                      ),
+                                      i,
+                                      by,
+                                    ),
+                                  }
+                                : {}),
+                            })
+                          }
                           remove={() =>
                             patch({
-                              stages: doc.stages.filter((_, n) => n !== i),
-                              stageFormats: Object.fromEntries(
-                                Object.entries(doc.stageFormats ?? {}).filter(
-                                  ([id]) => id !== s.id,
-                                ),
-                              ),
+                              extensions: doc.extensions.filter((_, n) => n !== i),
+                              ...(doc.extensionFormats
+                                ? {
+                                    extensionFormats: doc.extensionFormats.filter(
+                                      (_, j) => j !== i,
+                                    ),
+                                  }
+                                : {}),
                             })
                           }
                         />
-                      </Fold>
-                    );
-                  })}
-                  <button
-                    onClick={() =>
+                      </div>
+                    ))}
+                    <button
+                      onClick={() =>
+                        patch({
+                          extensions: [
+                            ...doc.extensions,
+                            { title: "", description: "", timing: "" },
+                          ],
+                        })
+                      }
+                    >
+                      <Plus size={16} /> הוספת הרחבה
+                    </button>
+                  </Fold>
+                );
+              if (kind === "trek" || ["quickAnswer", "surprise", "combine"].includes(key))
+                return (
+                  <RichTextField
+                    key={key}
+                    anchor={kind === "trek" ? "@trek:" + key : undefined}
+                    label={fieldLabels[kind][key]!}
+                    value={doc.fields[key] ?? ""}
+                    formats={doc.fieldFormats?.[key]}
+                    change={(value, runs) =>
                       patch({
-                        stages: [
-                          ...doc.stages,
-                          {
-                            id: crypto.randomUUID(),
-                            kind: "walk",
-                            start: "",
-                            end: "",
-                            time: "",
-                            story: "",
-                          },
-                        ],
+                        fields: { ...doc.fields, [key]: value },
+                        fieldFormats: { ...doc.fieldFormats, [key]: runs },
                       })
                     }
-                    disabled={doc.stages.length >= 65}
-                  >
-                    <Plus size={16} /> הוספת יום
-                  </button>
-                </Fold>
-              );
-            if (key === "extensions")
+                  />
+                );
               return (
-                <Fold
+                <Field
                   key={key}
-                  anchor="@trek:extensions"
-                  title={"הרחבות ושילובים (" + doc.extensions.length + ")"}
-                >
-                  {doc.extensions.map((x, i) => (
-                    <div className="library-group" key={i}>
-                      {(["title", "description", "timing", "stages"] as const).map((key, n) => (
-                        <RichTextField
-                          key={key}
-                          label={
-                            ["שם ההרחבה", "תיאור ההרחבה", "תוספת זמן", "תחנות בדרך, אחת בכל שורה"][
-                              n
-                            ]!
-                          }
-                          value={key === "stages" ? (x.stages ?? []).join("\n") : x[key]}
-                          formats={doc.extensionFormats?.[i]?.[key]}
-                          change={(v, runs) =>
-                            patch({
-                              extensionFormats: doc.extensions.map((_, j) =>
-                                j === i
-                                  ? { ...doc.extensionFormats?.[i], [key]: runs }
-                                  : (doc.extensionFormats?.[j] ?? null),
-                              ),
-                              extensions: doc.extensions.map((a, j) =>
-                                j === i ? { ...a, [key]: key === "stages" ? v.split("\n") : v } : a,
-                              ),
-                            })
-                          }
-                        />
-                      ))}
-                      <RowActions
-                        item="להרחבה"
-                        index={i}
-                        size={doc.extensions.length}
-                        move={(by) =>
-                          patch({
-                            extensions: reorder(doc.extensions, i, by),
-                            ...(doc.extensionFormats
-                              ? {
-                                  extensionFormats: reorder(
-                                    doc.extensions.map((_, j) => doc.extensionFormats?.[j] ?? null),
-                                    i,
-                                    by,
-                                  ),
-                                }
-                              : {}),
-                          })
-                        }
-                        remove={() =>
-                          patch({
-                            extensions: doc.extensions.filter((_, n) => n !== i),
-                            ...(doc.extensionFormats
-                              ? { extensionFormats: doc.extensionFormats.filter((_, j) => j !== i) }
-                              : {}),
-                          })
-                        }
-                      />
-                    </div>
-                  ))}
-                  <button
-                    onClick={() =>
-                      patch({
-                        extensions: [...doc.extensions, { title: "", description: "", timing: "" }],
-                      })
-                    }
-                  >
-                    <Plus size={16} /> הוספת הרחבה
-                  </button>
-                </Fold>
-              );
-            if (kind === "trek" || ["quickAnswer", "surprise", "combine"].includes(key))
-              return (
-                <RichTextField
-                  key={key}
-                  anchor={kind === "trek" ? "@trek:" + key : undefined}
                   label={fieldLabels[kind][key]!}
                   value={doc.fields[key] ?? ""}
-                  formats={doc.fieldFormats?.[key]}
-                  change={(value, runs) =>
-                    patch({
-                      fields: { ...doc.fields, [key]: value },
-                      fieldFormats: { ...doc.fieldFormats, [key]: runs },
-                    })
-                  }
+                  lines
+                  change={(v) => patch({ fields: { ...doc.fields, [key]: v } })}
                 />
               );
-            return (
-              <Field
-                key={key}
-                label={fieldLabels[kind][key]!}
-                value={doc.fields[key] ?? ""}
-                lines
-                change={(v) => patch({ fields: { ...doc.fields, [key]: v } })}
-              />
-            );
-          })}
+            })}
         </section>
       )}
       {!detailsOnly && (
@@ -640,7 +685,16 @@ export function SeoFields({
             label="כתובת העמוד באתר"
             value={doc.path}
             ltr
-            change={(path) => change({ ...doc, path })}
+            change={(path) =>
+              change({
+                ...doc,
+                path,
+                seo:
+                  seo.canonical === PUBLIC_ORIGIN + doc.path
+                    ? { ...seo, canonical: path.startsWith("/") ? PUBLIC_ORIGIN + path : "" }
+                    : seo,
+              })
+            }
           />
         )}
         <button type="button" onClick={() => patch(fillGaps(seo, hints))}>

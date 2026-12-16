@@ -7,6 +7,7 @@ export const formScopes = {
   page: "טפסים בעמודי תוכן",
 };
 export function submittedFormScope(kind: string, page?: string, source?: string) {
+  if (kind === "manual") return "manual";
   if (kind === "quote") return "quote";
   if (kind !== "contact") return "unknown";
   const path = page === "/" ? page : page?.replace(/\/+$/, "");
@@ -18,6 +19,7 @@ export function submittedFormName(kind: string, page?: string, source?: string) 
   return formScopeName(submittedFormScope(kind, page, source));
 }
 export function formScopeName(scope: string) {
+  if (scope === "manual") return "פנייה ידנית";
   if (scope === "unknown-contact") return "טופס פנייה ללא עמוד מזוהה";
   return Object.hasOwn(formScopes, scope)
     ? formScopes[scope as keyof typeof formScopes]

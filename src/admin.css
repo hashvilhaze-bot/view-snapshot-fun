@@ -576,3 +576,15 @@
 .mail-example > p { color:var(--admin-muted); }
 .mail-example .ops-dl { grid-template-columns:auto minmax(0,1fr); justify-content:start; }
 .mail-example-body { display:grid; gap:.75em; white-space:pre-wrap; overflow-wrap:anywhere; border-block-start:1px solid var(--site-line); padding-block-start:1rem; }
+
+.stage-row{border-radius:.7rem;border:1px solid #c6d4dc;min-width:0;background:white;overflow:hidden}
+.stage-row[data-over=true],.stage-row[data-current=true]{outline:2px solid #aa501f;outline-offset:1px}
+.stage-row .library-fold{border:0;margin:0}
+.stage-tools,.stage-grip,.stage-tools button{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.stage-tools{padding:.3rem .65rem;background:#edf3f4}
+.stage-grip{cursor:grab;touch-action:none;user-select:none;color:#385167;margin-inline-end:auto;padding-block:.5rem}
+.stage-tools button{min-height:2.45rem;padding:.22rem .34rem}
+.ve-panel .stage-row .library-fold-body,.ve-panel .library-fold-body {padding:.45rem}
+.ve-panel .library-pair {grid-template-columns:1fr}
+.ve-panel .stage-tools{font-size:.85rem;gap:.2rem}
+.ve-panel .ops-panel{padding:.5rem;min-width:0}

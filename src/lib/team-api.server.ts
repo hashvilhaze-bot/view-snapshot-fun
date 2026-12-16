@@ -114,6 +114,15 @@ export async function teamApi(request: Request, action: string) {
     try {
       const controls = action.startsWith("site-controls-");
       args = await smallJson(request, controls ? 125000 : 20000);
+      if (
+        action === "operations-write" &&
+        (args as { action_name?: unknown } | null)?.action_name === "manual_lead"
+      ) {
+        const { target_key: ticket, value: fields } = z
+          .object({ target_key: z.string().uuid(), value: z.record(z.string(), z.string()) })
+          .parse(args);
+        return teamRpc(auth, "cms_manual_lead", { ticket, fields });
+      }
       if (controls) {
         const body = z
           .object({

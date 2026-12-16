@@ -45,6 +45,8 @@ function sync(old: Node, next: Node) {
 }
 export function VisualFrame({
   base,
+  stageId,
+  onDay,
   scene,
   selected,
   device,
@@ -54,6 +56,8 @@ export function VisualFrame({
   frameRef,
 }: {
   base: SiteDocument;
+  stageId: string;
+  onDay: (s: string) => void;
   scene: Scene;
   selected: string | null;
   device: number;
@@ -90,8 +94,36 @@ export function VisualFrame({
       style.id = "ve-rules";
       d.head.append(style);
     }
-    style.textContent = scene.css;
+    style.textContent = scene.css + " iframe.site-video{pointer-events:none}";
   }, [current, scene, loaded, frameRef]);
+  useLayoutEffect(() => {
+    const d = frameRef.current?.contentDocument;
+    const tabs = Array.from(
+      d?.querySelectorAll<HTMLButtonElement>(".route-days [data-stage-id]") ?? [],
+    );
+    if (!d || !tabs.length) return;
+    const i = Math.max(
+      0,
+      tabs.findIndex((t) => t.dataset["stageId"] === stageId),
+    );
+    tabs.forEach((t, j) => {
+      t.setAttribute("aria-selected", String(i === j));
+      t.tabIndex = i === j ? 0 : -1;
+    });
+    d.querySelectorAll<HTMLElement>(".route-card [role=tabpanel]").forEach(
+      (s, j) => (s.hidden = i !== j),
+    );
+    d.querySelectorAll<HTMLButtonElement>(".route-arrows button").forEach(
+      (b, j) => (b.disabled = j === 0 ? i === 0 : i === tabs.length - 1),
+    );
+    const rail = tabs[i]?.parentElement,
+      active = tabs[i];
+    if (active && rail)
+      rail.scrollLeft +=
+        active.getBoundingClientRect().left -
+        rail.getBoundingClientRect().left +
+        (active.offsetWidth - rail.clientWidth) / 2;
+  }, [current, scene, loaded, stageId, frameRef]);
   useLayoutEffect(() => {
     const d = frameRef.current?.contentDocument;
     if (!d?.head || !loaded) return;
@@ -120,7 +152,34 @@ export function VisualFrame({
       stop(e);
       dismissMenu();
       const target = e.target as HTMLElement | null;
-      const id = target?.closest?.("[data-ve-id]")?.getAttribute("data-ve-id");
+      const day = target?.closest?.<HTMLButtonElement>(".route-days button,.route-arrows button");
+      if (day) {
+        const tabs = Array.from(d.querySelectorAll<HTMLButtonElement>(".route-days button"));
+        const index = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+        const next =
+          day.dataset["stageId"] ??
+          tabs[index + (day === day.parentElement?.firstElementChild ? -1 : 1)]?.dataset["stageId"];
+        if (next) onDay(next);
+        return;
+      }
+      const embedded =
+        target &&
+        Array.from(target.children).find(
+          (x) =>
+            x.matches("iframe.site-video") &&
+            "clientX" in e &&
+            (() => {
+              const rect = x.getBoundingClientRect();
+              const event = e as MouseEvent;
+              return (
+                rect.left <= event.clientX &&
+                event.clientX <= rect.right &&
+                rect.top <= event.clientY &&
+                event.clientY <= rect.bottom
+              );
+            })(),
+        );
+      const id = (embedded || target)?.closest?.("[data-ve-id]")?.getAttribute("data-ve-id");
       if (id) select(id);
     };
     const context = (e: MouseEvent | KeyboardEvent) => {
@@ -161,7 +220,7 @@ export function VisualFrame({
       d.removeEventListener("click", click, true);
       d.removeEventListener("keydown", keydown, true);
     };
-  }, [select, openMenu, dismissMenu, loaded, frameRef]);
+  }, [select, openMenu, dismissMenu, loaded, frameRef, onDay]);
   useEffect(() => {
     const d = frameRef.current?.contentDocument;
     if (!d || !loaded) return;

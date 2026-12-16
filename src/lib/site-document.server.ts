@@ -99,12 +99,21 @@ export function importSiteDocument(html: string, path: string, stablePage = path
     const binding =
       a["data-site-bind"] ??
       (a["data-site-list"] ? "collection." + a["data-site-list"] : undefined);
+    const videoUrl = tag === "iframe" && a["data-original-video"];
+    if (videoUrl) {
+      a["src"] = videoUrl;
+      a["aria-label"] = a["title"] || "סרטון";
+      a["controls"] = "";
+      a["playsinline"] = "";
+      a["preload"] = "metadata";
+      delete a["data-original-video"];
+    }
     const node: SiteElement = {
       id:
         a["data-editor-live"] && /^l[a-z0-9]{1,12}$/.test(a["data-editor-live"]!)
           ? a["data-editor-live"]!
           : "n" + hash(scope),
-      tag,
+      tag: videoUrl ? "video" : tag,
       attributes: a,
       children,
       ...(binding ? { binding } : {}),

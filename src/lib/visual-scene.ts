@@ -45,6 +45,9 @@ export const tagNames: Record<string, string> = {
   ul: "רשימה",
   ol: "רשימה",
   li: "פריט רשימה",
+  dl: "נתוני המסלול",
+  dt: "כותרת הנתון",
+  dd: "ערך הנתון",
   figure: "תצלום",
   figcaption: "כיתוב תמונה",
   span: "טקסט",
@@ -128,7 +131,37 @@ export function block(kind: string, seed: string): Node {
       [n("summary", [labels["question"]!]), n("div", [p()], { class: "faq-response" })],
       { class: "p-rule" },
     );
+  const video = () =>
+    n("video", [], {
+      class: "site-video",
+      controls: "",
+      playsinline: "",
+      preload: "metadata",
+      poster: "/nav/nepal.webp",
+    });
+  const section = (children: SiteChild[], cls = "") =>
+    n("section", [n("div", children, { class: "site-frame ve-preset " + cls })], {
+      class: "p-section ve-section",
+    });
+  const heading = () => n("h2", [labels["heading"]!], { class: "p-h2" });
   switch (kind) {
+    case "videoSection":
+      return section([heading(), video()], "ve-video-section");
+    case "photoSection":
+      return section([image(), p()], "ve-photo");
+    case "gallerySection":
+      return section([heading(), n("div", [image(), image(), image()], { class: "ve-tiles" })]);
+    case "splitSection":
+      return section([n("div", [heading(), p()], { class: "ve-preset" }), image()], "ve-split");
+    case "actionSection":
+      return section(
+        [
+          n("h2", ["מה תרצו לגלות בנפאל?"], { class: "p-h2" }),
+          p(),
+          n("a", ["לשאלון ההכוונה"], { href: "/match", class: "p-btn p-btn-primary" }),
+        ],
+        "ve-action",
+      );
     case "menuGroup":
       return n(
         "details",
@@ -151,7 +184,7 @@ export function block(kind: string, seed: string): Node {
     case "image":
       return image();
     case "video":
-      return n("video", [], { controls: "", preload: "none", poster: "/nav/nepal.webp" });
+      return video();
     case "list":
       return n("ul", [n("li", ["פריט חדש"])], { class: "list-disc ps-6" });
     case "container":
@@ -564,6 +597,7 @@ export function visualScene(
                 );
             }
             if (p.field === "alt" && n.tag === "img") n.attributes["alt"] = p.value;
+            if (p.field === "ratio" && n.tag === "video") n.attributes["data-ratio"] = p.value;
             if (p.field === "poster" && n.tag === "video") n.attributes["poster"] = p.value;
           }
         } else if (
@@ -580,7 +614,7 @@ export function visualScene(
           let child = original
             ? duplicate(original, scope + op.seed)
             : block(op.kind, scope + op.seed);
-          if (op.place === "inside" && n.tag === "main" && op.kind !== "section") {
+          if (op.place === "inside" && n.tag === "main" && child.tag !== "section") {
             child = element(
               "a" + hash(op.seed + "wrap"),
               "section",

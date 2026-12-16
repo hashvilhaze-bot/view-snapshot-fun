@@ -1,3 +1,4 @@
+import { ratios } from "./video-source";
 import { spanSchema } from "./inline-text";
 import { safeAddress } from "./safe-address";
 import { photoMeta } from "./photo-meta";
@@ -72,6 +73,7 @@ export const palette = ["#1c3446", "#a64d19", "#f8f7f2", "#eaf0f2", "#ffffff", "
 export function validStyle(prop: Prop, value: string) {
   if ((prop === "zIndex" || prop === "order") && value !== "") return /^-?\d{1,3}$/.test(value);
   if (value === "") return true;
+  if (prop === "marginInline" && ["auto", "0 auto", "auto 0"].includes(value)) return true;
   if (choices[prop]) return choices[prop]!.includes(value);
   if (["color", "backgroundColor", "borderColor"].includes(prop))
     return /^#[\da-f]{6}$/i.test(value);
@@ -113,6 +115,11 @@ export const blockKinds = [
   "list",
   "container",
   "section",
+  "videoSection",
+  "photoSection",
+  "gallerySection",
+  "splitSection",
+  "actionSection",
   "faq",
   "question",
   "card",
@@ -140,6 +147,7 @@ const patch = z.discriminatedUnion("field", [
   z.object({ field: z.literal("image"), value: photoMeta.extend({ src: media }) }).strict(),
   z.object({ field: z.literal("placeholder"), value: z.string().max(240) }).strict(),
   z.object({ field: z.literal("labelText"), value: z.string().max(500) }).strict(),
+  z.object({ field: z.literal("ratio"), value: z.enum(ratios) }).strict(),
   z.object({ field: z.literal("poster"), value: media }).strict(),
   z.object({ field: z.literal("alt"), value: z.string().max(400) }).strict(),
   z.object({ field: z.literal("slides"), value: z.array(slideSchema).min(1).max(8) }).strict(),

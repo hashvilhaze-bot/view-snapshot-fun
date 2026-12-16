@@ -92,10 +92,12 @@ export function MediaBrowser({
   use = "file",
   pick,
   refresh = 0,
+  trash = false,
 }: {
   use?: MediaUse;
   pick: (a: MediaAsset) => void;
   refresh?: number;
+  trash?: boolean;
 }) {
   const [search, setSearch] = useState(""),
     [offset, page] = useState(0),
@@ -107,9 +109,12 @@ export function MediaBrowser({
     wait(true);
     fail(false);
     const t = setTimeout(() => {
-      catalog("list", { use, search, offset }, assetSchema.array())
+      catalog("list", { use, search, offset, trash }, assetSchema.array())
         .then((a) => {
-          if (active) setRows(a);
+          if (active) {
+            if (!a.length && offset > 0) page(Math.max(0, offset - 36));
+            else setRows(a);
+          }
         })
         .catch(() => {
           if (active) fail(true);
@@ -122,7 +127,7 @@ export function MediaBrowser({
       active = false;
       clearTimeout(t);
     };
-  }, [use, search, offset, refresh]);
+  }, [use, search, offset, refresh, trash]);
   return (
     <div className="cms-browser">
       <label>

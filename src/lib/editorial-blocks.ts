@@ -1,3 +1,4 @@
+import { ratios } from "./video-source";
 import { z } from "zod";
 import { safeAddress } from "./safe-address";
 export const mediaSizes = { small: "קטן", medium: "בינוני", full: "רוחב מלא" } as const;
@@ -11,6 +12,7 @@ export const editorialBlock = z.discriminatedUnion("type", [
   z.object({ type: z.literal("image"), src, alt: short, caption: short, size: mediaSize }),
   z.object({
     type: z.literal("video"),
+    ratio: z.enum(ratios).optional(),
     src,
     title: short,
     transcript: z.string().max(15000),

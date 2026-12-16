@@ -31,6 +31,8 @@ export const prefixes: Record<Kind, string> = {
 };
 export const fieldLabels: Record<Kind, Record<string, string>> = {
   trek: {
+    walkingDays: "ימי הליכה במסלול המוצע",
+    totalDays: "סך ימי המסלול",
     effortLabel: "רמת הקושי",
     altitude: "גובה מרבי",
     character: "אופי המסלול",

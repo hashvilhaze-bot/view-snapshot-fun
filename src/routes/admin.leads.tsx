@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ManualLead } from "@/components/admin/manual-lead";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   dateLabel,
@@ -40,6 +42,7 @@ const fieldNames: Record<string, string> = {
   contextSource: "מקור הבקשה",
 };
 function Leads() {
+  const client = useQueryClient();
   const admin = usePermissions().role === "admin";
   const library = Route.useRouteContext().cms.library;
   const { days, by, value, won, due: initialDue } = Route.useSearch();
@@ -93,6 +96,24 @@ function Leads() {
   }
   return (
     <Module title="ניהול לידים">
+      {query.data && !report && !trash && (
+        <ManualLead
+          staff={query.data.staff}
+          reload={() => {
+            setPage(0);
+            setFilter("");
+            setAssignee("");
+            setChannel("");
+            setForm("");
+            setOrigin("");
+            setDue(false);
+            void client.invalidateQueries({
+              predicate: (q) =>
+                q.queryKey.some((k) => ["leads", "reports", "overview"].includes(String(k))),
+            });
+          }}
+        />
+      )}
       {report && (
         <div className="ops-panel report-leads-context">
           <p>
@@ -206,7 +227,7 @@ function Leads() {
               }
             }}
           >
-            ייצוא הפניות המסוננות
+            ייצוא הפניות המסוננות ל־CSV
           </button>
         )}
       </div>
@@ -269,8 +290,12 @@ function LeadEditor({
       <div className="ops-detail">
         <a href={"tel:" + row.payload["phone"]}>{row.payload["phone"]}</a>
         <dl className="ops-dl">
-          <dt>עמוד הפניה</dt>
-          <dd>{pageName(row.origin_page, library)}</dd>
+          {row.form !== "manual" && (
+            <>
+              <dt>עמוד הפניה</dt>
+              <dd>{pageName(row.origin_page, library)}</dd>
+            </>
+          )}
           <dt>מקור הגעה</dt>
           <dd>{row.channel === "direct" ? "ישיר" : row.channel}</dd>
           {row.attribution && (
@@ -297,7 +322,7 @@ function LeadEditor({
             .filter(([k]) => row.payload[k])
             .map(([k, label]) => (
               <div key={k}>
-                <dt>{label}</dt>
+                <dt>{k === "note" && row.form === "manual" ? "פרטי הפנייה" : label}</dt>
                 <dd>{row.payload[k]}</dd>
               </div>
             ))}
@@ -369,14 +394,16 @@ function LeadEditor({
             ))}
           </div>
         )}
-        <small>
-          שליחה ל־Make ·{" "}
-          {row.delivery === "sent"
-            ? "נמסר"
-            : row.delivery === "failed"
-              ? "נדרשת שליחה חוזרת"
-              : "ממתין למסירה"}
-        </small>
+        {row.form !== "manual" && (
+          <small>
+            שליחה ל־Make ·{" "}
+            {row.delivery === "sent"
+              ? "נמסר"
+              : row.delivery === "failed"
+                ? "נדרשת שליחה חוזרת"
+                : "ממתין למסירה"}
+          </small>
+        )}
         {!row.archived_at && row.delivery === "failed" && (
           <button
             onClick={() =>

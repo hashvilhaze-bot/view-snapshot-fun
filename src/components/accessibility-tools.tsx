@@ -37,8 +37,8 @@ export function AccessibilityTools() {
         <a
           className="wa-launch"
           href={wa}
-          aria-label="לכתוב לאוהד בוואטסאפ"
-          title="לכתוב לאוהד בוואטסאפ"
+          aria-label="כתבו לי בוואטסאפ"
+          title="כתבו לי בוואטסאפ"
           target="_blank"
           rel="noopener noreferrer"
         >

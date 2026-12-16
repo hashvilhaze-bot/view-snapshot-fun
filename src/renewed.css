@@ -603,8 +603,12 @@
 .pilot .p-photo-credits a { text-decoration: underline; text-underline-offset: .15em; }
 .pilot .p-photo-credits p { margin-block-start: .5rem; }
 @media (min-width: 22.5rem) and (max-width: 639px) {
-  .pilot .p-hero-ctas .p-ctas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pilot .p-hero-ctas .p-btn { padding-inline: .625rem; }
+  .pilot .p-hero-ctas .p-ctas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: .625rem; }
+  .pilot .p-hero-ctas .p-btn { padding-inline: .375rem; gap: .35rem; font-size: 1rem; }
+  .pilot .p-hero-ctas .p-btn:only-child { grid-column: 1 / -1; }
+}
+@media (min-width: 768px) and (max-width: 960px) {
+  .pilot .p-hero-ctas .p-btn { padding-inline: 1.65vw; }
 }
 @media (max-width: 767px) {
   .pilot .p-hero-slides { --p-image-height: clamp(15rem, 75vw, 23.75rem); }

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/match")({
     managedMeta(
       match.context.cms,
       "מה מתאים לי? — למצוא את השביל שלכם בנפאל | השביל הזה",
-      "כמה שאלות קצרות על זמן, קצב ומה שמעניין אתכם — ומהן כמה כיוונים מתוך הטרקים והחוויות שלנו, עם הסבר למה הם מתאימים.",
+      "ענו על כמה שאלות קצרות על הקצב שלכם, הזמן שיש לכם ומה שמושך אתכם לנפאל. בסוף תראו אילו טרקים וחוויות יכולים להתאים לכם ולמה.",
       "/match",
       "website",
       undefined,
@@ -152,8 +152,8 @@ function useNativePage() {
           <PageHero
             managed={false}
             kicker="סיימנו את השאלות"
-            title="כאן שווה לדבר איתנו"
-            lead="מה שסימנתם לא מצטרף לכיוון אחד ברור מתוך המסלולים והחוויות שכבר כתובים כאן — וזה בדיוק המקום שבו שיחה קצרה עוזרת יותר מרשימה."
+            title="בואו נחשוב על זה יחד"
+            lead="לא מצאתי מסלול שמתאים לכל מה שסימנתם. ספרו לי מה הכי חשוב לכם בטיול ונחשוב יחד מה אפשר לשלב."
           />
           <Section size="wide" className="!pb-12">
             <Card>
@@ -163,7 +163,7 @@ function useNativePage() {
                 onClick={toQuote}
                 className="mt-4 rounded-control bg-saffron px-6 py-3.5 text-[0.9375rem] font-semibold text-parchment"
               >
-                להעביר את זה אלינו
+                להמשך לטופס
               </button>
             </Card>
           </Section>
@@ -178,7 +178,7 @@ function useNativePage() {
           managed={false}
           kicker="סיימנו את השאלות"
           title="הכיוונים שמתאימים למה שסימנתם"
-          lead="בחרו מה מסקרן אתכם — רק מה שתבחרו יעבור איתנו הלאה. את השאר נראה כרקע."
+          lead="סמנו מה תרצו לכלול בבקשה. שאר ההצעות יופיעו בטופס כרקע לשיחה."
         />
 
         <Section size="wide" className="!pt-4">
@@ -268,7 +268,7 @@ function useNativePage() {
           <p className="mt-2.5 text-[0.8125rem] text-ink/80">
             {picked.length === 0
               ? "בחרו לפחות כיוון אחד כדי להמשיך."
-              : "השאר יעבור אלינו כרקע, לא כבקשה."}
+              : "שאר ההצעות יעזרו לי להבין מה עוד שקלתם."}
           </p>
         </Section>
       </>
@@ -293,14 +293,16 @@ function useNativePage() {
         size="wide"
         kicker="מה מתאים לי?"
         title="בואו נמצא את השביל שלכם"
-        lead="כמה שאלות קצרות, ואז כמה כיוונים מתוך הטרקים והחוויות שלנו."
+        lead="ענו על כמה שאלות קצרות וגלו אילו טרקים וחוויות בנפאל יכולים להתאים לכם."
       />
 
       <Section size="wide" className="!pt-4 !pb-12">
         <p className="text-[0.78125rem] font-medium tracking-wide text-ink/80 sm:text-[0.875rem]">
           שאלה {Math.min(step + 1, total)} מתוך {total}
           {current !== "interests" &&
-            (step + 1 === total ? " · בחירה בתשובה מציגה את התוצאות" : " · בחירה בתשובה מעבירה לשאלה הבאה")}
+            (step + 1 === total
+              ? " · בחירה בתשובה מציגה את התוצאות"
+              : " · בחירה בתשובה מעבירה לשאלה הבאה")}
         </p>
         <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-ink/10">
           <div

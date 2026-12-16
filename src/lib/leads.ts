@@ -8,7 +8,7 @@ export const CONTACT_PHONE = "054-6545275";
 export const CONTACT_EMAIL = "hashvilhaze@gmail.com";
 
 export const WHATSAPP_DEFAULT_MESSAGE =
-  "היי, הגעתי דרך 'השביל הזה'. אני מתכנן טיול לנפאל ורוצה להתייעץ.";
+  "היי אוהד, הגעתי דרך האתר השביל הזה ואשמח להתייעץ איתך על טיול בהימלאיה.";
 
 export function whatsappHref(message: string = WHATSAPP_DEFAULT_MESSAGE): string | null {
   if (!WHATSAPP_NUMBER) return null;
@@ -19,7 +19,7 @@ export type LeadPayload = Record<string, string> & { source: string };
 
 export type LeadResult = "sent" | "failed" | "limited";
 export const leadLimitMessage =
-  "התקבלו כמה פניות בזמן קצר. הפרטים שמילאתם נשארו בטופס. אפשר להמתין כמה דקות ולנסות שוב, או לכתוב לאוהד בוואטסאפ.";
+  "התקבלו כמה פניות בזמן קצר. הפרטים שמילאתם נשארו בטופס. אפשר להמתין כמה דקות ולנסות שוב, או לכתוב לי בוואטסאפ.";
 export class LeadRateLimitError extends Error {}
 export async function deliverLead(
   kind: "contact" | "quote",

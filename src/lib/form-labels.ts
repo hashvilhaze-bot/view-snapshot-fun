@@ -14,7 +14,7 @@ export function interfaceLabels(path: string): Record<string, string> {
       "label.travelers": "מספר נוסעים",
       "label.name": "שם (חובה)",
       "label.phone": "טלפון (חובה)",
-      "label.note": "משהו שכדאי שנדע",
+      "label.note": "מה עוד כדאי שאדע?",
       "hint.dates": "אוקטובר, או תאריכים מדויקים",
       "hint.travelers": "2",
       "hint.note": "ניסיון קודם, מגבלות, מה חשוב לכם שיהיה בטיול",

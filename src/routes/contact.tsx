@@ -8,17 +8,17 @@ import { MatchPrompt } from "@/components/content-navigation";
 import { CONTACT_EMAIL, CONTACT_PHONE, whatsappHref } from "@/lib/leads";
 import { managedMeta, PUBLIC_ORIGIN } from "@/lib/public-meta";
 import { structuredData } from "@/lib/navigation-meta";
-import portrait from "@/assets/ohad-coffee-portrait.jpg.asset.json";
+import { ohadPortrait } from "@/lib/ohad-portrait";
 
 export const Route = createFileRoute("/contact")({
   head: ({ match }) => ({
     ...managedMeta(
       match.context.cms,
       "צור קשר עם אוהד הרץ | השביל הזה",
-      "שאלות על טרקים או על תכנון טיול אישי לנפאל? אפשר לשלוח פנייה לאוהד הרץ, לכתוב בוואטסאפ, להתקשר או לפנות בדוא״ל.",
+      "יש לכם שאלה על טיול בהימלאיה? כתבו לי כאן או בוואטסאפ, התקשרו אליי או שלחו לי מייל.",
       "/contact",
       "website",
-      portrait.url,
+      ohadPortrait.src,
     ),
     scripts: [
       structuredData({
@@ -46,7 +46,7 @@ function Contact() {
     <>
       <PageHero
         kicker="צור קשר"
-        title="דברו עם אוהד"
+        title="בואו נדבר על הטיול שלכם"
         actions={
           <div className="p-ctas">
             <a href="#contact-form" className="p-btn p-btn-primary">
@@ -54,12 +54,12 @@ function Contact() {
             </a>
             {wa && (
               <a className="p-btn p-btn-ghost" href={wa} target="_blank" rel="noopener noreferrer">
-                לכתוב לאוהד
+                כתבו לי בוואטסאפ
               </a>
             )}
           </div>
         }
-        lead="יש לכם שאלה על טרק, עונה או רעיון לטיול? אפשר לכתוב כאן גם אם עדיין אין לכם תאריכים או מסלול."
+        lead="אני אוהד הרץ. מתלבטים מתי לצאת או איזה טרק יתאים לכם? כתבו לי מה כבר יש לכם בראש ומה עוד פתוח. משם נתחיל."
       />
       <div className="site-frame contact-layout">
         <section id="contact-form">
@@ -71,24 +71,22 @@ function Contact() {
         </section>
         <aside className="contact-direct">
           <img
-            src={portrait.url}
-            alt="אוהד הרץ בהפסקת קפה בנפאל"
-            width={480}
-            height={360}
+            {...ohadPortrait}
+            sizes="(min-width: 768px) 35vw, 100vw"
             loading="lazy"
             decoding="async"
           />
-          <h2 className="p-h3">פנייה ישירה לאוהד</h2>
+          <h2 className="p-h3">איך נוח לכם לדבר איתי?</h2>
           {wa && (
             <a className="p-link" href={wa} target="_blank" rel="noopener noreferrer">
-              לכתוב לאוהד
+              כתבו לי בוואטסאפ
             </a>
           )}
           <a href={"tel:" + CONTACT_PHONE.replace(/-/g, "")}>
             טלפון <bdi>{CONTACT_PHONE}</bdi>
           </a>
           <a href={"mailto:" + CONTACT_EMAIL}>
-            דוא״ל <bdi>{CONTACT_EMAIL}</bdi>
+            מייל <bdi>{CONTACT_EMAIL}</bdi>
           </a>
         </aside>
       </div>

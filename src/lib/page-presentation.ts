@@ -54,9 +54,9 @@ export function normalizeForm(config: FormSettings): FormSettings {
 export function defaultForm(enabled = false, home = false): FormSettings {
   return {
     enabled,
-    title: home ? "בואו נדבר על הטיול שלכם" : "שליחת פנייה",
-    submit: home ? "אני רוצה לתכנן טיול עם אוהד" : "שליחת הפנייה",
-    success: "הפנייה נשלחה לאוהד. תודה שכתבתם.",
+    title: home ? "בואו נדבר על הטיול שלכם" : "כתבו לי כאן",
+    submit: "שלחו לי הודעה",
+    success: "תודה שכתבתם לי. הפנייה התקבלה.",
     fields: [
       ["name", "שם", "text"],
       ["phone", "טלפון לחזרה", "tel"],

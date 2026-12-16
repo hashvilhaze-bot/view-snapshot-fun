@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 export const siteName = "השביל הזה";
-export const defaultHomeTitle = "השביל הזה | טיולים אישיים וטרקים בנפאל";
+export const homeFocus = "טיולים בהימלאיה בהתאמה אישית";
+export const defaultHomeTitle = `${siteName} | ${homeFocus}`;
 export const defaultHomeDescription =
-  "מהכפרים של אנפורנה ועד מחנה הבסיס של האוורסט. גלו מסלולים וחוויות בנפאל ותכננו עם אוהד טיול אישי שמתאים לזמן ולקצב שלכם.";
+  "אני אוהד הרץ. בואו נתכנן יחד טיול בהימלאיה בקצב שלכם. גלו שבילים וכפרים בנפאל, הכירו את בהוטן וטיבט וספרו לי מה הייתם רוצים לחוות בדרך.";
 const localPath = /^\/(?!\/)[\p{L}\p{N}/_.~-]*$/u;
 const privatePath =
   /^\/(?:admin(?:-5452)?|brand|api|auth|profile|pilot|design-guide|media|assets|fonts|__l5e|journal\/assets|_build|_server|_serverFn|@vite|src|node_modules)(?:\/|$)|^\/(?:404|sitemap\.xml|robots\.txt|favicon\.[^/]+)$/i;

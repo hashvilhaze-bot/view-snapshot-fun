@@ -1,5 +1,5 @@
 import type { LibraryDoc } from "./library";
-import { defaultHomeDescription, defaultHomeTitle, siteName } from "./site-controls";
+import { defaultHomeDescription, defaultHomeTitle, homeFocus, siteName } from "./site-controls";
 export function concise(text: string, max: number) {
   const s = text.replace(/\s+/g, " ").trim();
   if (s.length <= max) return s;
@@ -17,7 +17,7 @@ export function suggest(doc: LibraryDoc, origin: string, fallback: string) {
   const paragraphs = doc.sections
     .flatMap((s) => s.blocks)
     .filter((x): x is string => typeof x === "string" && x.trim().length > 0);
-  const phrase = home ? "טיולים אישיים וטרקים בנפאל" : concise(title, 80);
+  const phrase = home ? homeFocus : concise(title, 80);
   const image =
     doc.presentation?.cover?.src ||
     doc.presentation?.gallery?.[0]?.src ||

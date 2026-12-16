@@ -180,7 +180,7 @@ function ExperiencePage() {
             <h2 className="p-h3">{guide?.invitation ?? "איך תרצו לשלב את החוויה בטיול?"}</h2>
             <p>
               {guide?.invitationText ??
-                "ספרו לנו מי נוסע ומה מעניין אתכם, ונבדוק יחד איך לשלב את החוויה בדרך."}
+                "ספרו לי מי נוסע ומה מעניין אתכם, ונבדוק יחד איך לשלב את החוויה בדרך."}
             </p>
           </div>
           <div className="match-prompt-actions">
@@ -200,7 +200,7 @@ function ExperiencePage() {
               }
               className="p-btn p-btn-primary"
             >
-              לתכנון הטיול עם אוהד
+              לבקשת הצעה
             </Link>
             {messageLink && (
               <a
@@ -209,7 +209,7 @@ function ExperiencePage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <WhatsappIcon /> לכתוב לאוהד
+                <WhatsappIcon /> כתבו לי בוואטסאפ
               </a>
             )}
             <Link to="/match" className="experience-match-link">

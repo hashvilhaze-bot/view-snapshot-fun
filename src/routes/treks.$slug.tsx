@@ -350,7 +350,10 @@ function TrekPage() {
         <div className="p-wrap">
           <div className="p-band rounded-[0.625rem] p-8 md:p-12">
             <h2 className="p-h2">רוצים לבנות טיול סביב {trek.name}?</h2>
-            <p className="p-muted mt-3">ספרו לנו מתי ומי נוסע, ואוהד יחזור אליכם.</p>
+            <p className="p-muted mt-3">
+              ספרו לי מה משך אתכם למסלול הזה ומתי תרצו לצאת. אחזור אליכם ונחשוב יחד איך לשלב אותו
+              בטיול.
+            </p>
             <div className="p-on-photo mt-7">
               <ContactCtas trek={trek.slug} />
             </div>

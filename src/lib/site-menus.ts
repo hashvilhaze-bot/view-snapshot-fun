@@ -29,7 +29,7 @@ export const defaultFooter: MenuLink[] = [
   { label: "שאלון הכוונה לטיול", href: "/match" },
   { label: "צור קשר", href: "/contact" },
   { label: "חוויות בנפאל", href: "/experiences" },
-  { label: "מי אנחנו", href: "/about" },
+  { label: "קצת עליי", href: "/about" },
 ];
 // Legal pages have a permanent place in the footer. Migrate the old About anchor to its page.
 export function footerNavigation(links: MenuLink[] = defaultFooter) {

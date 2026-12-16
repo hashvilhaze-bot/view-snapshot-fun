@@ -53,7 +53,7 @@ export function TechnicalPage({
       {!missing && (
         <section className="site-frame site-reading inner-section">
           <h2 className="p-h2">
-            {path === "/accessibility" ? "פניות בנושא נגישות לאוהד הרץ" : "פנייה לאוהד"}
+            {path === "/accessibility" ? "פניות בנושא נגישות לאוהד הרץ" : "דברו איתי"}
           </h2>
           <p>
             <a className="p-link" href={"mailto:" + CONTACT_EMAIL}>
@@ -68,7 +68,7 @@ export function TechnicalPage({
                 {" "}
                 ·{" "}
                 <a className="p-link" href={accessibilityContact}>
-                  וואטסאפ לאוהד
+                  כתבו לי בוואטסאפ
                 </a>
               </>
             )}

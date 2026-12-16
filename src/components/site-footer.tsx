@@ -50,7 +50,8 @@ export function SiteFooter({ trek }: { trek?: string }) {
               />
             </a>
             <p className="p-muted">
-              {brand?.description || "תכנון טיול אישי בנפאל, הכנה בארץ וקשר עם אוהד עד החזרה."}
+              {brand?.description ||
+                "אני אוהד הרץ. נתכנן יחד את הטיול להימלאיה ואשאר איתכם בקשר עד שתחזרו הביתה."}
             </p>
             <div className="p-on-photo">
               <ContactCtas {...(trek ? { trek } : {})} />

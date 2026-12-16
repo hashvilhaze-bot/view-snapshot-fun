@@ -1,6 +1,6 @@
 import { journalPhotos } from "@/lib/journal/photos";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import ohadPhotoAsset from "@/assets/ohad-coffee-portrait.jpg.asset.json";
+import { ohadPortrait } from "@/lib/ohad-portrait";
 import { ManagedForm } from "@/components/managed-form";
 import { defaultForm } from "@/lib/page-presentation";
 import { galleries } from "@/lib/galleries";
@@ -70,15 +70,12 @@ export const Route = createFileRoute("/")({
 });
 
 const STEPS: [string, string][] = [
+  ["נתחיל בשיחה", "אשאל מה אהבתם בטיולים קודמים, מה תרצו לנסות הפעם ובאיזה קצב נעים לכם לטייל."],
   [
-    "שיחה שמתחילה בכם",
-    "מי נוסע, איך הקבוצה מורכבת, מה תרצו לראות, מה התקציב ואיזו רמת קושי מתאימה למשתתפים.",
+    "תוכנית מסודרת בעברית",
+    "אכין לכם תוכנית לפי ימים. נשאיר בה זמן גם לדרך בין המקומות וגם למנוחה.",
   ],
-  ["תוכנית מסודרת בעברית", "בונים לוח זמנים לטיול, עם זמן להליכות, לביקורים, למעברים ולמנוחה."],
-  [
-    "הכנה לקראת הנסיעה",
-    "המלצות ציוד, טיפים מניסיון אישי והכוונה לגבי מה להביא מהארץ ומה אפשר לקנות בנפאל.",
-  ],
+  ["הכנה לקראת הנסיעה", "נעבור יחד על הציוד ונראה מה כדאי להביא מהארץ ומה אפשר להשיג בדרך."],
   ["קשר עד החזרה", "אם עולה שאלה בדרך, אפשר לדבר איתי ולבדוק יחד את האפשרויות."],
 ];
 
@@ -108,17 +105,17 @@ function Home() {
       <section className="p-section">
         <div className="p-wrap grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-16">
           <div>
-            <p className="p-kicker">קודם מכירים. אחר כך מתכננים.</p>
-            <h2 className="p-h2 mt-3">מי נוסע איתכם, ומה חשוב לכם?</h2>
+            <p className="p-kicker">השיחה הראשונה שלנו</p>
+            <h2 className="p-h2 mt-3">איך נראה הבוקר שלכם בהימלאיה?</h2>
           </div>
           <div className="p-read space-y-4 p-muted">
             <p>
-              בטיול קבוצתי יש כמה אנשים, ולכל אחד דברים אחרים שחשובים לו. אני מקשיב למה שתרצו לראות
-              ולעשות, בודק איתכם את רמת הקושי והקצב, ומגבש תוכנית שמתאימה להרכב הקבוצה.
+              אתם יוצאים לדרך עוד בחושך כדי לראות את האור הראשון על הפסגות? או יושבים עם כוס תה על
+              מרפסת בכפר ומחכים שהעננים יתפזרו?
             </p>
             <p>
-              יש לכם חופשה ארוכה בפסח, בראש השנה או במועד אחר? נתחיל מהזמן שעומד לרשותכם ומהתקציב,
-              ונחשוב איך לשלב בו את המקומות והחוויות שמעניינים אתכם.
+              אולי כל אחד מכם מדמיין בוקר אחר. את זה בדיוק אני אוהב לשמוע בשיחה הראשונה. כשאני יודע
+              מה כל אחד מכם מחכה לחוות, אפשר להתחיל לתכנן טיול שיהיה בו מקום לכולם.
             </p>
             <a href="#process" className="p-link inline-block" style={{ color: "var(--p-ink)" }}>
               מה כולל התכנון והליווי ←
@@ -133,10 +130,10 @@ function Home() {
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="p-kicker">טרקים, תרבות, כפרים וזמן מול האגם</p>
-              <h2 className="p-h2 mt-2">יש הרבה דרכים לחוות את נפאל</h2>
+              <h2 className="p-h2 mt-2">מה תרצו לחוות בהימלאיה?</h2>
             </div>
             <p className="p-muted max-w-[36ch] text-[1rem]">
-              נכיר את האפשרויות ונבחר מה מתאים. אפשר גם לשלב כמה כיוונים בטיול אחד.
+              הנה כמה רעיונות מנפאל. אפשר לבחור אחד מהם או לשלב כמה בטיול שלכם.
             </p>
           </div>
           <div className="motion-group mt-8 grid gap-4 md:grid-cols-[1.3fr_1fr_1fr]">
@@ -186,9 +183,12 @@ function Home() {
               </Link>
             ))}
           </nav>
-          <p className="mt-6 text-center">
+          <p className="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-3 text-center">
+            <Link to="/destinations" className="p-link" style={{ color: "var(--p-ink)" }}>
+              להכיר את נפאל, בהוטן וטיבט ←
+            </Link>
             <Link to="/match" className="p-link" style={{ color: "var(--p-ink)" }}>
-              עוד לא יודעים מה מתאים? עזרו לי למצוא כיוון ←
+              לשאלון ההכוונה לטיול בנפאל ←
             </Link>
           </p>
         </div>
@@ -221,20 +221,18 @@ function Home() {
         <div className="grid md:grid-cols-[1.1fr_1fr]">
           <div className="px-5 py-12 md:px-16 md:py-20">
             <div className="max-w-[35rem]">
-              <p className="p-kicker">נעים להכיר, אני אוהד</p>
+              <p className="p-kicker">קצת עליי</p>
               <h2 className="p-h2 mt-3">
-                איתי מתכננים.
-                <br />
-                בנפאל יוצאים לדרך.
+                נסעתי לטייל במזרח <br /> והתאהבתי בנפאל
               </h2>
               <div className="mt-6 space-y-4 p-muted">
                 <p>
-                  הגעתי לנפאל אחרי הצבא, ונשארתי בה הרבה יותר ממה שתכננתי. היום אני מביא לתכנון
-                  הטיול שלכם גם את ההיכרות שלי עם המקום וגם את תשומת הלב לאנשים שנוסעים.
+                  אחרי הצבא רציתי לטייל בכל המזרח. בסוף הגעתי להודו ולנפאל ונשארתי שם הרבה יותר ממה
+                  שתכננתי. האנשים שפגשתי בנפאל, התרבות והנוף נשארו איתי גם כשחזרתי הביתה.
                 </p>
                 <p>
-                  אני מתכנן איתכם את המסלול ועוזר לכם להתכונן לנסיעה. בנפאל אני עובד עם ספק מקומי
-                  שאני מכיר וסומך עליו.
+                  היום, כשאתם מספרים לי על הטיול שאתם חולמים עליו, אני מתרגש איתכם. כיף לי לחשוב יחד
+                  איפה תרגישו בבית ואיזה מקום אולי יפתיע אתכם.
                 </p>
               </div>
               <Link
@@ -248,8 +246,8 @@ function Home() {
           </div>
           <div className="relative min-h-[26.25rem]">
             <img
-              src={ohadPhotoAsset.url}
-              alt="אוהד בהפסקת קפה בשביל בנפאל, מחזיק שקית קפה"
+              {...ohadPortrait}
+              sizes="(min-width: 768px) 48vw, 100vw"
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover"
             />
@@ -264,10 +262,10 @@ function Home() {
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="p-kicker">מהשיחה הראשונה ועד החזרה</p>
-              <h2 className="p-h2 mt-2">מה מקבלים לאורך הדרך?</h2>
+              <h2 className="p-h2 mt-2">איך אלווה אתכם בדרך?</h2>
             </div>
             <p className="p-muted max-w-[34ch] text-[1rem]">
-              תכנון אישי, הכנה לנסיעה וקשר שממשיך גם במהלך הטיול.
+              נתכנן את הטיול יחד כאן בארץ, ואשאר איתכם בקשר גם כשתהיו בדרך.
             </p>
           </div>
           <ol className="motion-group mt-10 grid list-none gap-8 p-0 sm:grid-cols-2 lg:grid-cols-4">
@@ -285,10 +283,10 @@ function Home() {
             className="p-mist mt-10 grid gap-3 rounded-[0.375rem] p-6 md:grid-cols-[auto_1fr] md:gap-10"
             style={{ borderInlineStart: "3px solid var(--p-accent)" }}
           >
-            <p className="m-0 font-semibold">איך זה נראה בתכנון עצמו?</p>
+            <p className="m-0 font-semibold">ואם כל אחד רוצה משהו אחר?</p>
             <p className="m-0 p-muted text-[1rem]">
-              אם בקבוצה יש העדפות שונות, נברר מי רוצה ללכת יותר ומי מעדיף זמן רגוע, כמה זמן להקדיש
-              לכל מקום ואיך להכין את המעברים. מהבחירות האלה נבנה יחד תוכנית שמתאימה לכם.
+              נניח שחלק מכם רוצים לצאת לטרק ואחרים מעדיפים לטייל בכפרים. נוכל לבדוק יחד מסלול קצר
+              יותר עם לילה נוסף בכפר, כך שיהיה לכם זמן גם ללכת וגם להכיר את המקום.
             </p>
           </div>
         </div>
@@ -299,7 +297,7 @@ function Home() {
         <section className="pb-12 md:pb-20">
           <div className="p-wrap grid items-center gap-8 md:grid-cols-2 md:gap-16">
             <div>
-              <p className="p-kicker">רעיון לטיול, כנקודת התחלה</p>
+              <p className="p-kicker">רעיון לטיול בנפאל</p>
               <h2 className="p-h2 mt-3">
                 קצת עיר.
                 <br />
@@ -426,15 +424,14 @@ function Home() {
               />
               <div className="home-contact-intro">
                 <h2 id="home-contact-title" className="p-h2">
-                  איזה טיול לנפאל מתאים לכם?
+                  אני מחכה לשמוע מכם
                 </h2>
                 <p>
-                  טרק בין הפסגות, כמה ימים בכפרים או שילוב של שניהם? ספרו לי מה מושך אתכם. נחשוב יחד
-                  על מסלול שמתאים לזמן ולקצב שלכם.
+                  מה משך אתכם להימלאיה? כתבו לי אפילו משפט אחד. אחזור אליכם ונחשוב יחד מאיפה להתחיל.
                 </p>
                 {wa && (
                   <a href={wa} target="_blank" rel="noopener noreferrer">
-                    מעדיפים לכתוב לי בוואטסאפ?
+                    כתבו לי בוואטסאפ
                   </a>
                 )}
               </div>

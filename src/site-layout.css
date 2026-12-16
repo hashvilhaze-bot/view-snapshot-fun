@@ -81,6 +81,12 @@
 .site-contact { gap: .45em; border: 1px solid var(--p-ink); border-radius: var(--site-control-radius); }
 .site-contact svg { width: 1.2em; height: 1.2em; flex: none; }
 .site-menu-toggle { display: none; }
+@media (max-width: 23rem) {
+  .site-header-actions { gap: 1.25vw; }
+  .site-contact, .site-menu-toggle { padding-inline: 1.5vw; }
+  .site-nav-bar { gap: 2vw; }
+  .site-brand img { height: auto; width: 23vw; }
+}
 .dest-nav { position: relative; }
 .dest-popover { position: absolute; inset-block-start: 100%; inset-inline-start: -.7rem; inline-size: min(26rem, 45vw); padding-block-start: .4rem; z-index: 2; }
 .dest-popover[hidden] { display: none; }

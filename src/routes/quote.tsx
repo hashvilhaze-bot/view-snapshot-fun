@@ -36,12 +36,15 @@ export const Route = createFileRoute("/quote")({
   head: ({ match }) =>
     managedMeta(
       match.context.cms,
-      "בקשת הצעה לטיול בנפאל | השביל הזה",
-      "בוחרים את המסלולים והחוויות שמעניינים אתכם, משאירים כמה פרטים קצרים — ומתחילים לבנות הצעה לטיול בנפאל.",
+      "בקשת הצעה לטיול בהימלאיה | השביל הזה",
+      "ספרו לי מה תרצו לחוות בהימלאיה, מי מטייל ומתי תרצו לצאת. אחזור אליכם עם הצעה לטיול.",
       "/quote",
       "website",
       undefined,
-      { title: "בקשת הצעה לטיול בנפאל", description: "טופס קצר. נחזור אליכם עם כיוון והצעה." },
+      {
+        title: "בקשת הצעה לטיול בהימלאיה",
+        description: "ספרו לי מה תרצו לחוות בהימלאיה ואחזור אליכם עם הצעה לטיול.",
+      },
     ),
 });
 
@@ -52,28 +55,28 @@ const label = "text-[0.8125rem] font-medium text-ink/80";
 const SOURCE_INTRO: Record<string, { kicker: string; title: string; lead: string }> = {
   match: {
     kicker: "עוד רגע מסיימים",
-    title: "נשארו רק הפרטים החסרים",
-    lead: "את מה שסימנתם בשאלון אנחנו כבר מכירים — לא נבקש אותו שוב.",
+    title: "בואו נמשיך מהשאלון",
+    lead: "הבחירות שלכם מהשאלון כבר כאן. הוסיפו את פרטי הקשר שלכם כדי שאוכל לחזור אליכם.",
   },
   "trek-page": {
     kicker: "בקשת הצעה",
-    title: "המסלול שבחרתם כבר איתנו",
-    lead: "נשאר רק לספר לנו מתי ומי נוסע.",
+    title: "המסלול שבחרתם כבר בטופס",
+    lead: "ספרו לי מי נוסע ומתי תרצו לצאת.",
   },
   "experience-page": {
     kicker: "בקשת הצעה",
-    title: "החוויה שבחרתם כבר איתנו",
-    lead: "נשאר רק לספר לנו מתי ומי נוסע.",
+    title: "החוויה שבחרתם כבר בטופס",
+    lead: "ספרו לי מי נוסע ומתי תרצו לצאת.",
   },
   comparison: {
     kicker: "בקשת הצעה",
-    title: "המסלולים שהשוויתם כבר איתנו",
-    lead: "נשאר רק לספר לנו מתי ומי נוסע.",
+    title: "המסלולים שהשוויתם כבר בטופס",
+    lead: "ספרו לי מי נוסע ומתי תרצו לצאת.",
   },
   "direct-selection": {
-    kicker: "מסלול מהיר",
-    title: "כבר סגורים על הכיוון?",
-    lead: "בחרו מה מעניין אתכם — אפשר יותר מדבר אחד — וספרו לנו בקצרה מתי ומי נוסע.",
+    kicker: "בקשת הצעה",
+    title: "בואו נתכנן את הטיול שלכם",
+    lead: "ספרו לי מי מטייל ומתי תרצו לצאת. אפשר לסמן כמה מסלולים וחוויות שמסקרנים אתכם.",
   },
 };
 
@@ -197,7 +200,7 @@ function useNativePage() {
 
   const selectedText = selected.map((s) => s.name).join(", ");
 
-  const waMessage = `היי, הגעתי דרך 'השביל הזה' ואני רוצה הצעה לטיול בנפאל.
+  const waMessage = `היי אוהד, הגעתי דרך האתר השביל הזה ואשמח לקבל הצעה לטיול בהימלאיה.
 מעניין אותי: ${selectedText || "—"}
 תקופה: ${form.dates || "—"}
 נוסעים: ${form.travelers || "—"}
@@ -248,15 +251,15 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
       <>
         <PageHero
           managed={false}
-          kicker="קיבלנו"
-          title="הבקשה נשלחה אלינו"
-          lead="נחזור אליכם עם כיוון ראשוני והצעה."
+          kicker="הבקשה התקבלה"
+          title="תודה שכתבתם לי"
+          lead="אחזור אליכם עם כיוון ראשוני והצעה."
           size="wide"
         />
         <Section size="wide" className="!pb-12">
           <Card>
             <p className="text-[0.9375rem] leading-relaxed text-ink/75">
-              עד שנחזור אליכם אפשר להסתובב עוד קצת: יש עמוד נפרד לכל מסלול, ומרכז ידע על נפאל.
+              בינתיים אפשר להכיר את המסלולים ולקרוא עוד על נפאל במרכז הידע.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
@@ -318,7 +321,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
             )}
             {context?.considered?.length ? (
               <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink/80">
-                נעביר גם כרקע: {context.considered.join(" · ")}
+                <strong>כיוונים נוספים ששקלתם</strong> {context.considered.join(" · ")}
               </p>
             ) : null}
           </Card>
@@ -469,7 +472,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
                   <div className="space-y-4">
                     <div>
                       <label className={label} htmlFor="note">
-                        {copy["label.note"] ?? "משהו שכדאי שנדע"}
+                        {copy["label.note"] ?? "מה עוד כדאי שאדע?"}
                       </label>
                       <textarea
                         id="note"
@@ -503,9 +506,9 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
           </div>
 
           <p id="quote-privacy" className="p-muted text-sm">
-            הפרטים ובחירות המסלול יגיעו לאוהד כדי שיוכל לחזור אליכם עם הצעה.{" "}
+            אשתמש בפרטים ובבחירות שלכם כדי לחזור אליכם עם הצעה.{" "}
             <Link to="/privacy" className="p-link">
-              איך אנחנו משתמשים בפרטים
+              מדיניות הפרטיות
             </Link>
           </p>
           {/* WhatsApp appears only as a technical fallback when sending fails. */}
@@ -514,7 +517,7 @@ ${form.note ? `הערה: ${form.note}` : ""}${context?.summary ? `\nמה שענ�
               <p role="alert" className="text-[0.875rem] leading-relaxed text-ink/75">
                 {state === "limited"
                   ? leadLimitMessage
-                  : "השליחה לא עברה. אפשר לנסות שוב, או לשלוח לנו את הפרטים בוואטסאפ."}
+                  : "השליחה לא עברה. אפשר לנסות שוב, או לשלוח לי את הפרטים בוואטסאפ."}
               </p>
               <div className="mt-3">
                 <WhatsappButton message={waMessage} label="לשלוח את הפרטים בוואטסאפ" />

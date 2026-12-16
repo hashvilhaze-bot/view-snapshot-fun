@@ -8,7 +8,7 @@ export const sitePages = [
     "/treks/compare": "השוואת טרקים",
     "/experiences": "חוויות",
     "/knowledge": "מרכז הידע",
-    "/about": "מי אנחנו",
+    "/about": "קצת עליי",
     "/contact": "צור קשר",
     "/nepal": "נפאל",
     "/destinations": "יעדים",

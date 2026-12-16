@@ -34,7 +34,7 @@ function DestinationsPage() {
         illustration="map"
         kicker="יעדים"
         title="לאן השביל יכול לקחת אתכם?"
-        lead="נפאל, בהוטן וטיבט נמצאות באותו אזור של העולם, אבל מציעות חוויות שונות מאוד."
+        lead="מה נשאר לכם בראש כשאתם מדמיינים את ההימלאיה? שביל בין כפרים בנפאל, מנזר על מצוק בבהוטן או אגם כחול בטיבט? אפשר להתחיל גם מתמונה אחת."
         image={khopraMountain}
         imageAlt="פסגת דהאולגירי כפי שהיא נראית מרכס קופרה דנדה"
       />
@@ -61,7 +61,7 @@ function DestinationsPage() {
                     <h2 className="font-display text-xl font-bold">{d.name}</h2>
                     {d.status === "opening" && (
                       <span className="rounded-full bg-mist/20 px-2.5 py-1 text-[0.6875rem] font-semibold text-ink/80">
-                        נפתח בקרוב
+                        בשלבי תכנון
                       </span>
                     )}
                   </div>

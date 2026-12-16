@@ -31,6 +31,7 @@ export function PageHeroMarkup({
   imageAlt,
   imageCaption,
   illustration,
+  includeSections = true,
   size = "default",
   actions,
   managed = true,
@@ -43,6 +44,7 @@ export function PageHeroMarkup({
   imageAlt?: string | undefined;
   imageCaption?: string | undefined;
   illustration?: "map" | "route";
+  includeSections?: boolean;
   size?: SectionSize;
   actions?: ReactNode;
   managed?: boolean;
@@ -98,7 +100,7 @@ export function PageHeroMarkup({
           )}
         </div>
       </section>
-      {doc && <LibrarySections sections={doc.sections} />}
+      {doc && includeSections && <LibrarySections sections={doc.sections} />}
     </>
   );
 }

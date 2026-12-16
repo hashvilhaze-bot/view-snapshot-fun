@@ -199,18 +199,25 @@ export const actionNames: Record<string, string> = {
 export async function libraryRows() {
   const { data, error } = await supabase.rpc("library_read", { item_id: null });
   if (error) throw error;
-  return rowSchema.array().parse(data);
+  const rows = rowSchema.array().parse(data);
+  const { destinationRow } = await import("./destination-guides");
+  return rows.map(destinationRow);
+}
+async function guideFor(kind: Kind) {
+  if (kind === "experience") return (await import("./experience-guides")).includeExperienceGuide;
+  if (kind === "destination") return (await import("./destination-guides")).includeDestinationGuide;
+  return null;
 }
 export async function libraryEntry(id: string) {
   const { data, error } = await supabase.rpc("library_read", { item_id: id });
   if (error) throw error;
   const entry = entrySchema.parse(data);
-  if (entry.kind !== "experience") return entry;
-  const { includeExperienceGuide } = await import("./experience-guides");
+  const includeGuide = await guideFor(entry.kind);
+  if (!includeGuide) return entry;
   return {
     ...entry,
-    doc: includeExperienceGuide(entry.doc, entry.source),
-    published: entry.published && includeExperienceGuide(entry.published, entry.source),
+    doc: includeGuide(entry.doc, entry.source),
+    published: entry.published && includeGuide(entry.published, entry.source),
   };
 }
 export async function writeEntry(
@@ -249,9 +256,9 @@ export async function publicEntry(path: string) {
     .abortSignal(AbortSignal.timeout(3000));
   if (error) throw error;
   const entry = publicationSchema.nullable().parse(data);
-  if (entry?.state !== "published" || entry.kind !== "experience") return entry;
-  const { includeExperienceGuide } = await import("./experience-guides");
-  return { ...entry, doc: includeExperienceGuide(entry.doc, entry.source) };
+  if (entry?.state !== "published") return entry;
+  const includeGuide = await guideFor(entry.kind);
+  return includeGuide ? { ...entry, doc: includeGuide(entry.doc, entry.source) } : entry;
 }
 
 export const librarySearch = (v: Record<string, unknown>) =>

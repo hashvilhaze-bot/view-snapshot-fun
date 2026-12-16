@@ -1,6 +1,12 @@
 # השביל הזה — roadmap
 
 ## Current
+- [x] **להרחיב את עמודי בהוטן וטיבט** (16.12.2026)
+  - לכל יעד שלושה פרקים, איור ושאלות נפוצות על תכנון הנסיעה. העמודים מקשרים לפרקים המתאימים במאמר על ההימלאיה ומזמינים לפנות לאוהד לבירור.
+  - בספריית התוכן אפשר לערוך כל פרק וכל שאלה בנפרד. לפני שמפרסמים מועדי יציאה, מחירים או זמינות, יש לוודא את הפרטים עם אוהד ולבדוק מחדש את [דרישות הכניסה לבהוטן](https://bhutan.travel/visa) ואת [ההיתרים לטיבט](https://www.gov.uk/foreign-travel-advice/china/regional-risks).
+  - מקורות לעדכון בהוטן כוללים את [מנזר טאקצאנג](https://bhutan.travel/adventure-experiences), [האקדמיה לטקסטיל](https://bhutan.travel/adventure_art), [עמק פונאקה](https://bhutan.travel/journal/editorial/bhutan-is-family-friendly) ו[מידע למטיילים](https://bhutan.travel/faqs).
+  - בטיבט אפשר לעיין ב[מידע על אתרי להסה](https://whc.unesco.org/en/list/707/), [ציורי הקיר בפוטאלה](https://english.scio.gov.cn/chinavoices/2024-12/18/content_117615033.html), [אגם ימדרוק](https://www.lasa.gov.cn/lhasa/lsmj/202005/79834747dde3436f9f03f0d2f588fcda.shtml) ו[הנחיות ה־CDC לטיול בגובה](https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html).
+
 - [x] **לשדרג את עמוד ״קצת עליי״** (16.12.2026)
   - העמוד נפתח בהיכרות עם אוהד ובתמונה שלו. נוספו גלויה ממנסלו, איור רכס והזמנה לפנות דרך הטופס או בוואטסאפ.
   - בחירה בין שביל, סמטאות ואגם מציגה תמונה והצעה אישית עם קישור מתאים. הבחירה מקומית ואינה נשלחת לאוהד.
@@ -92,9 +98,9 @@
 ## מבנה רב-יעדי (בוצע)
 - ניווט "יעדים" עם dropdown בדסקטופ וקיבוץ במובייל
 - עמוד /destinations עם כרטיסי נפאל/בהוטן/טיבט
-- עמודי בסיס /destinations/bhutan ו /destinations/tibet (ללא תוכן שלא אומת)
+- מדריכי היכרות בכתובות /destinations/bhutan ו /destinations/tibet
 - רישום יעדים ב-src/lib/destinations.ts להוספת יעדים בעתיד
-- פתוח: תוכן מקצועי אמיתי לבהוטן וטיבט; סיווג מאמרי מרכז ידע לפי יעד כשיהיה תוכן
+- [ ] להוסיף סינון לפי יעד במרכז הידע כשיהיו מאמרים נפרדים לבהוטן ולטיבט.
 
 ## Pilot (stage 2)
 - [x] Public renewal: promote approved home/chrome/design without changing lead delivery.

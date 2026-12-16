@@ -97,7 +97,7 @@ function collect(cms: PublicConfig) {
     ({ path, original: d, row: r }) => ({
       slug: path.split("/").pop()!,
       to: path,
-      name: r?.title || d?.name || "",
+      name: d?.status === "opening" ? d.name : r?.title || d?.name || "",
       blurb: r?.summary ?? d?.blurb ?? "",
       character: d?.character ?? "",
       cta: d?.cta ?? "לפרטי היעד",

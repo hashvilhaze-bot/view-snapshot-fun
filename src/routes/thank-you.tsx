@@ -19,6 +19,7 @@ export const Route = createFileRoute("/thank-you")({
   },
   component: () => (
     <PageHero
+      illustration="route"
       kicker="השביל הזה"
       title="תודה שכתבתם לי"
       lead="הפנייה שלכם התקבלה. אחזור אליכם לפי הפרטים שהשארתם. בינתיים אפשר להכיר את המסלולים ולשמור רעיונות לטיול."

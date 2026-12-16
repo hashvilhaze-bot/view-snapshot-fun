@@ -1,17 +1,5 @@
 .about-opening .inner-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
   border: 0;
-}
-.about-opening .inner-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: url("./assets/about-contours.svg") left center / auto 125% no-repeat;
-  mask-image: linear-gradient(to right, black, transparent 59%);
 }
 .about-opening .inner-hero-grid {
   padding-block: clamp(2rem, 5vw, 4.5rem);
@@ -128,13 +116,10 @@
   display: grid;
   gap: 0.85rem;
 }
-.about-story h2::after {
-  content: "";
-  display: block;
+.about-story .sketch-range::after {
   width: min(94%, 22rem);
-  aspect-ratio: 460/88;
   margin-block-start: 1.45rem;
-  background: url("./assets/about-range.svg") right center / contain no-repeat;
+  opacity: 1;
 }
 .about-day {
   position: relative;

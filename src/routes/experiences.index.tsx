@@ -36,6 +36,7 @@ function ExperiencesPage() {
   return (
     <>
       <PageHero
+        illustration="map"
         kicker="חוויות"
         image={galleries["villages"]?.[0]?.src}
         imageAlt={galleries["villages"]?.[0]?.alt}

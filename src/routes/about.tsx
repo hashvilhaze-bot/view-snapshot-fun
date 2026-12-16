@@ -197,6 +197,7 @@ function AboutPage() {
     <>
       <div className="about-opening">
         <PageHero
+          illustration="map"
           kicker="קצת עליי"
           title={
             <>
@@ -224,7 +225,7 @@ function AboutPage() {
         <div className="site-frame">
           <div>
             <p className="p-kicker">איך הכול התחיל</p>
-            <h2 className="p-h2">מרמות מנשה להימלאיה</h2>
+            <h2 className="p-h2 sketch-range">מרמות מנשה להימלאיה</h2>
           </div>
           <div className="about-story-text">
             <p>

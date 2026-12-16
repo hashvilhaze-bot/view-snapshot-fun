@@ -67,6 +67,7 @@ function KnowledgePage() {
   return (
     <>
       <PageHero
+        illustration="map"
         kicker="השביל הזה · מרכז הידע"
         image={journalPhotos.stupa.src}
         imageAlt={journalPhotos.stupa.alt}

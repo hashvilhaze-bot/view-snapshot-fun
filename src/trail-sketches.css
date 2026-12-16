@@ -1,0 +1,86 @@
+/* Decorative linework lives outside editable text, links and photographs. */
+.inner-hero[data-illustration] {
+  position: relative;
+  isolation: isolate;
+}
+.inner-hero[data-illustration]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("./assets/about-contours.svg") left center / auto 125% no-repeat;
+  mask-image: linear-gradient(to right, black, transparent 59%);
+}
+
+.sketch-range::after {
+  content: "";
+  display: block;
+  width: min(85%, 18rem);
+  aspect-ratio: 460 / 88;
+  margin-block-start: 1.05rem;
+  background: url("./assets/about-range.svg") right center / contain no-repeat;
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+@media (min-width: 22rem) and (forced-colors: none) {
+  .sketch-trail {
+    position: relative;
+    padding-inline-end: 25%;
+  }
+  .sketch-trail::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 4%;
+    width: 20%;
+    background: url("./assets/about-trail.svg") center / contain no-repeat;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 60rem) and (forced-colors: none) {
+  .inner-hero[data-illustration="route"]::before {
+    display: none;
+  }
+  /* Only use the spare column if the editor hasn't supplied a cover photo. */
+  .inner-hero[data-illustration="route"] .inner-hero-grid:not(.has-image) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.54fr);
+  }
+  .inner-hero[data-illustration="route"] .inner-hero-grid:not(.has-image)::after {
+    content: "";
+    width: min(94%, 26rem);
+    aspect-ratio: 460 / 176;
+    justify-self: center;
+    background:
+      url("./assets/valley-route.svg") center / contain no-repeat,
+      url("./assets/about-range.svg") top / 100% auto no-repeat;
+    pointer-events: none;
+  }
+}
+@media (max-width: 59.999rem) {
+  .inner-hero[data-illustration="map"]::before {
+    background-size: 100% auto;
+    background-position: left bottom;
+    mask-image: linear-gradient(to top, black, transparent min(76vw, 58%));
+  }
+  .inner-hero[data-illustration="route"]::before {
+    mask-image: radial-gradient(ellipse 52% 52% at left bottom, black, transparent);
+  }
+}
+@media (max-width: 47.999rem) {
+  .sketch-range::after {
+    width: clamp(9rem, 43vw, 12rem);
+    margin-block-start: 0.65rem;
+    margin-block-end: -0.75rem;
+  }
+}
+@media (forced-colors: active) {
+  .sketch-range::after,
+  .inner-hero[data-illustration]::before,
+  .about-photos::before {
+    display: none;
+  }
+}

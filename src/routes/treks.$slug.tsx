@@ -330,7 +330,7 @@ function TrekPage() {
       </section>
       <section className="p-section">
         <div className="p-wrap grid gap-8 md:grid-cols-[1fr_1.6fr]">
-          <h2 className="p-h2">שאלות על {trek.name}</h2>
+          <h2 className="p-h2 sketch-range">שאלות על {trek.name}</h2>
           <FaqList items={faq} />
         </div>
         {sections && <LibrarySections sections={sections} />}

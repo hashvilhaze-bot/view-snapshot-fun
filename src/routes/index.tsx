@@ -106,7 +106,7 @@ function Home() {
         <div className="p-wrap grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-16">
           <div>
             <p className="p-kicker">השיחה הראשונה שלנו</p>
-            <h2 className="p-h2 mt-3">איך נראה הבוקר שלכם בהימלאיה?</h2>
+            <h2 className="p-h2 mt-3 sketch-range">איך נראה הבוקר שלכם בהימלאיה?</h2>
           </div>
           <div className="p-read space-y-4 p-muted">
             <p>
@@ -298,7 +298,7 @@ function Home() {
           <div className="p-wrap grid items-center gap-8 md:grid-cols-2 md:gap-16">
             <div>
               <p className="p-kicker">רעיון לטיול בנפאל</p>
-              <h2 className="p-h2 mt-3">
+              <h2 className="p-h2 mt-3 sketch-trail">
                 קצת עיר.
                 <br />
                 קצת שבילים.

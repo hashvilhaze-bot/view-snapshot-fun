@@ -45,6 +45,7 @@ function Contact() {
   return (
     <>
       <PageHero
+        illustration="route"
         kicker="צור קשר"
         title="בואו נדבר על הטיול שלכם"
         actions={

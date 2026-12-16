@@ -30,6 +30,7 @@ export function PageHeroMarkup({
   image,
   imageAlt,
   imageCaption,
+  illustration,
   size = "default",
   actions,
   managed = true,
@@ -41,6 +42,7 @@ export function PageHeroMarkup({
   image?: string | ReactElement | undefined;
   imageAlt?: string | undefined;
   imageCaption?: string | undefined;
+  illustration?: "map" | "route";
   size?: SectionSize;
   actions?: ReactNode;
   managed?: boolean;
@@ -66,7 +68,7 @@ export function PageHeroMarkup({
   const hasImage = customCover === undefined ? !!image : !!customCover?.src;
   return (
     <>
-      <section className="inner-hero">
+      <section className="inner-hero" data-illustration={illustration}>
         <div className={WIDTH[size] + " inner-hero-grid" + (hasImage ? " has-image" : "")}>
           <div className="inner-hero-copy motion-hero">
             {(doc?.fields["kicker"] ?? kicker) && (

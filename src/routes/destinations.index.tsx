@@ -31,6 +31,7 @@ function DestinationsPage() {
   return (
     <>
       <PageHero
+        illustration="map"
         kicker="יעדים"
         title="לאן השביל יכול לקחת אתכם?"
         lead="נפאל, בהוטן וטיבט נמצאות באותו אזור של העולם, אבל מציעות חוויות שונות מאוד."

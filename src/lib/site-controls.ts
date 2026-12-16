@@ -3,7 +3,7 @@ import { z } from "zod";
 export const siteName = "השביל הזה";
 export const defaultHomeTitle = "השביל הזה | טיולים אישיים וטרקים בנפאל";
 export const defaultHomeDescription =
-  "תכנון טיול אישי בנפאל עם אוהד. מכירים את ההרים, את הכפרים ואת תשעת הטרקים, ובונים יחד דרך שמתאימה לכם.";
+  "מהכפרים של אנפורנה ועד מחנה הבסיס של האוורסט. גלו מסלולים וחוויות בנפאל ותכננו עם אוהד טיול אישי שמתאים לזמן ולקצב שלכם.";
 const localPath = /^\/(?!\/)[\p{L}\p{N}/_.~-]*$/u;
 const privatePath =
   /^\/(?:admin(?:-5452)?|brand|api|auth|profile|pilot|design-guide|media|assets|fonts|__l5e|journal\/assets|_build|_server|_serverFn|@vite|src|node_modules)(?:\/|$)|^\/(?:404|sitemap\.xml|robots\.txt|favicon\.[^/]+)$/i;

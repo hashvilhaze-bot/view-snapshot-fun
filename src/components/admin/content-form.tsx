@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import { fieldLabels, type Kind, type LibraryDoc } from "@/lib/library";
 import { STAGE_LABELS } from "@/lib/treks/itineraries";
-import { PUBLIC_ORIGIN } from "@/lib/public-meta";
+import { fillGaps, suggest } from "@/lib/seo-suggestions";
+import { defaultShareImage, PUBLIC_ORIGIN } from "@/lib/public-meta";
 import { elementNames, newBlock } from "@/lib/editorial-blocks";
 import { BlockFields } from "./block-fields";
 import { ParagraphEditor, RichTextField } from "./paragraph-editor";
@@ -622,10 +623,11 @@ export function SeoFields({
   lockedPath: boolean;
   activity: (delta: number) => void;
 }) {
+  const hints = suggest(doc, PUBLIC_ORIGIN, defaultShareImage);
   const seo = doc.seo,
     patch = (p: Partial<typeof seo>) => change({ ...doc, seo: { ...seo, ...p } }),
-    title = seo.title || doc.title,
-    description = seo.description || doc.summary;
+    title = seo.title || hints.title,
+    description = seo.description || hints.description;
   return (
     <div className="library-panels">
       <section className="ops-panel">
@@ -641,18 +643,27 @@ export function SeoFields({
             change={(path) => change({ ...doc, path })}
           />
         )}
-        <Field label="ביטוי מיקוד" value={seo.focus ?? ""} change={(focus) => patch({ focus })} />
+        <button type="button" onClick={() => patch(fillGaps(seo, hints))}>
+          מילוי שדות ריקים לפי התוכן
+        </button>
+        <small>ההצעות מבוססות על הכותרת, הפתיח והתמונות בעמוד. אפשר לשנות אותן לפני הפרסום.</small>
+        <Field
+          placeholder={hints.focus}
+          label="ביטוי מיקוד"
+          value={seo.focus ?? ""}
+          change={(focus) => patch({ focus })}
+        />
         <Field
           label="כותרת לחיפוש"
           value={seo.title ?? ""}
-          placeholder={doc.title}
+          placeholder={hints.title}
           change={(title) => patch({ title })}
         />
         <small>{title.length} מתוך 60 תווים מומלצים</small>
         <Field
           label="תיאור לחיפוש"
           value={seo.description ?? ""}
-          placeholder={doc.summary}
+          placeholder={hints.description}
           change={(description) => patch({ description })}
           lines
         />
@@ -666,6 +677,7 @@ export function SeoFields({
         />
         <Field
           label="כתובת תמונה לשיתוף"
+          placeholder={hints.image}
           value={seo.image ?? ""}
           ltr
           change={(image) => patch({ image })}
@@ -701,7 +713,9 @@ export function SeoFields({
       <section className="ops-panel">
         <h3>תצוגה בשיתוף</h3>
         <div className="ops-social">
-          {/^(https:\/\/|\/[^/])/.test(seo.image ?? "") && <img src={seo.image} alt="" />}
+          {/^(https:\/\/|\/[^/])/.test(seo.image || hints.image) && (
+            <img src={seo.image || hints.image} alt="" />
+          )}
           <strong>{title}</strong>
           <p>{description}</p>
         </div>

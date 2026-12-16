@@ -4,7 +4,7 @@ import "./lib/error-capture";
 import { sitePages } from "./lib/site-pages";
 import { fetchPublicConfig } from "./lib/cms";
 import { normalizePath, redirectTarget } from "./lib/site-controls";
-import { PUBLIC_ORIGIN } from "./lib/public-meta";
+import { PUBLIC_ORIGIN, currentAddress } from "./lib/public-meta";
 import { adminAddress, adminEntry } from "./lib/admin-address";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
@@ -160,7 +160,8 @@ const siteServer = {
           !pages[path]?.noindex &&
           !redirects.has(path) &&
           (!library[path] || library[path]?.state === "published") &&
-          (!pages[path]?.canonical || pages[path]?.canonical === PUBLIC_ORIGIN + path),
+          (!pages[path]?.canonical ||
+            currentAddress(pages[path]?.canonical || "") === PUBLIC_ORIGIN + path),
       );
       const urls = paths
         .map((path) => "<url><loc>" + PUBLIC_ORIGIN + path + "</loc></url>")

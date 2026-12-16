@@ -13,7 +13,7 @@ import { HomeHero } from "@/components/renewed/home-hero";
 
 import { managedMeta } from "@/lib/public-meta";
 import { defaultHomeTitle, defaultHomeDescription } from "@/lib/site-controls";
-import { heroPhotos } from "@/lib/home-hero-photos";
+import { defaultShareImage, PUBLIC_ORIGIN } from "@/lib/public-meta";
 import { publishedHome } from "@/lib/home-content";
 import { LibrarySections } from "@/components/library-sections";
 
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/")({
       defaultHomeDescription,
       "/",
       "website",
-      heroPhotos[0].src,
+      defaultShareImage,
     ),
     scripts: [
       { type: "application/ld+json", children: JSON.stringify(faqSchema(HOME_FAQ)) },
@@ -59,6 +59,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "TravelAgency",
+          url: PUBLIC_ORIGIN,
           name: match.context.cms?.controls?.site_brand?.name || "השביל הזה",
           areaServed: "Nepal",
         }),
@@ -78,10 +79,7 @@ const STEPS: [string, string][] = [
     "הכנה לקראת הנסיעה",
     "המלצות ציוד, טיפים מניסיון אישי והכוונה לגבי מה להביא מהארץ ומה אפשר לקנות בנפאל.",
   ],
-  [
-    "קשר עד החזרה",
-    "החברה המקומית מארגנת ומבצעת בשטח. אני מלווה אתכם ומסייע בתיאום מולה לפי הצורך לאורך הטיול.",
-  ],
+  ["קשר עד החזרה", "אם עולה שאלה בדרך, אפשר לדבר איתי ולבדוק יחד את האפשרויות."],
 ];
 
 function Home() {
@@ -235,30 +233,16 @@ function Home() {
                   הטיול שלכם גם את ההיכרות שלי עם המקום וגם את תשומת הלב לאנשים שנוסעים.
                 </p>
                 <p>
-                  כסוכן ומתכנן הטיול, אני מרכז את ההיכרות, בניית התוכנית וההכנה לנסיעה. במהלך הטיול
-                  אני נשאר בקשר ומסייע בתיאום בין הקבוצה לחברה המקומית לפי הצורך, עד החזרה הביתה.
+                  אני מתכנן איתכם את המסלול ועוזר לכם להתכונן לנסיעה. בנפאל אני עובד עם ספק מקומי
+                  שאני מכיר וסומך עליו.
                 </p>
               </div>
-              <dl className="p-rule m-0 mt-8 grid gap-6 pt-6 sm:grid-cols-2">
-                <div>
-                  <dt className="p-kicker text-[0.8125rem]">אוהד הרץ</dt>
-                  <dd className="m-0 mt-1 font-semibold">תכנון וקשר אישי</dd>
-                  <dd className="m-0 p-muted text-[0.9375rem]">
-                    היכרות, הכנה ותיאום מול החברה המקומית
-                  </dd>
-                </div>
-                <div>
-                  <dt className="p-kicker text-[0.8125rem]">סוכנות שלום בנפאל</dt>
-                  <dd className="m-0 mt-1 font-semibold">ארגון וביצוע בשטח</dd>
-                  <dd className="m-0 p-muted text-[0.9375rem]">הלינות, הנסיעות והשירותים שסוכמו</dd>
-                </div>
-              </dl>
               <Link
                 to="/about"
                 className="p-link mt-8 inline-block"
                 style={{ color: "var(--p-ink)" }}
               >
-                להכיר את האנשים שמאחורי השביל ←
+                קצת עליי ועל הדרך שלי ←
               </Link>
             </div>
           </div>
@@ -304,7 +288,7 @@ function Home() {
             <p className="m-0 font-semibold">איך זה נראה בתכנון עצמו?</p>
             <p className="m-0 p-muted text-[1rem]">
               אם בקבוצה יש העדפות שונות, נברר מי רוצה ללכת יותר ומי מעדיף זמן רגוע, כמה זמן להקדיש
-              לכל מקום ואיך להכין את המעברים. את הבחירות האלה נתרגם לתוכנית ונתאם מול החברה המקומית.
+              לכל מקום ואיך להכין את המעברים. מהבחירות האלה נבנה יחד תוכנית שמתאימה לכם.
             </p>
           </div>
         </div>
@@ -433,7 +417,13 @@ function Home() {
         <div className="p-wrap">
           <div className="home-contact-grid">
             <div className="home-contact-copy p-on-photo">
-              <img src={journalPhotos.mountain.src} alt="" loading="lazy" width={1000} height={750} />
+              <img
+                src={journalPhotos.mountain.src}
+                alt=""
+                loading="lazy"
+                width={1000}
+                height={750}
+              />
               <div className="home-contact-intro">
                 <h2 id="home-contact-title" className="p-h2">
                   איזה טיול לנפאל מתאים לכם?

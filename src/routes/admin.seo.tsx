@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { editCms, pageSettingsSchema, type Seo } from "@/lib/cms";
 import { sitePages } from "@/lib/site-pages";
+import { fillGaps, concise } from "@/lib/seo-suggestions";
 import { PUBLIC_ORIGIN } from "@/lib/public-meta";
 import { useSave, useSection } from "@/hooks/use-operations";
 import { FetchState, Module } from "@/components/admin/operations";
@@ -147,6 +148,21 @@ function SeoEditor({
           });
         }}
       >
+        <button
+          type="button"
+          onClick={() =>
+            update(
+              fillGaps(form, {
+                title: defaults.title,
+                description: concise(defaults.description, 155),
+                focus: concise(defaults.title.split("|")[0] || defaults.heading, 80),
+                image: defaults.image,
+              }),
+            )
+          }
+        >
+          מילוי שדות ריקים לפי התוכן
+        </button>
         <label>
           ביטוי מיקוד
           <input

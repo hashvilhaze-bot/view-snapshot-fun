@@ -36,10 +36,7 @@ const STEPS: [string, string][] = [
     "הכנה לקראת הנסיעה",
     "המלצות ציוד, טיפים מניסיון אישי והכוונה לגבי מה להביא מהארץ ומה אפשר לקנות בנפאל.",
   ],
-  [
-    "קשר עד החזרה",
-    "החברה המקומית מארגנת ומבצעת בשטח. אני מלווה אתכם ומסייע בתיאום מולה לפי הצורך לאורך הטיול.",
-  ],
+  ["קשר עד החזרה", "אם עולה שאלה בדרך, אפשר לדבר איתי ולבדוק יחד את האפשרויות."],
 ];
 
 function PilotHome() {
@@ -144,17 +141,17 @@ function PilotHome() {
           {homePhotos.slice(0, 2).map((p, i) => (
             <figure className="m-0" key={p.src}>
               <div className={i === 0 ? "p-depth-frame" : "p-photo-frame"}>
-              <img
-                data-p-depth={i === 0 ? "" : undefined}
-                src={p.src}
-                srcSet={p.srcSet}
-                sizes="(max-width: 767px) calc(100vw - 40px), 640px"
-                alt={p.alt}
-                loading="lazy"
-                decoding="async"
-                width={1200}
-                height={800}
-              />
+                <img
+                  data-p-depth={i === 0 ? "" : undefined}
+                  src={p.src}
+                  srcSet={p.srcSet}
+                  sizes="(max-width: 767px) calc(100vw - 40px), 640px"
+                  alt={p.alt}
+                  loading="lazy"
+                  decoding="async"
+                  width={1200}
+                  height={800}
+                />
               </div>
               <figcaption className="p-muted mt-3">{p.caption}</figcaption>
             </figure>
@@ -177,28 +174,16 @@ function PilotHome() {
                   הטיול שלכם גם את ההיכרות שלי עם המקום וגם את תשומת הלב לאנשים שנוסעים.
                 </p>
                 <p>
-                  כסוכן ומתכנן הטיול, אני מרכז את ההיכרות, בניית התוכנית וההכנה לנסיעה. במהלך הטיול
-                  אני נשאר בקשר ומסייע בתיאום בין הקבוצה לחברה המקומית לפי הצורך, עד החזרה הביתה.
+                  אני מתכנן איתכם את המסלול ועוזר לכם להתכונן לנסיעה. בנפאל אני עובד עם ספק מקומי
+                  שאני מכיר וסומך עליו.
                 </p>
               </div>
-              <dl className="p-rule m-0 mt-8 grid gap-6 pt-6 sm:grid-cols-2">
-                <div>
-                  <dt className="p-kicker text-[13px]">אוהד הרץ</dt>
-                  <dd className="m-0 mt-1 font-semibold">תכנון וקשר אישי</dd>
-                  <dd className="m-0 p-muted text-[15px]">היכרות, הכנה ותיאום מול החברה המקומית</dd>
-                </div>
-                <div>
-                  <dt className="p-kicker text-[13px]">סוכנות שלום בנפאל</dt>
-                  <dd className="m-0 mt-1 font-semibold">ארגון וביצוע בשטח</dd>
-                  <dd className="m-0 p-muted text-[15px]">הלינות, הנסיעות והשירותים שסוכמו</dd>
-                </div>
-              </dl>
               <Link
                 to="/about"
                 className="p-link mt-8 inline-block"
                 style={{ color: "var(--p-ink)" }}
               >
-                להכיר את האנשים שמאחורי השביל ←
+                קצת עליי ועל הדרך שלי ←
               </Link>
             </div>
           </div>
@@ -244,7 +229,7 @@ function PilotHome() {
             <p className="m-0 font-semibold">איך זה נראה בתכנון עצמו?</p>
             <p className="m-0 p-muted text-[16px]">
               אם בקבוצה יש העדפות שונות, נברר מי רוצה ללכת יותר ומי מעדיף זמן רגוע, כמה זמן להקדיש
-              לכל מקום ואיך להכין את המעברים. את הבחירות האלה נתרגם לתוכנית ונתאם מול החברה המקומית.
+              לכל מקום ואיך להכין את המעברים. מהבחירות האלה נבנה יחד תוכנית שמתאימה לכם.
             </p>
           </div>
         </div>
@@ -292,28 +277,51 @@ function PilotHome() {
               {p === homePhotos[3] ? (
                 <div className="p-photo-story" data-p-photo-story>
                   <div className="p-story-wide" data-p-story-frame>
-                    <img src={p.src} srcSet={p.srcSet} sizes="(max-width: 767px) calc(100vw - 40px), 640px" alt={p.alt} loading="lazy" decoding="async" width={1200} height={800} />
+                    <img
+                      src={p.src}
+                      srcSet={p.srcSet}
+                      sizes="(max-width: 767px) calc(100vw - 40px), 640px"
+                      alt={p.alt}
+                      loading="lazy"
+                      decoding="async"
+                      width={1200}
+                      height={800}
+                    />
                   </div>
                   <div className="p-story-details">
                     <div className="p-story-detail p-story-trail" data-p-story-frame>
-                      <img src={p.src} alt="תקריב מתוך אותו צילום: מטיילים בשביל שבין הטרסות" loading="lazy" decoding="async" width={960} height={640} />
+                      <img
+                        src={p.src}
+                        alt="תקריב מתוך אותו צילום: מטיילים בשביל שבין הטרסות"
+                        loading="lazy"
+                        decoding="async"
+                        width={960}
+                        height={640}
+                      />
                     </div>
                     <div className="p-story-detail p-story-bridge" data-p-story-frame>
-                      <img src={p.src} alt="תקריב מתוך אותו צילום: גשר מעל הנחל ובתי הכפר על המדרון" loading="lazy" decoding="async" width={960} height={640} />
+                      <img
+                        src={p.src}
+                        alt="תקריב מתוך אותו צילום: גשר מעל הנחל ובתי הכפר על המדרון"
+                        loading="lazy"
+                        decoding="async"
+                        width={960}
+                        height={640}
+                      />
                     </div>
                   </div>
                 </div>
               ) : (
-              <img
-                src={p.src}
-                srcSet={p.srcSet}
-                sizes="(max-width: 767px) calc(100vw - 40px), 640px"
-                alt={p.alt}
-                loading="lazy"
-                decoding="async"
-                width={1200}
-                height={800}
-              />
+                <img
+                  src={p.src}
+                  srcSet={p.srcSet}
+                  sizes="(max-width: 767px) calc(100vw - 40px), 640px"
+                  alt={p.alt}
+                  loading="lazy"
+                  decoding="async"
+                  width={1200}
+                  height={800}
+                />
               )}
               <figcaption className="p-muted mt-3">{p.caption}</figcaption>
             </figure>

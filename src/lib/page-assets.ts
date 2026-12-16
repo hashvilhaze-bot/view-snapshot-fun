@@ -166,6 +166,13 @@ export function applyPageAssets(doc: SiteDocument, settings: Presentation) {
       }
       const head = children(doc.root).find((x) => x.tag === "head");
       if (head) {
+        if (!settingsHasShare(doc))
+          head.children = head.children.filter(
+            (x) =>
+              typeof x === "string" ||
+              !("tag" in x) ||
+              !x.attributes["property"]?.startsWith("og:image:"),
+          );
         for (const x of children(head)) {
           if (
             x.tag === "meta" &&

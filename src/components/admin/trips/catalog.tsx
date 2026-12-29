@@ -1,0 +1,435 @@
+import { useState } from "react";
+import {
+  categories,
+  units,
+  cents,
+  usd,
+  upsertRate,
+  rateIndex,
+  type Catalog,
+  type Product,
+  type Unit,
+  type Rate,
+} from "@/lib/trips";
+import type { ImportRow } from "@/lib/trip-xlsx";
+export type SaveBook = (doc: Catalog) => Promise<boolean>;
+type Panel = { cat: Catalog; save: SaveBook };
+export function PriceBook({ cat, save }: Panel) {
+  const [current, select] = useState(cat.suppliers[0]?.id || "");
+  const [margin, setMargin] = useState(String(cat.margin ?? ""));
+  const supplier = cat.suppliers.find((s) => s.id === current);
+  const [search, find] = useState("");
+  const products = cat.products.filter((p) =>
+    p.label.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  return (
+    <>
+      <div className="tw-panel">
+        <h3>הגדרות תמחור</h3>
+        <form
+          className="tw-flex"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save({ ...cat, margin: Number(margin) });
+          }}
+        >
+          <label>
+            יעד רווחיות ממחיר המכירה (%)
+            <input
+              required
+              type="number"
+              min={0}
+              max={99.99}
+              step="0.01"
+              value={margin}
+              onChange={(e) => setMargin(e.target.value)}
+            />
+          </label>
+          <button>שמירת ברירת מחדל</button>
+        </form>
+        <small>יחול על עסקאות חדשות. כל המחירים בדולר ארה״ב.</small>
+      </div>
+      <div className="tw-panel">
+        <h3>ספקים ומחירונים</h3>
+        <div className="tw-flex">
+          <label>
+            בחירת ספק
+            <select value={current} onChange={(e) => select(e.target.value)}>
+              <option value="">הוספת ספק</option>
+              {cat.suppliers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button onClick={() => select("")}>הוספת ספק</button>
+        </div>
+        <form
+          className="tw-flex"
+          key={current}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget),
+              s = {
+                id: current || crypto.randomUUID(),
+                name: String(f.get("name")).trim(),
+                email: String(f.get("email")).trim(),
+              };
+            if (
+              !s.name ||
+              cat.suppliers.some(
+                (x) => x.id !== current && x.name.toLowerCase() === s.name.toLowerCase(),
+              )
+            )
+              return alert("יש לתת לספק שם ייחודי.");
+            if (
+              await save({
+                ...cat,
+                suppliers: current
+                  ? cat.suppliers.map((x) => (x.id === current ? s : x))
+                  : [...cat.suppliers, s],
+              })
+            )
+              select(s.id);
+          }}
+        >
+          <label>
+            שם הספק
+            <input required name="name" defaultValue={supplier?.name} maxLength={120} />
+          </label>
+          <label>
+            מייל הספק
+            <input dir="ltr" name="email" type="email" defaultValue={supplier?.email} />
+          </label>
+          <button className="tw-main">שמירת ספק</button>
+        </form>
+      </div>
+      {supplier && (
+        <div key={current}>
+          <Upload cat={cat} supplier={current} save={save} />
+          <div className="tw-panel">
+            <h3>בנק מוצרים · {supplier.name}</h3>
+            <RateForm cat={cat} supplier={current} save={save} />
+            <label>
+              חיפוש מוצר
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => find(e.target.value)}
+                placeholder="שם הטרק, המלון או השירות"
+              />
+            </label>
+            {products.map((p) => {
+              const list = cat.rates.filter((r) => r.supplier === current && r.product === p.code);
+              return (
+                <details key={p.code}>
+                  <summary>
+                    {p.label} · {categories[p.category]} {p.days && " · " + p.days + " ימים"} ·{" "}
+                    {list.length} תעריפים
+                  </summary>
+                  {list.map((r, i) => (
+                    <div className="tw-row" key={i}>
+                      <span>
+                        {r.pax || "כל הרכב"} {r.pax ? "מטיילים" : ""} · {units[r.unit]}
+                      </span>
+                      <bdi>
+                        {r.cost != null ? usd(r.cost) : r.state === "na" ? "לא זמין" : "לפי בקשה"}
+                      </bdi>
+                      <small>
+                        {r.source} · {r.date}
+                      </small>
+                    </div>
+                  ))}
+                </details>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+function RateForm({ supplier, cat, save }: Panel & { supplier: string }) {
+  const [product, set] = useState(""),
+    [mode, change] = useState<Rate["state"]>("fixed");
+  return (
+    <details>
+      <summary>הוספה או עדכון של תעריף</summary>
+      <form
+        className="tw-grid"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const form = e.currentTarget,
+            f = new FormData(form),
+            val = (k: string) => String(f.get(k) || "").trim();
+          const p: Product = cat.products.find((x) => x.code === product) ?? {
+            code: crypto.randomUUID(),
+            label: val("name"),
+            category: val("category") as Product["category"],
+            days: val("days"),
+          };
+          if (
+            !p.label ||
+            (!product && cat.products.some((x) => x.label.toLowerCase() === p.label.toLowerCase()))
+          )
+            return alert("בחרו מוצר קיים או הזינו שם חדש.");
+          const rate: Rate = {
+            supplier,
+            product: p.code,
+            unit: val("unit") as Unit,
+            pax: Number(val("pax")),
+            cost: mode === "fixed" ? cents(val("cost")) : null,
+            state: mode,
+            source: val("source") || "עדכון ידני",
+            date: new Date().toISOString().slice(0, 10),
+          };
+          if (mode === "fixed" && rate.cost == null) return alert("בדקו את המחיר.");
+          const old = cat.rates[rateIndex(cat.rates, rate)];
+          if (old && !confirm("לעדכן את התעריף הקיים (" + usd(old.cost) + ")?")) return;
+          if (
+            await save({
+              ...cat,
+              products: product ? cat.products : [...cat.products, p],
+              rates: upsertRate(cat.rates, rate),
+            })
+          ) {
+            form.reset();
+            set("");
+            change("fixed");
+          }
+        }}
+      >
+        <label>
+          מוצר
+          <select value={product} onChange={(e) => set(e.target.value)}>
+            <option value="">מוצר חדש</option>
+            {cat.products.map((p) => (
+              <option key={p.code} value={p.code}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {!product && (
+          <>
+            <label>
+              שם המוצר באנגלית
+              <input required name="name" maxLength={160} placeholder="למלון הוסיפו עיר וסוג חדר" />
+            </label>
+            <label>
+              קטגוריה
+              <select name="category">
+                {Object.entries(categories).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              אורך בימים
+              <input name="days" type="number" min={1} />
+            </label>
+          </>
+        )}
+        <label>
+          מספר מטיילים (0 לכל הרכב)
+          <input required name="pax" type="number" min={0} max={999} />
+        </label>
+        <label>
+          יחידת חיוב
+          <select name="unit">
+            {Object.entries(units).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          תמחור
+          <select value={mode} onChange={(e) => change(e.target.value as Rate["state"])}>
+            <option value="fixed">מחיר קבוע</option>
+            <option value="request">לפי בקשה</option>
+            <option value="na">לא זמין</option>
+          </select>
+        </label>
+        {mode === "fixed" && (
+          <label>
+            עלות ליחידה בדולר
+            <input type="number" min="0" step=".01" name="cost" required />
+          </label>
+        )}
+        <label>
+          מקור המחיר
+          <input name="source" placeholder="למשל מייל מהספק" />
+        </label>
+        <button className="tw-main">שמירת תעריף</button>
+      </form>
+    </details>
+  );
+}
+function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
+  const [rows, set] = useState<ImportRow[]>([]),
+    [notes, setNotes] = useState<string[][]>([]),
+    [error, warn] = useState(""),
+    [busy, wait] = useState(false),
+    [name, fileName] = useState("");
+  const chosen = rows.filter((r) => r.chosen),
+    available = rows.filter((r) => r.rate);
+  return (
+    <section className="tw-panel">
+      <h3>עדכון מחירים באקסל</h3>
+      <p>העלו קובץ בתבנית המחירון. רק התעריפים שתסמנו יישמרו. ודאו שהקובץ שייך לספק שבחרתם.</p>
+      <div className="tw-flex">
+        <label>
+          בחירת קובץ Excel
+          <input
+            disabled={busy}
+            type="file"
+            accept=".xlsx"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              e.target.value = "";
+              set([]);
+              setNotes([]);
+              warn("");
+              wait(true);
+              fileName(f.name);
+              try {
+                const r = await (await import("@/lib/trip-xlsx")).readRates(f, cat, supplier);
+                set(r.rows);
+                setNotes(r.details);
+                if (!r.rows.length) warn("לא נמצאו מחירים בקובץ.");
+              } catch (err) {
+                warn(err instanceof Error ? err.message : "לא ניתן לקרוא את הקובץ.");
+              } finally {
+                wait(false);
+              }
+            }}
+          />
+        </label>
+        <button
+          disabled={!cat.rates.some((r) => r.supplier === supplier)}
+          onClick={async () => {
+            (await import("@/lib/trip-xlsx")).exportBook(cat, supplier);
+          }}
+        >
+          ייצוא המחירון לספק
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {rows.length > 0 && (
+        <>
+          <h4>
+            {name} · {available.length} תעריפים לבחירה
+          </h4>
+          <p>
+            כדאי לבדוק כל שינוי לפני העדכון. שורות שאינן ניתנות לסימון לא ייקלטו. אפשר להוסיף תעריף
+            ידנית אחרי בירור עם הספק.
+          </p>
+          {notes.length > 0 && (
+            <details>
+              <summary>פירוט מהספק לעיון בלבד</summary>
+              <div className="tw-scroll" dir="ltr">
+                <table>
+                  <tbody>
+                    {notes.map((row, i) => (
+                      <tr key={i}>
+                        {Array.from(row, (v, j) => (
+                          <td key={j}>{v}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          )}
+          <div className="tw-flex">
+            <button
+              onClick={() =>
+                set(
+                  rows.map((r) => ({
+                    ...r,
+                    chosen: !!r.rate && !r.reason.startsWith("מחיר גבוה"),
+                  })),
+                )
+              }
+            >
+              בחירת התעריפים ללא עליות חריגות
+            </button>
+            <button onClick={() => set(rows.map((r) => ({ ...r, chosen: false })))}>
+              ניקוי בחירה
+            </button>
+          </div>
+          <div className="tw-scroll">
+            <table>
+              <thead>
+                <tr>
+                  {["אישור", "מוצר", "מטיילים", "יחידה", "קודם", "חדש", "הערה"].map((c) => (
+                    <th key={c}>{c}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r, i) => (
+                  <tr key={r.key}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={r.product.label + " " + r.rate?.pax}
+                        checked={r.chosen}
+                        disabled={!r.rate}
+                        onChange={() =>
+                          set(rows.map((x, j) => (j === i ? { ...x, chosen: !x.chosen } : x)))
+                        }
+                      />
+                    </td>
+                    <td>{r.product.label}</td>
+                    <td>{r.rate?.pax ?? "—"}</td>
+                    <td>{r.rate && units[r.rate.unit]}</td>
+                    <td>{usd(r.old?.cost)}</td>
+                    <td>
+                      {r.rate && r.rate.state !== "fixed"
+                        ? r.rate.state === "na"
+                          ? "לא זמין"
+                          : "לפי בקשה"
+                        : usd(r.rate?.cost)}
+                    </td>
+                    <td>{r.reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button
+            className="tw-main"
+            disabled={!chosen.length}
+            onClick={async () => {
+              if (
+                !confirm(
+                  "לאשר " +
+                    chosen.length +
+                    " תעריפים עבור " +
+                    cat.suppliers.find((x) => x.id === supplier)?.name +
+                    "?",
+                )
+              )
+                return;
+              const merged = (await import("@/lib/trip-xlsx")).mergeRates(cat, rows);
+              if (await save(merged)) {
+                set([]);
+                setNotes([]);
+              }
+            }}
+          >
+            שמירת {chosen.length} תעריפים
+          </button>
+        </>
+      )}
+    </section>
+  );
+}

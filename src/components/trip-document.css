@@ -1,0 +1,270 @@
+.trip-surface {
+  display: flow-root;
+  background: #f8f8f3;
+  min-height: 100dvh;
+}
+.trip-file .tp-day {
+  border-block-start: 1px solid #d6e1e6;
+  padding-block: 0.9rem;
+  break-inside: avoid;
+}
+.trip-file .tp-day h3 {
+  font-size: 1.12em;
+  color: #9b4719;
+  margin-bottom: 0.25rem;
+}
+.trip-file .tp-day p {
+  line-height: 1.65;
+}
+.trip-file .tp-day:first-child {
+  border-top: 0;
+}
+@media (max-width: 30rem) {
+  .trip-file header img {
+    width: 5.2rem;
+  }
+  .trip-file button.tp-print {
+    font-size: 0.89rem;
+    padding: 0.5rem;
+  }
+}
+@media print {
+  html:has(.trip-surface),
+  body:has(.trip-surface) {
+    background: white !important;
+  }
+  .trip-surface {
+    background: white;
+    min-height: 0;
+  }
+  .trip-file .tp-day {
+    padding: 0.6em 0;
+  }
+  .trip-file .tp-day h3 {
+    font-size: 1em;
+  }
+  .trip-file .tp-day p {
+    line-height: 1.4;
+  }
+}
+.trip-file {
+  width: min(92%, 52rem);
+  margin: 1.4rem auto 4rem;
+  color: #1b3548;
+  font:
+    400 1.06rem/1.6 "Pompei Block",
+    Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.trip-file:lang(he) {
+  font-family: inherit;
+}
+.trip-file :is(h1, h2, h3) {
+  font-weight: 900;
+  line-height: 1.25;
+}
+.trip-file header,
+.trip-file .tp-line,
+.trip-file .tp-total,
+.trip-file .tp-reply > div,
+.trip-file .tp-cover div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+.trip-file header {
+  margin-block-end: 1rem;
+}
+.trip-file header img {
+  width: 7.3rem;
+}
+.trip-file button,
+.trip-file input,
+.trip-file textarea {
+  font: inherit;
+  border-radius: 0.55rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid #b4c6d0;
+  color: #1a3449;
+  background: white;
+  min-height: 2.8rem;
+  max-width: 100%;
+}
+.trip-file button {
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.trip-file button:hover {
+  border-color: #a64e1e;
+  text-decoration: underline;
+}
+.trip-file input,
+.trip-file textarea {
+  width: 100%;
+  display: block;
+}
+.trip-file :focus-visible {
+  outline: 3px solid #b05217;
+  outline-offset: 3px;
+}
+.trip-file .tp-cover {
+  border-radius: 1rem;
+  padding: clamp(1.25rem, 4vw, 3.1rem);
+  background: #192f46;
+  background-image: linear-gradient(110deg, #162e47ee, #244663d9), url(/hashvil-nepal.jpg);
+  background-size: cover;
+  background-position: center;
+  color: white;
+}
+.trip-file .tp-cover strong {
+  color: #ffbc86;
+}
+.trip-file .tp-cover h1 {
+  font-size: clamp(1.85rem, 4vw, 2.9rem);
+  margin-block: 0.4rem;
+  color: inherit;
+}
+.trip-file .tp-cover div {
+  justify-content: flex-start;
+  margin-top: 1.2rem;
+  gap: 2rem;
+}
+.trip-file .tp-cover span,
+.trip-file .tp-stay p,
+.trip-file .tp-ok,
+.trip-file .tp-check {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+}
+.trip-file svg {
+  flex-shrink: 0;
+}
+.trip-file .tp-date {
+  margin-block: 0.55rem;
+  color: #476177;
+  font-size: 0.95em;
+}
+.trip-file section,
+.trip-file .tp-ok {
+  padding: clamp(1rem, 3vw, 1.85rem);
+  border: 1px solid #d0dce2;
+  background: white;
+  border-radius: 0.85rem;
+  margin-top: 0.8rem;
+}
+.trip-file .tp-ok {
+  background: #e6f2ec;
+  color: #145545;
+}
+.trip-file h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+}
+.trip-file nav {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.trip-file nav button {
+  flex: 1 1 7rem;
+  justify-content: center;
+  padding-inline: 0.45rem;
+}
+.trip-file nav [aria-pressed="true"] {
+  background: #1b3548;
+  color: white;
+}
+.trip-file .tp-text {
+  white-space: pre-line;
+  line-height: 1.8;
+}
+.trip-file .tp-line,
+.trip-file .tp-stay {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #d9e2e5;
+}
+.trip-file .tp-stay a {
+  text-decoration: underline;
+}
+.trip-file .tp-line small {
+  display: block;
+  color: #506572;
+}
+.trip-file .tp-line label {
+  width: 11rem;
+  font-size: 0.93em;
+}
+.trip-file .tp-total {
+  font-size: 1.3rem;
+  margin-block: 1.25rem;
+}
+.trip-file .tp-check {
+  margin-block: 1rem;
+}
+.trip-file .tp-check input {
+  width: 1.3rem;
+  height: 1.3rem;
+  min-height: 0;
+  flex: none;
+}
+.trip-file .tp-reply {
+  background: #e9f0f3;
+}
+.trip-file .tp-reply button:first-child,
+.trip-file .tp-next {
+  background: #a44c19;
+  color: white;
+  border: none;
+}
+.trip-file .tp-next {
+  margin-top: 1rem;
+}
+.trip-file [role="alert"] {
+  color: #8f2820;
+}
+@media screen {
+  .trip-file .tp-away {
+    display: none;
+  }
+}
+@media print {
+  .trip-file {
+    width: 100%;
+    margin: 0;
+    font-size: 11pt;
+    print-color-adjust: exact;
+  }
+  .trip-file button,
+  .trip-file nav,
+  .trip-file .tp-reply {
+    display: none !important;
+  }
+  .trip-file section {
+    padding: 1em 0;
+    border: 0;
+    border-top: 1px solid #93a6b5;
+    border-radius: 0;
+  }
+  .trip-file h2,
+  .trip-file header {
+    break-after: avoid;
+  }
+  .trip-file .tp-line,
+  .trip-file .tp-stay,
+  .trip-file .tp-total,
+  .trip-file .tp-cover {
+    break-inside: avoid;
+  }
+  .trip-file .tp-cover {
+    background: #192f46;
+    padding: 1.5em;
+  }
+}

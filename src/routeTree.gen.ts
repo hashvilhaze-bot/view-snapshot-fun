@@ -27,6 +27,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as QuoteRouteImport } from './routes/quote'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as TreksRouteImport } from './routes/treks'
+import { Route as TripFileRouteImport } from './routes/trip-file'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCalendarRouteImport } from './routes/admin.calendar'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
@@ -44,6 +45,7 @@ import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminStatisticsRouteImport } from './routes/admin.statistics'
 import { Route as AdminTreksRouteImport } from './routes/admin.treks'
+import { Route as AdminTripsRouteImport } from './routes/admin.trips'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as DestinationsIndexRouteImport } from './routes/destinations.index'
 import { Route as DestinationsBhutanRouteImport } from './routes/destinations.bhutan'
@@ -150,6 +152,11 @@ const TreksRoute = TreksRouteImport.update({
   path: '/treks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TripFileRoute = TripFileRouteImport.update({
+  id: '/trip-file',
+  path: '/trip-file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -233,6 +240,11 @@ const AdminStatisticsRoute = AdminStatisticsRouteImport.update({
 const AdminTreksRoute = AdminTreksRouteImport.update({
   id: '/treks',
   path: '/treks',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTripsRoute = AdminTripsRouteImport.update({
+  id: '/trips',
+  path: '/trips',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
@@ -330,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/quote': typeof QuoteRoute
   '/thank-you': typeof ThankYouRoute
   '/treks': typeof TreksRouteWithChildren
+  '/trip-file': typeof TripFileRoute
   '/admin/calendar': typeof AdminCalendarRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/form-actions': typeof AdminFormActionsRoute
@@ -346,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/statistics': typeof AdminStatisticsRoute
   '/admin/treks': typeof AdminTreksRoute
+  '/admin/trips': typeof AdminTripsRoute
   '/admin/users': typeof AdminUsersRoute
   '/destinations/bhutan': typeof DestinationsBhutanRoute
   '/destinations/tibet': typeof DestinationsTibetRoute
@@ -378,6 +392,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/quote': typeof QuoteRoute
   '/thank-you': typeof ThankYouRoute
+  '/trip-file': typeof TripFileRoute
   '/admin/calendar': typeof AdminCalendarRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/form-actions': typeof AdminFormActionsRoute
@@ -394,6 +409,7 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/statistics': typeof AdminStatisticsRoute
   '/admin/treks': typeof AdminTreksRoute
+  '/admin/trips': typeof AdminTripsRoute
   '/admin/users': typeof AdminUsersRoute
   '/destinations/bhutan': typeof DestinationsBhutanRoute
   '/destinations/tibet': typeof DestinationsTibetRoute
@@ -431,6 +447,7 @@ export interface FileRoutesById {
   '/quote': typeof QuoteRoute
   '/thank-you': typeof ThankYouRoute
   '/treks': typeof TreksRouteWithChildren
+  '/trip-file': typeof TripFileRoute
   '/admin/calendar': typeof AdminCalendarRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/form-actions': typeof AdminFormActionsRoute
@@ -447,6 +464,7 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/statistics': typeof AdminStatisticsRoute
   '/admin/treks': typeof AdminTreksRoute
+  '/admin/trips': typeof AdminTripsRoute
   '/admin/users': typeof AdminUsersRoute
   '/destinations/bhutan': typeof DestinationsBhutanRoute
   '/destinations/tibet': typeof DestinationsTibetRoute
@@ -485,6 +503,7 @@ export interface FileRouteTypes {
     | '/quote'
     | '/thank-you'
     | '/treks'
+    | '/trip-file'
     | '/admin/calendar'
     | '/admin/content'
     | '/admin/form-actions'
@@ -501,6 +520,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/statistics'
     | '/admin/treks'
+    | '/admin/trips'
     | '/admin/users'
     | '/destinations/bhutan'
     | '/destinations/tibet'
@@ -533,6 +553,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/quote'
     | '/thank-you'
+    | '/trip-file'
     | '/admin/calendar'
     | '/admin/content'
     | '/admin/form-actions'
@@ -549,6 +570,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/statistics'
     | '/admin/treks'
+    | '/admin/trips'
     | '/admin/users'
     | '/destinations/bhutan'
     | '/destinations/tibet'
@@ -585,6 +607,7 @@ export interface FileRouteTypes {
     | '/quote'
     | '/thank-you'
     | '/treks'
+    | '/trip-file'
     | '/admin/calendar'
     | '/admin/content'
     | '/admin/form-actions'
@@ -601,6 +624,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/statistics'
     | '/admin/treks'
+    | '/admin/trips'
     | '/admin/users'
     | '/destinations/bhutan'
     | '/destinations/tibet'
@@ -638,6 +662,7 @@ export interface RootRouteChildren {
   QuoteRoute: typeof QuoteRoute
   ThankYouRoute: typeof ThankYouRoute
   TreksRoute: typeof TreksRouteWithChildren
+  TripFileRoute: typeof TripFileRoute
   DestinationsBhutanRoute: typeof DestinationsBhutanRoute
   DestinationsTibetRoute: typeof DestinationsTibetRoute
   ExperiencesSlugRoute: typeof ExperiencesSlugRoute
@@ -773,6 +798,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TreksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trip-file': {
+      id: '/trip-file'
+      path: '/trip-file'
+      fullPath: '/trip-file'
+      preLoaderRoute: typeof TripFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -890,6 +922,13 @@ declare module '@tanstack/react-router' {
       path: '/treks'
       fullPath: '/admin/treks'
       preLoaderRoute: typeof AdminTreksRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/trips': {
+      id: '/admin/trips'
+      path: '/trips'
+      fullPath: '/admin/trips'
+      preLoaderRoute: typeof AdminTripsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/users': {
@@ -1017,6 +1056,7 @@ interface AdminRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminStatisticsRoute: typeof AdminStatisticsRoute
   AdminTreksRoute: typeof AdminTreksRoute
+  AdminTripsRoute: typeof AdminTripsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -1038,6 +1078,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminStatisticsRoute: AdminStatisticsRoute,
   AdminTreksRoute: AdminTreksRoute,
+  AdminTripsRoute: AdminTripsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
@@ -1107,6 +1148,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuoteRoute: QuoteRoute,
   ThankYouRoute: ThankYouRoute,
   TreksRoute: TreksRouteWithChildren,
+  TripFileRoute: TripFileRoute,
   DestinationsBhutanRoute: DestinationsBhutanRoute,
   DestinationsTibetRoute: DestinationsTibetRoute,
   ExperiencesSlugRoute: ExperiencesSlugRoute,

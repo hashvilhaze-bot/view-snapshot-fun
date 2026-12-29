@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
+  BriefcaseBusiness,
   BookOpen,
   CalendarDays,
   ChartColumn,
@@ -37,6 +38,7 @@ const icons = {
   "/admin/media": Images,
   "/admin/users": Users,
   "/admin/leads": ClipboardList,
+  "/admin/trips": BriefcaseBusiness,
   "/admin/reports": ChartColumn,
   "/admin/calendar": CalendarDays,
   "/admin/home": Home,

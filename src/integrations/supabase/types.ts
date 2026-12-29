@@ -70,6 +70,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      trip_admin: { Args: {op:string; args:Json}; Returns: Json }
+      trip_reply: { Args: {ticket:string; reply:Json}; Returns: Json }
         visual_public: { Args: {address:string}; Returns: Json }
         library_read: { Args: {item_id:string|null}; Returns: Json }
         library_write: { Args: {item_id:string;item_kind:string;expected:number;operation:string;payload:Json;restore_revision:number|null}; Returns: number }

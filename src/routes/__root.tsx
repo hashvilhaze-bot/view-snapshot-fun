@@ -92,6 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       staleTime: 20000,
     });
     const path = location.pathname.replace(/\/$/, "") || "/";
+    if (path === "/trip-file") return { cms, item: null, chrome: null };
     const draft = await currentPreview();
     if (draft && draft.path === path) return { cms, item: draft.item, chrome: null };
     const destination = redirectTarget(
@@ -191,7 +192,7 @@ function RootComponent() {
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   useEffect(() => {
-    observePage(pathname);
+    if (pathname !== "/trip-file") observePage(pathname);
   }, [pathname]);
   useEffect(() => {
     function openPublicDocument(e: MouseEvent) {
@@ -212,7 +213,15 @@ function RootComponent() {
     document.addEventListener("click", openPublicDocument, true);
     return () => document.removeEventListener("click", openPublicDocument, true);
   }, []);
-  useSiteMotion(isPilot || isAdmin ? "" : pathname);
+  useSiteMotion(isPilot || isAdmin || pathname === "/trip-file" ? "" : pathname);
+  if (pathname === "/trip-file")
+    return (
+      <QueryClientProvider client={queryClient}>
+        <main id="main-content" className="site-public trip-surface">
+          <Outlet />
+        </main>
+      </QueryClientProvider>
+    );
   const [, section, slug] = pathname.split("/");
   const footerTrek = section === "treks" && slug !== "compare" ? slug : undefined;
 

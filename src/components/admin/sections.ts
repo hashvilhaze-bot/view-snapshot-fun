@@ -49,6 +49,12 @@ export const adminSections = [
     description: "פניות שהתקבלו, שיוך למטפל ותאריכי מעקב.",
   },
   {
+    to: "/admin/trips",
+    name: "עסקאות ומחירונים",
+    section: "ניהול",
+    description: "בניית מסלולים, השוואת ספקים, הצעות מחיר ואישורי הזמנה.",
+  },
+  {
     to: "/admin/reports",
     name: "דוח המרות",
     section: "ניהול",

@@ -1,0 +1,349 @@
+.tw {
+  --paper: #fff;
+  --ink: #19354a;
+  --action: #a44b18;
+  --line: #cedadf;
+  --sky: #e8f0f3;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.tw fieldset,
+.tw .tw-panel,
+.tw .tw-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+.tw fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.tw .tw-panel,
+.tw .tw-card,
+.tw .tw-banner,
+.tw .tw-bar {
+  padding: clamp(1rem, 1.45vw, 1.8rem);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: white;
+}
+.tw .tw-panel > h3 > svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-end: 0.35em;
+}
+.tw .tw-panel + .tw-panel {
+  margin-top: 1rem;
+}
+.tw fieldset > .tw-panel + .tw-panel {
+  margin-top: 0;
+}
+.tw .tw-row,
+.tw .tw-flex,
+.tw .tw-banner,
+.tw .tw-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.tw .tw-flex {
+  justify-content: flex-start;
+  align-items: flex-end;
+}
+.tw .tw-flex > label:not(.tw-ck) {
+  flex: 1 1 13rem;
+}
+.tw .tw-grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  align-items: end;
+}
+.tw :is(.tw-grid, .tw-flex, .tw-row, .tw-banner) > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.tw .tw-grid + *,
+.tw details > * + *,
+.tw .tw-flex + form {
+  margin-top: 0.7rem;
+}
+.tw .tw-banner {
+  color: #fff;
+  background:
+    linear-gradient(110deg, #18324793, #172e46ed 72%),
+    url(/hashvil-nepal.jpg) center 44% / cover;
+  padding: clamp(1.1rem, 2.3vw, 2.8rem);
+  border: 0;
+}
+.tw .tw-banner h3 {
+  font-size: clamp(1.6rem, 2.5vw, 2.35rem);
+  line-height: 1.2;
+  color: #fff;
+  margin-block: 0.4rem;
+}
+.tw .tw-banner :is(small, strong) {
+  display: block;
+  color: #ffc392;
+  font-weight: 700;
+}
+.tw .tw-banner p {
+  color: #fff;
+}
+.tw .tw-banner button {
+  margin-top: 0.5rem;
+}
+.tw .tw-item {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.tw :is(h3, h4) {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+.tw h4 {
+  font-size: 1.13rem;
+}
+.tw small {
+  display: block;
+  color: #466074;
+  font-size: 0.92rem;
+}
+.tw :is(button, .tw-link, nav a) {
+  display: inline-flex;
+  min-height: 2.8rem;
+  gap: 0.4rem;
+  justify-content: center;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #bdccd4;
+  border-radius: 0.55rem;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 0.55rem 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tw .tw-link {
+  color: var(--action);
+  text-decoration: underline;
+}
+.tw :is(button, .tw-link, nav a, .tw-card):hover {
+  border-color: var(--action);
+  color: var(--action);
+  background: #fff9f4;
+}
+.tw :is(button.tw-main, nav a.tw-main) {
+  background: var(--action);
+  color: white;
+  border-color: var(--action);
+}
+.tw :is(button.tw-main, nav a.tw-main):hover {
+  background: #833b16;
+}
+.tw button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.tw label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: var(--ink);
+  min-width: 0;
+  font-weight: 600;
+}
+.tw :is(input, textarea, select) {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  min-height: 2.9rem;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #95aab6;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 400;
+  padding: 0.55rem 0.7rem;
+}
+.tw input[type="checkbox"] {
+  min-height: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  accent-color: var(--action);
+}
+.tw label.tw-ck {
+  flex-direction: row;
+  min-height: 2.8rem;
+  align-items: center;
+}
+.tw :is(input, textarea, select):disabled {
+  background: #edf2f4;
+  color: #42586c;
+}
+.tw .tw-metrics {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tw .tw-metrics > div {
+  background: var(--sky);
+  padding: 1rem;
+  border-radius: 0.65rem;
+}
+.tw .tw-metrics bdi {
+  display: inline-block;
+  font-weight: 900;
+  font-size: 1.4rem;
+}
+.tw .tw-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tw .tw-steps li {
+  padding: 0.35rem 0.65rem;
+  color: #496275;
+  background: var(--sky);
+  border-radius: 0.55rem;
+  font-size: 0.9rem;
+}
+.tw .tw-steps li[aria-current] {
+  background: var(--ink);
+  color: #fff;
+}
+.tw .tw-bar {
+  position: sticky;
+  bottom: 0.6rem;
+  padding: 0.75rem;
+  box-shadow: 0 0.35rem 1.3rem #19354a15;
+  z-index: 3;
+}
+.tw .tw-bar small {
+  flex: 1 1 11rem;
+}
+.tw .tw-scroll {
+  max-height: 26rem;
+  overflow: auto;
+  max-width: 100%;
+}
+.tw .tw-scroll table {
+  table-layout: auto;
+  min-width: 42rem;
+  width: 100%;
+}
+.tw .tw-scroll th {
+  position: sticky;
+  top: 0;
+  background: var(--sky);
+}
+.tw .tw-scroll td {
+  vertical-align: middle;
+  min-width: 4rem;
+  max-width: 16rem;
+}
+.tw details summary {
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 2.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.tw details summary::after {
+  content: "＋";
+  color: var(--action);
+}
+.tw details[open] > summary::after {
+  content: "−";
+}
+.tw :focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+.tw .tw-flash {
+  position: static;
+  top: 1rem;
+  z-index: 4;
+  background: var(--sky);
+  padding: 0.5rem 1rem;
+  border-radius: 0.6rem;
+}
+.tw .tw-flash:empty {
+  display: none;
+}
+.tw [role="alert"] {
+  color: #8c2b12;
+  background: #ffefdf;
+}
+@container (max-width:41rem) {
+  .tw .tw-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tw .tw-bar {
+    position: static;
+  }
+  .tw .tw-bar button,
+  .tw nav a {
+    flex: 1 1 8rem;
+  }
+  .tw .tw-flex > label:not(.tw-ck) {
+    flex-basis: 100%;
+  }
+  .tw .tw-panel {
+    padding: 0.85rem;
+  }
+  .tw .tw-banner > div {
+    width: 100%;
+  }
+}
+.tw .tw-compare {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(23rem, 100%), 1fr));
+}
+.tw .tw-compare .tw-item {
+  border: 1px solid var(--line);
+  padding: 1rem;
+  border-radius: 0.7rem;
+  background: #f6f9fa;
+  grid-template-rows: auto;
+  align-items: start;
+  align-content: start;
+}
+.tw .tw-compare .tw-item > .tw-row strong {
+  color: var(--action);
+  font-size: 1.2rem;
+}
+.tw .tw-compare .tw-item .tw-flex > :is(button, a) {
+  flex: auto;
+  padding-inline: 0.55rem;
+  font-size: 0.94rem;
+}
+.tw .tw-compare .tw-item [role="status"] {
+  margin-top: 0.65rem;
+}
+.tw .tw-compare .tw-item p {
+  min-height: 3.2em;
+}
+.tw .tw-compare .tw-item summary {
+  border-block: 1px solid var(--line);
+}

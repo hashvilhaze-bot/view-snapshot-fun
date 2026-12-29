@@ -1,6 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { tripAdmin } from "@/lib/trip-api";
+import { phases, tripError, type Summary } from "@/lib/trips";
+import { useAuth } from "@/hooks/use-auth";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ManualLead } from "@/components/admin/manual-lead";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   dateLabel,
@@ -53,6 +56,13 @@ const fieldNames: Record<string, string> = {
 function Leads() {
   const client = useQueryClient();
   const admin = usePermissions().role === "admin";
+  const { user } = useAuth();
+  const trips = useQuery({
+    queryKey: ["operations", user?.id, "trips", "index"],
+    queryFn: () => tripAdmin<Summary[]>("index"),
+    enabled: admin,
+    retry: false,
+  });
   const library = Route.useRouteContext().cms.library;
   const { days, by, value, won, due: initialDue } = Route.useSearch();
   const report = days && by && value !== undefined ? { days, by, value } : undefined;
@@ -218,7 +228,14 @@ function Leads() {
           />
           מעקב להיום ולתאריכים שעברו
         </label>
-        <button onClick={() => query.refetch()}>רענון</button>
+        <button
+          onClick={() => {
+            void query.refetch();
+            if (admin) void trips.refetch();
+          }}
+        >
+          רענון
+        </button>
         {admin && (
           <button
             disabled={exporting || !query.data?.rows.length}
@@ -256,6 +273,7 @@ function Leads() {
           {query.data.rows.slice(0, 30).map((l) => (
             <LeadEditor
               key={l.id + ":" + l.version + ":" + l.delivery}
+              linked={trips.data?.find((t) => t.lead === l.id)}
               row={l}
               staff={query.data!.staff}
               reload={async () => {
@@ -270,10 +288,12 @@ function Leads() {
   );
 }
 function LeadEditor({
+  linked,
   row,
   staff,
   reload,
 }: {
+  linked: Summary | undefined;
   row: Lead;
   staff: string[];
   reload: () => Promise<void>;
@@ -283,6 +303,10 @@ function LeadEditor({
     [date, setDate] = useState(row.follow_up ?? ""),
     [note, setNote] = useState("");
   const save = useSave();
+  const go = useNavigate();
+  const [starting, start] = useState(false),
+    [issue, warn] = useState("");
+  const client = useQueryClient();
   const canArchive = usePermissions().role === "admin";
   const library = Route.useRouteContext().cms.library;
   return (
@@ -293,11 +317,46 @@ function LeadEditor({
           {submittedFormName(row.form, row.attribution?.form_page, row.payload["source"])} ·{" "}
           {dateLabel(row.created_at)}
         </span>
-        <span className="ops-status">{statuses[row.status]}</span>
+        <span className="ops-status">{linked ? phases[linked.phase] : statuses[row.status]}</span>
         {row.follow_up && <span>מעקב {dateLabel(row.follow_up)}</span>}
       </summary>
       <div className="ops-detail">
         <a href={"tel:" + row.payload["phone"]}>{row.payload["phone"]}</a>
+        {!row.archived_at && canArchive && (
+          <div className="ops-controls">
+            {linked ? (
+              <Link className="p-link" to="/admin/trips" search={{ id: linked.id }}>
+                לעסקה #{linked.id} · {phases[linked.phase]}
+              </Link>
+            ) : (
+              !["won", "irrelevant"].includes(row.status) && (
+                <button
+                  type="button"
+                  disabled={starting}
+                  onClick={async () => {
+                    start(true);
+                    warn("");
+                    try {
+                      const id = await tripAdmin<number>("create", { lead: row.id });
+                      await client.invalidateQueries({
+                        predicate: (q) =>
+                          q.queryKey[0] === "operations" && q.queryKey.includes("trips"),
+                      });
+                      await go({ to: "/admin/trips", search: { id } });
+                    } catch (e) {
+                      warn(tripError(e));
+                    } finally {
+                      start(false);
+                    }
+                  }}
+                >
+                  פתיחת עסקה
+                </button>
+              )
+            )}
+            {issue && <span role="alert">{issue}</span>}
+          </div>
+        )}
         <dl className="ops-dl">
           {row.form !== "manual" && (
             <>
@@ -354,7 +413,11 @@ function LeadEditor({
             <div className="ops-controls">
               <label>
                 סטטוס הפנייה
-                <select value={status} onChange={(e) => setStatus(e.target.value as Status)}>
+                <select
+                  disabled={!!linked}
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as Status)}
+                >
                   {Object.entries(statuses).map(([v, l]) => (
                     <option key={v} value={v}>
                       {l}

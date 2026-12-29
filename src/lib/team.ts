@@ -65,6 +65,8 @@ export function canOpen(path: string, access: Permissions) {
       return access.role !== "content_editor" || access.types.length > 0;
     case "/admin/treks":
       return access.role !== "content_editor" || access.types.includes("trek");
+    case "/admin/trips":
+      return access.role === "admin" && access.crm;
     case "/admin/leads":
     case "/admin/reports":
       return access.crm;

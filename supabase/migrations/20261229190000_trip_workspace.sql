@@ -133,15 +133,21 @@ begin
  then raise exception 'Missing mail setup' using errcode='P0002'; end if;
  if ln.supplier is null then
    subject:=case when stage='won' then 'אישור ההזמנה שלכם' else 'הצעת הטיול שלכם' end||' | השביל הזה';
-   intro:='הקישור האישי שלכם לצפייה בפרטי הטיול';
+   intro:=case when stage='won' then 'אישור ההזמנה שלכם מוכן. בקישור האישי תוכלו לעיין בפרטי הטיול ולשמור עותק.'
+     else 'הצעת הטיול שלכם מוכנה. בקישור האישי תוכלו לעבור על המסלול, הלינה והמחיר, לאשר את ההצעה או לבקש שינוי.' end
+     ||E'\n\nלשאלות אפשר להשיב ישירות למייל הזה. שמרו את הקישור לשימושכם בלבד.';
  else
    subject:=case stage when 'won' then 'Booking confirmation' when 'booking' then 'Booking request' else 'Trip request' end||' | Hashvil Haze';
-   intro:='Open your private trip link to review the details.';
+   intro:=case stage when 'won' then 'Your booking confirmation is ready. Open the private link to review the details and save a copy.'
+     when 'booking' then 'Please review the final trip details and confirm the booking or request changes using your private link.'
+     else 'Please review the itinerary and quantities, check the unit rates and submit your quote using your private link.' end
+     ||E'\n\nPlease keep this link private. You can reply to this email with any questions.';
  end if;
  select net.http_post(url:='https://api.resend.com/emails',
    headers:=jsonb_build_object('Content-Type','application/json','Authorization','Bearer '||key_value,
       'Idempotency-Key','trip/'||ln.id||'/'||stage||'/'||floor(extract(epoch from now())/300)),
-   body:=jsonb_build_object('from','השביל הזה <'||sender_address||'>','to',jsonb_build_array(ln.recipient),
+   body:=jsonb_build_object('from',case when ln.supplier is null then 'השביל הזה' else 'Hashvil Haze' end||' <'||sender_address||'>',
+     'to',jsonb_build_array(ln.recipient),'reply_to','hashvilhaze@gmail.com',
      'subject',subject||' #'||ln.trip,'text',intro||E'\n\nhttps://hashvilhaze.co.il/trip-file#'||ln.secret),
    timeout_milliseconds:=10000) into rid;
  return rid;

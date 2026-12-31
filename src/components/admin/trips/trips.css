@@ -249,10 +249,123 @@
   min-width: 42rem;
   width: 100%;
 }
-.tw .tw-scroll th {
+.tw .tw-scroll thead th {
   position: sticky;
   top: 0;
   background: var(--sky);
+  z-index: 1;
+}
+.tw .tw-supplier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.tw .tw-review {
+  background: #fff7ec;
+  border-inline-start: 0.24rem solid var(--action);
+  border-radius: 0.65rem;
+  padding: 0.7rem 1rem;
+}
+.tw .tw-review ul {
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+.tw .tw-table {
+  max-height: 37rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--line);
+}
+.tw .tw-scroll tr > :is(td, th) {
+  padding: 0.75rem 0.6rem;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+}
+.tw .tw-table table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.tw .tw-table tr > :first-child {
+  width: 33%;
+  min-width: 14rem;
+  max-width: 24rem;
+}
+.tw .tw-table tr > :not(:first-child) {
+  text-align: center;
+  vertical-align: middle;
+  min-width: 5rem;
+}
+.tw .tw-table tbody tr:nth-child(even) {
+  background: #f5f9fa;
+}
+.tw .tw-table tbody tr:hover,
+.tw .tw-table tbody tr:focus-within {
+  background: #fff8f0;
+}
+.tw .tw-table small {
+  font-weight: 400;
+}
+.tw .tw-table td bdi {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tw .tw-table details {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+}
+.tw .tw-table summary {
+  padding: 0;
+}
+.tw .tw-note {
+  unicode-bidi: plaintext;
+  white-space: pre-line;
+}
+.tw .tw-mobile-label {
+  display: none;
+}
+@container (max-width: 44rem) {
+  .tw .tw-scroll.tw-table {
+    max-height: none;
+    overflow: visible;
+    border: none;
+  }
+  .tw .tw-table table,
+  .tw .tw-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .tw .tw-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tw .tw-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+    margin-bottom: 0.9rem;
+  }
+  .tw .tw-table tbody tr > th {
+    grid-column: 1 / -1;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+  }
+  .tw .tw-table tbody tr > td {
+    min-width: 0;
+    border-bottom: none;
+    padding: 0.45rem 0.2rem;
+  }
+  .tw .tw-mobile-label {
+    display: block;
+    color: #466074;
+    font-size: 0.9rem;
+  }
 }
 .tw .tw-scroll td {
   vertical-align: middle;

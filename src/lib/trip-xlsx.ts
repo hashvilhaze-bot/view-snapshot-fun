@@ -9,10 +9,10 @@ import {
   type Product,
   type Rate,
   type Unit,
-} from "./trips";
+} from "./trips.ts";
+import { splitSupplierRates, type Sheet } from "./trip-template.ts";
 // Deliberately restricted to tabular rates. Do not execute formulas, follow external
 // references, or infer a group size from merged notes in the supplier's workbook.
-type Sheet = string[][];
 function parseXML(bytes: Uint8Array) {
   const xml = strFromU8(bytes);
   if (/<!DOCTYPE/i.test(xml)) throw Error("סוג הקובץ אינו נתמך.");
@@ -51,6 +51,8 @@ export type ImportRow = {
   old: Rate | undefined;
   reason: string;
   chosen: boolean;
+  manual: boolean;
+  candidate: Rate;
 };
 const norm = (s: string) =>
   s
@@ -77,24 +79,55 @@ export async function readRates(file: File, cat: Catalog, supplier: string) {
     : [];
   const sheet = zip["xl/worksheets/sheet1.xml"];
   if (!sheet) throw Error("גיליון המחירים חסר.");
-  const rows = readSheet(sheet, strings);
+  const extras = zip["xl/worksheets/sheet2.xml"];
+  return reviewSheets(
+    readSheet(sheet, strings),
+    extras ? readSheet(extras, strings) : [],
+    cat,
+    supplier,
+    file.name,
+  );
+}
+export function reviewSheets(
+  first: Sheet,
+  second: Sheet,
+  cat: Catalog,
+  supplier: string,
+  filename: string,
+) {
+  const split = splitSupplierRates(first, second) ?? splitSupplierRates(second, first);
+  const rows = split?.table ?? first;
   const header = rows.findIndex((x) => x[0] === "Category" && x[1]?.startsWith("Product"));
   if (header === -1) throw Error("הכותרות אינן תואמות לתבנית המחירון.");
   const keys = rows[header]!;
+  if (
+    (!split && keys.some((s) => /^website\b/i.test(s))) ||
+    keys.filter((s) => s === "Any pax").length > 1
+  )
+    throw Error("בדקו את עמודות מחיר הספק לפני הייבוא.");
   const codeCol = keys.indexOf("Code"),
     unitCol = keys.indexOf("Unit"),
     general = keys.indexOf("Any pax");
   const columns = keys.flatMap((name, i) =>
     /^\d+ pax$/i.test(name) && Number.parseInt(name) > 0 && Number.parseInt(name) < 1000 ? [i] : [],
   );
-  if (!columns.length) throw Error("חסרות עמודות של מספר מטיילים.");
+  if (!columns.length || new Set(columns.map((i) => parseInt(keys[i]!))).size !== columns.length)
+    throw Error("עמודות מספר המטיילים חסרות או כפולות.");
   const result: ImportRow[] = [],
     seen = new Map<string, ImportRow>();
   const labels = new Map(cat.products.map((p) => [norm(p.label), p]));
   for (const x of rows.slice(header + 1)) {
-    const label = x[1],
-      category = x[0] as Product["category"];
+    const meta = split?.meta.get(x);
+    let label = x[1];
+    const category = x[0] as Product["category"];
     if (!label) continue;
+    // A website package length must never overwrite a confirmed itinerary.
+    if (
+      split &&
+      category === "Trek" &&
+      (labels.get(norm(label))?.days || labels.has(norm(label + " (trek only)")))
+    )
+      label += " (trek only)";
     const code = x[codeCol] || "",
       existing = code ? cat.products.find((p) => p.code === code) : labels.get(norm(label));
     const product = existing ?? {
@@ -132,13 +165,16 @@ export async function readRates(file: File, cat: Catalog, supplier: string) {
         pax,
         cost,
         state,
-        source: file.name,
+        source: filename,
+        ...(meta?.note ? { note: meta.note } : {}),
         date: new Date().toISOString().slice(0, 10),
       };
       const old = cat.rates[rateIndex(cat.rates, rate)];
-      const same = old?.state === state && old.cost === cost;
+      const same =
+        old?.state === state && old.cost === cost && (!meta || (old.note ?? "") === meta.note);
       const key = JSON.stringify([product.code, unit, pax]);
-      const rising = pax > 0 && previous != null && cost != null && cost > previous;
+      const rising =
+        unit === "person" && pax > 0 && previous != null && cost != null && cost > previous;
       if (cost != null) previous = cost;
       const conflict = seen.get(key);
       if (conflict) {
@@ -154,16 +190,20 @@ export async function readRates(file: File, cat: Catalog, supplier: string) {
             ? issue + " · " + raw
             : same
               ? "ללא שינוי"
-              : rising
-                ? "מחיר גבוה מההרכב הקודם"
-                : !existing
-                  ? "מוצר חדש, דרוש אישור"
-                  : old
-                    ? "מחיר השתנה"
-                    : "תעריף חדש";
+              : meta?.fromNote
+                ? "מחיר מההערות. סמנו רק אם התעריף היומי תקף לכל הרכב"
+                : rising
+                  ? "מחיר גבוה מההרכב הקודם"
+                  : !existing
+                    ? "מוצר חדש, דרוש אישור"
+                    : old
+                      ? "מחיר השתנה"
+                      : "תעריף חדש";
       const entry = {
         key: String(result.length),
         product,
+        candidate: rate,
+        manual: !!meta?.fromNote || rising,
         rate: issue || invalid || same || conflict ? null : rate,
         old,
         reason,
@@ -173,10 +213,9 @@ export async function readRates(file: File, cat: Catalog, supplier: string) {
       result.push(entry);
     }
   }
-  const extras = zip["xl/worksheets/sheet2.xml"];
-  return { rows: result, details: extras ? readSheet(extras, strings) : [] };
+  return { rows: result, details: split ? [] : second, missing: split?.missing ?? null };
 }
-export function mergeRates(cat: Catalog, list: ImportRow[]) {
+export function mergeRates(cat: Catalog, list: ImportRow[], missing: string[] | null = null) {
   const products = [...cat.products];
   let rates = cat.rates;
   for (const { chosen, product, rate } of list) {
@@ -184,7 +223,22 @@ export function mergeRates(cat: Catalog, list: ImportRow[]) {
     if (!products.some((p) => p.code === product.code)) products.push(product);
     rates = upsertRate(rates, rate);
   }
-  return { ...cat, products, rates };
+  const first = list.find((r) => r.chosen && r.rate)?.rate;
+  if (!first || !missing) return { ...cat, products, rates };
+  const skipped = list
+    .filter((r) => !r.chosen && r.reason !== "ללא שינוי")
+    .map((r) =>
+      [r.product.label, r.candidate.pax ? r.candidate.pax + " pax" : r.candidate.note, r.reason]
+        .filter(Boolean)
+        .join(" · "),
+    );
+  const lastImport = { file: first.source, date: first.date, missing, skipped };
+  return {
+    ...cat,
+    products,
+    rates,
+    suppliers: cat.suppliers.map((s) => (s.id === first.supplier ? { ...s, lastImport } : s)),
+  };
 }
 export function exportBook(cat: Catalog, supplier: string) {
   const rates = cat.rates.filter((r) => r.supplier === supplier);

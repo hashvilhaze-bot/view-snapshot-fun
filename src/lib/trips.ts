@@ -27,7 +27,12 @@ export const phases = {
   won: "הזמנה מאושרת",
   closed: "ללא עסקה",
 };
-export type Supplier = { id: string; name: string; email: string };
+export type Supplier = {
+  id: string;
+  name: string;
+  email: string;
+  lastImport?: { file: string; date: string; missing: string[]; skipped: string[] };
+};
 export type Product = {
   code: string;
   label: string;
@@ -42,6 +47,7 @@ export type Rate = {
   pax: number;
   cost: number | null;
   source: string;
+  note?: string;
   date: string;
   state: "fixed" | "request" | "na";
 };

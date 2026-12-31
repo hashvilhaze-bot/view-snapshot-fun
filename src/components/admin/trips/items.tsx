@@ -4,6 +4,7 @@ import {
   categories,
   cents,
   rateIndex,
+  rateFor,
   reprice,
   units,
   upsertRate,
@@ -320,6 +321,9 @@ export function Items({
               <button onClick={() => void store(item, i)}>שמירה במחירון</button>
             )}
           </div>
+          {!chosen && item.source !== "הזנה ידנית" && rateFor(cat, item, d.pax)?.note && (
+            <small className="tw-review tw-note">{rateFor(cat, item, d.pax)?.note}</small>
+          )}
         </article>
       ))}
     </section>

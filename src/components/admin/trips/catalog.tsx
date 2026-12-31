@@ -19,9 +19,8 @@ export function PriceBook({ cat, save }: Panel) {
   const [margin, setMargin] = useState(String(cat.margin ?? ""));
   const supplier = cat.suppliers.find((s) => s.id === current);
   const [search, find] = useState("");
-  const products = cat.products.filter((p) =>
-    p.label.toLowerCase().includes(search.trim().toLowerCase()),
-  );
+  const rates = cat.rates.filter((r) => r.supplier === current);
+  const products = cat.products.filter((p) => rates.some((r) => r.product === p.code));
   return (
     <>
       <div className="tw-panel">
@@ -54,7 +53,13 @@ export function PriceBook({ cat, save }: Panel) {
         <div className="tw-flex">
           <label>
             בחירת ספק
-            <select value={current} onChange={(e) => select(e.target.value)}>
+            <select
+              value={current}
+              onChange={(e) => {
+                select(e.target.value);
+                find("");
+              }}
+            >
               <option value="">הוספת ספק</option>
               {cat.suppliers.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -63,7 +68,14 @@ export function PriceBook({ cat, save }: Panel) {
               ))}
             </select>
           </label>
-          <button onClick={() => select("")}>הוספת ספק</button>
+          <button
+            onClick={() => {
+              select("");
+              find("");
+            }}
+          >
+            הוספת ספק
+          </button>
         </div>
         <form
           className="tw-flex"
@@ -72,6 +84,7 @@ export function PriceBook({ cat, save }: Panel) {
             e.preventDefault();
             const f = new FormData(e.currentTarget),
               s = {
+                ...supplier,
                 id: current || crypto.randomUUID(),
                 name: String(f.get("name")).trim(),
                 email: String(f.get("email")).trim(),
@@ -106,11 +119,47 @@ export function PriceBook({ cat, save }: Panel) {
         </form>
       </div>
       {supplier && (
-        <div key={current}>
+        <div key={current} className="tw-supplier">
           <Upload cat={cat} supplier={current} save={save} />
           <div className="tw-panel">
-            <h3>בנק מוצרים · {supplier.name}</h3>
-            <RateForm cat={cat} supplier={current} save={save} />
+            <div className="tw-row">
+              <h3>
+                בנק מוצרים · <bdi>{supplier.name}</bdi>
+              </h3>
+              <strong>
+                {products.length} מוצרים · {rates.length} תעריפים
+              </strong>
+            </div>
+            {supplier.lastImport &&
+              (supplier.lastImport.skipped.length > 0 ||
+                supplier.lastImport.missing.length > 0) && (
+                <details className="tw-review">
+                  <summary>
+                    לבדיקה מהייבוא האחרון · {supplier.lastImport.skipped.length} תעריפים שלא נשמרו,{" "}
+                    {supplier.lastImport.missing.length} מוצרים ללא מחיר בקובץ
+                  </summary>
+                  <small>
+                    <bdi>{supplier.lastImport.file}</bdi> · {supplier.lastImport.date}
+                  </small>
+                  {supplier.lastImport.skipped.map((v, i) => (
+                    <p key={i}>
+                      <bdi>{v}</bdi>
+                    </p>
+                  ))}
+                  {supplier.lastImport.missing.length > 0 && (
+                    <>
+                      <strong>ללא מחיר ספק בקובץ</strong>
+                      <ul>
+                        {supplier.lastImport.missing.map((v, i) => (
+                          <li key={i}>
+                            <bdi>{v}</bdi>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </details>
+              )}
             <label>
               חיפוש מוצר
               <input
@@ -120,33 +169,121 @@ export function PriceBook({ cat, save }: Panel) {
                 placeholder="שם הטרק, המלון או השירות"
               />
             </label>
-            {products.map((p) => {
-              const list = cat.rates.filter((r) => r.supplier === current && r.product === p.code);
-              return (
-                <details key={p.code}>
-                  <summary>
-                    {p.label} · {categories[p.category]} {p.days && " · " + p.days + " ימים"} ·{" "}
-                    {list.length} תעריפים
-                  </summary>
-                  {list.map((r, i) => (
-                    <div className="tw-row" key={i}>
-                      <span>
-                        {r.pax || "כל הרכב"} {r.pax ? "מטיילים" : ""} · {units[r.unit]}
-                      </span>
-                      <bdi>
-                        {r.cost != null ? usd(r.cost) : r.state === "na" ? "לא זמין" : "לפי בקשה"}
-                      </bdi>
-                      <small>
-                        {r.source} · {r.date}
-                      </small>
-                    </div>
-                  ))}
-                </details>
-              );
-            })}
+            <RateMatrix
+              rates={rates}
+              products={products.filter((p) =>
+                (p.label + " " + categories[p.category])
+                  .toLowerCase()
+                  .includes(search.trim().toLowerCase()),
+              )}
+            />
+            <RateForm cat={cat} supplier={current} save={save} />
           </div>
         </div>
       )}
+    </>
+  );
+}
+function RateMatrix({ rates, products }: { rates: Rate[]; products: Product[] }) {
+  const columns = [...new Set(rates.map((r) => r.pax))].sort((a, b) => a - b);
+  const groupLabel = (n: number) => (n ? (n === 1 ? "מטייל אחד" : n + " מטיילים") : "כל הרכב");
+  if (!products.length) return <p>אין תעריפים להצגה. אפשר להעלות מחירון או להוסיף תעריף ידנית.</p>;
+  return (
+    <>
+      <small>
+        המחירים בדולרים ליחידת חיוב. מקף מסמן שחסר מחיר להרכב הזה. פתחו את שם המוצר לצפייה במקור
+        ובהערות.
+      </small>
+      <div
+        className="tw-scroll tw-table"
+        tabIndex={0}
+        role="region"
+        aria-label="מחירי הספק לפי מספר מטיילים"
+      >
+        <table aria-label="תעריפים בדולרים לפי הרכב">
+          <thead>
+            <tr>
+              <th scope="col">מוצר</th>
+              <th scope="col">יחידה</th>
+              {columns.map((n) => (
+                <th key={n} scope="col">
+                  {groupLabel(n)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {products.flatMap((p) => {
+              const list = rates.filter((r) => r.product === p.code);
+              return [...new Set(list.map((r) => r.unit))].map((u) => {
+                const group = list.filter((r) => r.unit === u);
+                const first = group[0]!;
+                const shared = group.every(
+                  (r) =>
+                    r.note === first.note && r.date === first.date && r.source === first.source,
+                );
+                return (
+                  <tr key={p.code + ":" + u}>
+                    <th scope="row">
+                      <details>
+                        <summary>
+                          <span>
+                            <bdi>{p.label}</bdi>
+                            <small>
+                              {categories[p.category]}
+                              {p.days && " · " + p.days + " ימים"}
+                            </small>
+                          </span>
+                        </summary>
+                        {shared ? (
+                          <>
+                            <small>
+                              <bdi>{first.source}</bdi> · {first.date}
+                            </small>
+                            {first.note && <small className="tw-note">{first.note}</small>}
+                          </>
+                        ) : (
+                          group.map((r) => (
+                            <small key={r.pax}>
+                              {groupLabel(r.pax)} · <bdi>{r.source}</bdi> · {r.date}{" "}
+                              <span className="tw-note">{r.note}</span>
+                            </small>
+                          ))
+                        )}
+                      </details>
+                    </th>
+                    <td>
+                      <span className="tw-mobile-label" aria-hidden="true">
+                        יחידת חיוב
+                      </span>
+                      {units[u]}
+                    </td>
+                    {columns.map((n) => {
+                      const r = group.find((r) => r.pax === n);
+                      return (
+                        <td key={n}>
+                          <span className="tw-mobile-label" aria-hidden="true">
+                            {groupLabel(n)}
+                          </span>
+                          {!r ? (
+                            <span aria-label="אין מחיר">—</span>
+                          ) : r.state === "fixed" ? (
+                            <bdi>{usd(r.cost)}</bdi>
+                          ) : r.state === "na" ? (
+                            "לא זמין"
+                          ) : (
+                            "לפי בקשה"
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              });
+            })}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }
@@ -272,6 +409,7 @@ function RateForm({ supplier, cat, save }: Panel & { supplier: string }) {
 }
 function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
   const [rows, set] = useState<ImportRow[]>([]),
+    [missing, setMissing] = useState<string[] | null>(null),
     [notes, setNotes] = useState<string[][]>([]),
     [error, warn] = useState(""),
     [busy, wait] = useState(false),
@@ -295,6 +433,7 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
               e.target.value = "";
               set([]);
               setNotes([]);
+              setMissing(null);
               warn("");
               wait(true);
               fileName(f.name);
@@ -302,6 +441,7 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
                 const r = await (await import("@/lib/trip-xlsx")).readRates(f, cat, supplier);
                 set(r.rows);
                 setNotes(r.details);
+                setMissing(r.missing);
                 if (!r.rows.length) warn("לא נמצאו מחירים בקובץ.");
               } catch (err) {
                 warn(err instanceof Error ? err.message : "לא ניתן לקרוא את הקובץ.");
@@ -321,6 +461,27 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
+      {missing && (
+        <div className="tw-review">
+          <strong>מחירי ספק לטרק בלבד ושירותים נוספים</strong>
+          <p>
+            מחירי החבילות ומספר הימים באתר משמשים לעיון בלבד. מחירים יומיים שנכתבו בהערות דורשים
+            סימון נפרד.
+          </p>
+          {!!missing.length && (
+            <details>
+              <summary>{missing.length} מוצרים ללא מחיר ספק בקובץ</summary>
+              <ul>
+                {missing.map((v, i) => (
+                  <li key={i}>
+                    <bdi>{v}</bdi>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
       {rows.length > 0 && (
         <>
           <h4>
@@ -354,12 +515,12 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
                 set(
                   rows.map((r) => ({
                     ...r,
-                    chosen: !!r.rate && !r.reason.startsWith("מחיר גבוה"),
+                    chosen: !!r.rate && !r.manual,
                   })),
                 )
               }
             >
-              בחירת התעריפים ללא עליות חריגות
+              {missing ? "בחירת מחירי הטבלה ללא חריגות" : "בחירת התעריפים ללא עליות חריגות"}
             </button>
             <button onClick={() => set(rows.map((r) => ({ ...r, chosen: false })))}>
               ניקוי בחירה
@@ -380,7 +541,7 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
                     <td>
                       <input
                         type="checkbox"
-                        aria-label={r.product.label + " " + r.rate?.pax}
+                        aria-label={r.product.label + " " + (r.candidate.pax || "כל הרכב")}
                         checked={r.chosen}
                         disabled={!r.rate}
                         onChange={() =>
@@ -388,18 +549,30 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
                         }
                       />
                     </td>
-                    <td>{r.product.label}</td>
-                    <td>{r.rate?.pax ?? "—"}</td>
-                    <td>{r.rate && units[r.rate.unit]}</td>
+                    <td>
+                      <bdi>{r.product.label}</bdi>
+                    </td>
+                    <td>{r.candidate.pax || "כל הרכב"}</td>
+                    <td>{units[r.candidate.unit] || "—"}</td>
                     <td>{usd(r.old?.cost)}</td>
                     <td>
-                      {r.rate && r.rate.state !== "fixed"
-                        ? r.rate.state === "na"
+                      {r.candidate.state !== "fixed"
+                        ? r.candidate.state === "na"
                           ? "לא זמין"
                           : "לפי בקשה"
-                        : usd(r.rate?.cost)}
+                        : usd(r.candidate.cost)}
                     </td>
-                    <td>{r.reason}</td>
+                    <td>
+                      {r.reason}
+                      {r.candidate.note && (
+                        <details>
+                          <summary>הערות</summary>
+                          <small>
+                            <bdi>{r.candidate.note}</bdi>
+                          </small>
+                        </details>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -419,10 +592,11 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
                 )
               )
                 return;
-              const merged = (await import("@/lib/trip-xlsx")).mergeRates(cat, rows);
+              const merged = (await import("@/lib/trip-xlsx")).mergeRates(cat, rows, missing);
               if (await save(merged)) {
                 set([]);
                 setNotes([]);
+                setMissing(null);
               }
             }}
           >

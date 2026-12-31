@@ -167,7 +167,15 @@
   margin-bottom: 0.75rem;
   font-size: 1.5rem;
 }
+.trip-file .tp-tip {
+  padding: 0.8rem 1rem;
+  margin-block: 1rem;
+  background: #e9f0f3;
+  color: #1b3548;
+  border-radius: 0.7rem;
+}
 .trip-file nav {
+  scroll-margin-block: 5rem;
   display: flex;
   gap: 0.3rem;
   flex-wrap: wrap;
@@ -177,6 +185,20 @@
   flex: 1 1 7rem;
   justify-content: center;
   padding-inline: 0.45rem;
+}
+@media (max-width: 30rem) {
+  .trip-file nav button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0.2rem;
+    line-height: 1.2;
+  }
+  .trip-file .tp-cover div {
+    gap: 0.8rem;
+  }
+}
+.trip-file .tp-reply textarea {
+  margin-block: 0.5rem 0.85rem;
 }
 .trip-file nav [aria-pressed="true"] {
   background: #1b3548;
@@ -244,6 +266,7 @@
   }
   .trip-file button,
   .trip-file nav,
+  .trip-file .tp-tip,
   .trip-file .tp-reply {
     display: none !important;
   }

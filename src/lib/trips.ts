@@ -66,6 +66,8 @@ export type Item = {
   title: string;
   unit: Unit;
   qty: number;
+  rooms?: number;
+  nights?: number;
   source: string;
   cost: number | null;
   sale: number | null;
@@ -204,6 +206,20 @@ export function reprice(item: Item, book: Catalog, pax: number | null): Item {
           ? "לא זמין"
           : "נדרש מחיר מהספק",
   };
+}
+export function resetQuantity(item: Item, unit: Unit): Item {
+  const next = { ...item, unit, qty: 1, sale: null };
+  delete next.rooms;
+  delete next.nights;
+  return next;
+}
+export function changeRoomCount(item: Item, key: "rooms" | "nights", count: number): Item {
+  const next = {
+    rooms: item.rooms ?? 1,
+    nights: item.nights ?? item.qty,
+    [key]: Math.min(1000, Math.max(0, Math.floor(count))),
+  };
+  return { ...item, ...next, qty: next.rooms * next.nights, sale: null };
 }
 export function amount(item: Item, margin: number | null) {
   if (

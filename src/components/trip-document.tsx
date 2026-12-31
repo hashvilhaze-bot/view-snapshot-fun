@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Printer, MapPin, Users, CalendarDays, CheckCircle2 } from "lucide-react";
 import { usd, cents, type Answer, type TripFile } from "@/lib/trips";
 import "./trip-document.css";
@@ -33,6 +33,16 @@ export function TripDocument({
   const reply = book && vendor ? d.response?.booking : d.response;
   const canAnswer = !!onReply && !won && !reply && (!book || vendor);
   const canPrice = vendor && !book && !won && !d.response;
+  const nav = useRef<HTMLElement>(null);
+  function advance() {
+    setTab(tab + 1);
+    requestAnimationFrame(() => {
+      nav.current?.querySelectorAll("button")[tab + 1]?.focus({ preventScroll: true });
+      nav.current?.scrollIntoView({ block: "start" });
+    });
+  }
+  const costs = prices.map(cents);
+  const missing = costs.filter((c) => c === null).length;
   const unitNames = {
     person: "traveller",
     roomNight: "room night",
@@ -46,8 +56,7 @@ export function TripDocument({
     new Date(s).toLocaleDateString(vendor ? "en-GB" : "he-IL", { timeZone: "Asia/Jerusalem" });
   async function send(action: string) {
     if (!canAnswer || sending) return;
-    const costs = prices.map(cents);
-    if (action === "quote" && costs.some((c) => c === null))
+    if (action === "quote" && missing)
       return warn("Enter a valid unit price for every service in USD.");
     if (action === "changes" && !note.trim())
       return warn(t("Please describe the requested changes.", "כתבו מה תרצו לשנות."));
@@ -108,8 +117,11 @@ export function TripDocument({
           {t("Link valid until ", "הקישור בתוקף עד ")} {date(d.expires)}
         </p>
       )}
+      {!vendor && canAnswer && tab < 2 && (
+        <p className="tp-tip">לאישור ההצעה או לבקשת שינויים, עברו ל״מחיר ותנאים״.</p>
+      )}
       {!vendor && (
-        <nav aria-label="חלקי ההצעה">
+        <nav ref={nav} aria-label="חלקי ההצעה">
           {["מסלול הטיול", "מלונות ולינה", "מחיר ותנאים"].map((n, i) => (
             <button key={i} aria-pressed={i === tab} onClick={() => setTab(i)}>
               {n}
@@ -156,6 +168,12 @@ export function TripDocument({
       )}
       <section className={vendor || tab === 2 ? "" : "tp-away"}>
         <h2>{t("Services and rates in USD", "מחיר ותנאים")}</h2>
+        {canPrice && onReply && (
+          <p className="tp-tip">
+            Review the quantities and enter a unit rate for each service. The total updates as you
+            type.
+          </p>
+        )}
         {d.lines.map((l, i) => (
           <div key={i} className="tp-line">
             <span>
@@ -170,10 +188,18 @@ export function TripDocument({
               <label>
                 USD per {unitNames[l.unit]}
                 <input
+                  aria-label={l.name + " · USD per " + unitNames[l.unit]}
                   inputMode="decimal"
+                  placeholder="Unit rate"
+                  aria-invalid={!!prices[i] && costs[i] === null}
                   value={prices[i]}
                   onChange={(e) => setPrices(prices.map((v, j) => (i === j ? e.target.value : v)))}
                 />
+                {l.qty > 1 && costs[i] != null && (
+                  <small>
+                    Subtotal <bdi>{usd(costs[i] * l.qty)}</bdi>
+                  </small>
+                )}
               </label>
             ) : (
               <bdi>{usd(vendor ? (d.response?.costs?.[i] ?? l.cost) : l.amount)}</bdi>
@@ -189,6 +215,25 @@ export function TripDocument({
           </>
         ) : (
           <>
+            {canPrice && onReply && (
+              <div aria-live="polite">
+                {missing ? (
+                  <p>
+                    {missing === 1 ? "1 unit rate needed" : missing + " unit rates needed"} to
+                    calculate the total.
+                  </p>
+                ) : (
+                  <strong className="tp-total">
+                    Total{" "}
+                    <bdi>
+                      {usd(
+                        costs.reduce<number>((sum, c, i) => sum + (c ?? 0) * d.lines[i]!.qty, 0),
+                      )}
+                    </bdi>
+                  </strong>
+                )}
+              </div>
+            )}
             {d.response?.costs && (
               <strong className="tp-total">
                 Total{" "}
@@ -223,6 +268,12 @@ export function TripDocument({
               onChange={(e) => setNote(e.target.value)}
             />
           </label>
+          {!vendor && (
+            <p>
+              כדי לבקש שינוי, כתבו מה תרצו לשנות ולחצו על ״בקשת שינויים״. אפשר להשאיר את תיבת האישור
+              ריקה.
+            </p>
+          )}
           <label className="tp-check">
             <input type="checkbox" checked={signed} onChange={(e) => sign(e.target.checked)} />
             {t(
@@ -247,7 +298,7 @@ export function TripDocument({
         </section>
       )}
       {!vendor && tab < 2 && (
-        <button className="tp-next" onClick={() => setTab(tab + 1)}>
+        <button className="tp-next" onClick={advance}>
           {tab === 0 ? "להמשך למלונות ולינה" : "למחיר ולתנאים"}
         </button>
       )}

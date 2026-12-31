@@ -39,12 +39,7 @@
   vertical-align: middle;
   margin-inline-end: 0.35em;
 }
-.tw .tw-panel + .tw-panel {
-  margin-top: 1rem;
-}
-.tw fieldset > .tw-panel + .tw-panel {
-  margin-top: 0;
-}
+
 .tw .tw-row,
 .tw .tw-flex,
 .tw .tw-banner,
@@ -210,25 +205,6 @@
   font-weight: 900;
   font-size: 1.4rem;
 }
-.tw .tw-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.tw .tw-steps li {
-  padding: 0.35rem 0.65rem;
-  color: #496275;
-  background: var(--sky);
-  border-radius: 0.55rem;
-  font-size: 0.9rem;
-}
-.tw .tw-steps li[aria-current] {
-  background: var(--ink);
-  color: #fff;
-}
 .tw .tw-bar {
   position: sticky;
   bottom: 0.6rem;
@@ -331,17 +307,59 @@
     overflow: visible;
     border: none;
   }
-  .tw .tw-table table,
-  .tw .tw-table tbody {
+  .tw :is(.tw-table, .tw-import) table,
+  .tw :is(.tw-table, .tw-import) tbody {
     display: block;
     min-width: 0;
   }
-  .tw .tw-table thead {
+  .tw :is(.tw-table, .tw-import) thead {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+  .tw .tw-import {
+    max-height: min(55dvh, 35rem);
+    padding: 0.25rem;
+  }
+  .tw .tw-import tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    margin-bottom: 0.65rem;
+  }
+  .tw .tw-import tbody tr:has(:checked) {
+    border-color: var(--ink);
+    background: #f4faf8;
+  }
+  .tw .tw-import tbody tr:focus-within {
+    outline: 2px solid var(--ink);
+  }
+  .tw .tw-import tbody tr > td {
+    min-width: 0;
+    max-width: none;
+    padding: 0.6rem;
+    overflow-wrap: anywhere;
+  }
+  .tw .tw-import tbody tr > td:first-child {
+    grid-area: 1/1/2/2;
+    display: grid;
+    place-content: center;
+    width: 2.75rem;
+    z-index: 1;
+  }
+  .tw .tw-import tbody tr > td:nth-child(2) {
+    grid-area: 1/1/2/3;
+    padding-inline-start: 2.85rem;
+    background: var(--sky);
+    font-weight: 700;
+  }
+  .tw .tw-import tbody tr > td:last-child {
+    grid-column: 1/-1;
+    border: 0;
   }
   .tw .tw-table tbody tr {
     display: grid;
@@ -459,4 +477,410 @@
 }
 .tw .tw-compare .tw-item summary {
   border-block: 1px solid var(--line);
+}
+
+/* Business workspace. Use the available admin column as the breakpoint. */
+.tw [hidden] {
+  display: none !important;
+}
+.tw .tw-nav,
+.tw .tw-tools,
+.tw .tw-next,
+.tw .tw-filters,
+.tw .tw-facts span,
+.tw .tw-action,
+.tw .tw-phase,
+.tw .tw-summary > button {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.tw .tw-nav,
+.tw .tw-tools,
+.tw .tw-filters {
+  flex-wrap: wrap;
+}
+.tw .tw-tools {
+  justify-content: space-between;
+}
+.tw .tw-nav a {
+  border-color: transparent;
+  background: transparent;
+  color: #415f72;
+  padding-inline: 0.8rem;
+}
+.tw .tw-banner {
+  scroll-margin-block: 5rem;
+}
+.tw .tw-nav a.is-active {
+  background: var(--sky);
+  color: var(--ink);
+}
+.tw .tw-nav .tw-main {
+  margin-inline-start: auto;
+}
+.tw .tw-banner {
+  padding: clamp(1.1rem, 1.75vw, 1.65rem);
+  background-position: center 38%;
+}
+.tw .tw-banner h3 {
+  font-size: clamp(1.5rem, 2.2vw, 2.3rem);
+}
+.tw .tw-banner button {
+  font-size: 0.92rem;
+  background: #102b4090;
+  color: white;
+  border-color: #fff9;
+}
+.tw .tw-banner button:hover {
+  background: white;
+  color: var(--ink);
+}
+.tw .tw-filters {
+  gap: 0.25rem;
+}
+.tw .tw-filters button {
+  font-size: 0.93rem;
+  padding: 0.45rem 0.65rem;
+  background: transparent;
+  border-color: transparent;
+}
+.tw .tw-filters button span {
+  font-size: 0.88em;
+  min-width: 1.45rem;
+  background: #deeaee;
+  padding: 0.14rem 0.25rem;
+  border-radius: 1rem;
+  color: var(--ink);
+}
+.tw .tw-filters button[aria-pressed="true"],
+.tw .tw-book-head button[aria-expanded="true"] {
+  color: white;
+  background: var(--ink);
+}
+.tw .tw-filters button:hover {
+  border-color: #a0b5c3;
+}
+.tw label.tw-search {
+  position: relative;
+  justify-content: center;
+  flex: 1 1 14rem;
+  max-width: 23rem;
+}
+.tw .tw-search input {
+  padding-inline-start: 2.4rem;
+}
+.tw .tw-search svg {
+  position: absolute;
+  inset-inline-start: 0.8rem;
+  pointer-events: none;
+  color: #567185;
+}
+.tw .tw-filters-row label.tw-search {
+  max-width: none;
+  flex: 2 1 14rem;
+}
+.tw .tw-list:not(:empty) {
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: #fff;
+  overflow: clip;
+}
+.tw .tw-list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.1rem 1.25rem;
+  text-decoration: none;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.tw .tw-list-row + .tw-list-row {
+  border-top: 1px solid var(--line);
+}
+.tw .tw-list-row:focus-visible {
+  outline-offset: -3px;
+}
+.tw .tw-list-row:hover {
+  background: #fff9f5;
+}
+.tw .tw-list-row strong {
+  font-size: 1.13rem;
+}
+.tw .tw-facts {
+  color: #375467;
+  font-size: 0.94rem;
+}
+.tw .tw-action {
+  justify-content: space-between;
+  color: var(--action);
+  font-weight: 700;
+  min-inline-size: 9.25rem;
+}
+.tw .tw-phase {
+  background: var(--sky);
+  color: var(--ink);
+  justify-self: start;
+  font-size: 0.9rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-weight: 600;
+}
+.tw .is-won {
+  background: #e3f2ea;
+  color: #125541;
+}
+.tw .is-draft,
+.tw .is-chosen,
+.tw .is-ready {
+  background: #fff0df;
+  color: #874019;
+}
+.tw .tw-switch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  scroll-margin-top: 5rem;
+}
+.tw .tw-switch button {
+  background: transparent;
+  border-color: var(--line);
+  font-size: 1rem;
+  min-height: 3.25rem;
+  padding-inline: 0.4rem;
+}
+.tw .tw-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.tw .tw-good {
+  color: #187057;
+}
+.tw .tw-warn {
+  color: var(--action);
+}
+.tw .tw-switch button[aria-pressed="true"] .tw-warn {
+  color: #ffc892;
+}
+.tw .tw-switch button[aria-pressed="true"] .tw-good {
+  color: #8ce5c0;
+}
+.tw :is(svg, .tw-action svg) {
+  flex-shrink: 0;
+}
+.tw .tw-next,
+.tw .tw-rates {
+  background: #e7f0f2;
+  padding: 1rem 1.15rem;
+  border-radius: 0.7rem;
+  line-height: 1.6;
+}
+.tw .tw-rates,
+.tw .tw-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+.tw .tw-rates .tw-row {
+  border-top: 1px solid #b6cbd1;
+  padding-top: 0.75rem;
+}
+.tw .tw-rates small {
+  font-size: 0.9em;
+}
+.tw .tw-summary > button {
+  justify-content: space-between;
+  text-align: start;
+  font-weight: 400;
+}
+.tw .tw-panel .tw-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+}
+.tw .tw-panel > .tw-people {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tw .tw-panel .tw-grid + * {
+  margin-top: 0;
+}
+.tw .tw-panel :is(h3, h4) + small {
+  margin-top: -0.45rem;
+}
+.tw .tw-fold {
+  padding: 0.1rem 0.85rem;
+  border: 1px solid var(--line);
+  background: #f5f9fa;
+  border-radius: 0.7rem;
+}
+.tw .tw-fold[open] {
+  padding-block-end: 1rem;
+}
+.tw details.tw-panel:not([open]) {
+  display: block;
+  padding-block: 0.4rem;
+}
+.tw .tw-bar {
+  background: white;
+  bottom: 0.7rem;
+}
+.tw :is(input, select, textarea, button, .tw-link, summary) {
+  scroll-margin-block: 6rem;
+}
+.tw .tw-bar button {
+  scroll-margin: 0;
+}
+.tw .tw-secondary button {
+  font-size: 0.94rem;
+  background: none;
+  border-color: transparent;
+}
+.tw .tw-secondary button:last-child {
+  color: #8f3b15;
+}
+.tw .tw-item .tw-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+}
+.tw .tw-import td details summary {
+  font-size: 0.88rem;
+  color: var(--action);
+}
+.tw .tw-import tr:has(input:checked) {
+  background: #f0f8f4;
+}
+.tw .tw-table tbody tr > th {
+  width: 33%;
+  min-width: 14rem;
+  max-width: 24rem;
+}
+.tw .tw-import td input[type="checkbox"] {
+  margin: auto;
+}
+.tw .tw-book-head button {
+  padding-inline: 0.7rem;
+}
+.tw .tw-book-head .tw-flex label {
+  flex-basis: 11rem;
+}
+@container (max-width:48rem) {
+  .tw .tw-list-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.65rem;
+  }
+  .tw .tw-list-row .tw-facts {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .tw .tw-list-row .tw-action {
+    justify-self: end;
+    min-inline-size: unset;
+  }
+  .tw .tw-phase {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .tw .tw-list-row .tw-action {
+    grid-column: 1/-1;
+  }
+  .tw .tw-panel > .tw-people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tw .tw-switch {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tw label.tw-search {
+    max-width: none;
+  }
+  .tw .tw-table tbody tr > th {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+  .tw .tw-nav a,
+  .tw .tw-nav .tw-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+  .tw .tw-tools .tw-filters button {
+    font-size: 0.9rem;
+    padding-inline: 0.4rem;
+  }
+}
+@container (max-width:35rem) {
+  .tw .tw-panel > .tw-people {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tw .tw-switch button {
+    font-size: 0.94rem;
+    padding: 0.55rem 0.2rem;
+    gap: 0.35rem;
+  }
+  .tw .tw-switch svg:first-child {
+    display: none;
+  }
+  .tw .tw-banner > div:last-child:not(:first-child) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+  .tw .tw-banner button {
+    margin: 0;
+  }
+  .tw .tw-list-row {
+    padding: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tw .tw-phase {
+    grid-row: auto;
+    grid-column: 1;
+    justify-self: start;
+  }
+  .tw .tw-list-row .tw-action {
+    justify-self: start;
+  }
+  .tw .tw-book-head button,
+  .tw .tw-bar button {
+    flex: 1 1 auto;
+  }
+  .tw .tw-bar {
+    position: static;
+    gap: 0.45rem;
+  }
+  .tw .tw-bar small {
+    flex-basis: 100%;
+  }
+  .tw .tw-bar button {
+    font-size: 0.94rem;
+    padding-inline: 0.55rem;
+  }
+  .tw .tw-switch,
+  .tw .tw-grid,
+  .tw .tw-tools {
+    gap: 0.5rem;
+  }
+  .tw .tw-book-head .tw-flex label {
+    flex-basis: 100%;
+  }
+  .tw .tw-grid input,
+  .tw .tw-grid select {
+    width: 100%;
+  }
+  .tw .tw-nav a {
+    font-size: 0.92rem;
+  }
+  .tw .tw-rates .tw-row button {
+    width: 100%;
+  }
+  .tw .tw-item .tw-flex > :is(a, button) {
+    flex: 1 1 auto;
+  }
+  .tw .tw-metrics bdi {
+    font-size: 1.15rem;
+  }
 }

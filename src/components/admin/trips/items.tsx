@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {
   amount,
+  resetQuantity,
+  changeRoomCount,
   categories,
   cents,
   rateIndex,
@@ -30,6 +32,7 @@ export function Items({
   patch: (delta: Partial<Draft>) => void;
   chosen: boolean;
 }) {
+  const [manual, setManual] = useState(false);
   const [supplier, pick] = useState(""),
     [category, choose] = useState("Trek"),
     [product, select] = useState(""),
@@ -48,7 +51,20 @@ export function Items({
     </option>
   ));
   const selected = products.find((p) => p.code === product);
-  function add() {
+  const prices = selected
+    ? cat.suppliers.flatMap((s) => {
+        if (supplier && supplier !== s.id) return [];
+        const list = cat.rates.filter((rate) => rate.product === product && rate.supplier === s.id);
+        return [...new Set(list.map((r) => r.unit))].map((u) => ({
+          s,
+          u,
+          r:
+            list.find((r) => r.unit === u && r.pax === d.pax) ??
+            list.find((r) => r.unit === u && r.pax === 0),
+        }));
+      })
+    : [];
+  function add(vendor = supplier, billing?: Unit) {
     if (!selected && !custom.trim()) return;
     if (
       selected &&
@@ -56,14 +72,16 @@ export function Items({
       !confirm("המוצר כבר במסלול. להוסיף אותו שוב?")
     )
       return;
-    const usedUnit = selected
-      ? (cat.rates.find((x) => x.product === product && (!supplier || x.supplier === supplier))
-          ?.unit ?? unit)
-      : unit;
+    const usedUnit =
+      billing ??
+      (selected
+        ? (cat.rates.find((x) => x.product === product && (!vendor || x.supplier === vendor))
+            ?.unit ?? unit)
+        : unit);
     const item: Item = {
       product: selected?.code || "",
       category: selected?.category ?? (category as Product["category"]),
-      supplier,
+      supplier: vendor,
       label: selected?.label || custom.trim(),
       title: "",
       qty: 1,
@@ -75,6 +93,7 @@ export function Items({
     patch({ items: [...d.items, reprice(item, cat, d.pax)] });
     select("");
     text("");
+    setManual(false);
   }
   async function store(row: Item, index: number) {
     if (!row.supplier || row.cost == null || !d.pax) return;
@@ -129,7 +148,27 @@ export function Items({
   }
   return (
     <section className="tw-panel">
-      <h3>{chosen ? "מחירי מכירה למטיילים" : "שירותים ועלויות"}</h3>
+      <div className="tw-row">
+        <h3>{chosen ? "מחירי מכירה למטיילים" : "שירותים ועלויות"}</h3>
+        {!chosen && (
+          <button
+            aria-pressed={manual}
+            onClick={() => {
+              setManual(!manual);
+              select("");
+              text("");
+            }}
+          >
+            {manual ? "חזרה לבנק המוצרים" : "הזנת שירות ידנית"}
+          </button>
+        )}
+      </div>
+      {chosen && (
+        <small>
+          לכל שירות מוצג מחיר לפי יעד הרווחיות. אפשר להקליד מחיר אחר לכל הסעיף או למחוק את המספר כדי
+          לחזור לחישוב האוטומטי.
+        </small>
+      )}
       {!chosen && (
         <>
           <div className="tw-grid">
@@ -162,18 +201,20 @@ export function Items({
                 ))}
               </select>
             </label>
-            <label>
-              מוצר
-              <select value={selected?.code ?? ""} onChange={(e) => select(e.target.value)}>
-                <option value="">הזנת שירות חדש</option>
-                {products.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.label} {p.days && " · " + p.days + " ימים"}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {!selected && (
+            {!manual && (
+              <label>
+                מוצר
+                <select value={selected?.code ?? ""} onChange={(e) => select(e.target.value)}>
+                  <option value="">{products.length ? "בחירת מוצר" : "אין מוצר מתאים"}</option>
+                  {products.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.label} {p.days && " · " + p.days + " ימים"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {manual && (
               <>
                 <label>
                   שם השירות לספק באנגלית
@@ -195,13 +236,62 @@ export function Items({
                 </label>
               </>
             )}
-            <button className="tw-main" disabled={!selected && !custom.trim()} onClick={add}>
-              הוספת שירות
-            </button>
+            {manual && (
+              <button
+                className="tw-main"
+                disabled={!custom.trim() || d.items.length >= 150}
+                onClick={() => add()}
+              >
+                הוספת שירות
+              </button>
+            )}
           </div>
+          {selected && (
+            <div className="tw-rates">
+              <h4>
+                <bdi>{selected.label}</bdi> ·{" "}
+                {d.pax ? (d.pax === 1 ? "מטייל אחד" : d.pax + " מטיילים") : "טרם נבחר הרכב"}
+              </h4>
+              {prices.map(({ s, u, r }) => (
+                <div key={s.id + u} className="tw-row">
+                  <span>
+                    <bdi>{s.name}</bdi>
+                    <small>לפי {units[u]}</small>
+                  </span>
+                  <strong>
+                    {!d.pax ? (
+                      "השלימו מספר מטיילים"
+                    ) : r?.state === "fixed" ? (
+                      <bdi>{usd(r.cost)}</bdi>
+                    ) : r?.state === "na" ? (
+                      "לא זמין"
+                    ) : (
+                      "נדרש מחיר מהספק"
+                    )}
+                  </strong>
+                  <button
+                    className="tw-main"
+                    disabled={r?.state === "na" || d.items.length >= 150}
+                    onClick={() => add(s.id, u)}
+                  >
+                    הוספת שירות
+                  </button>
+                </div>
+              ))}
+              {!supplier && (
+                <button disabled={d.items.length >= 150} onClick={() => add("")}>
+                  הוספה בלי לבחור ספק
+                </button>
+              )}
+            </div>
+          )}
+          {d.items.length >= 150 && <p role="alert">אפשר להוסיף עד 150 שירותים לעסקה.</p>}
           <small>
-            אפשר להתחיל מספק או לבחור ספק בנפרד בכל שירות. ודאו שהמחיר של מסלול מורחב כולל את המסלול
-            הבסיסי לפני הוספה.
+            {manual
+              ? "כתבו את שם השירות באנגלית כפי שהוא יופיע בבקשת המחיר."
+              : !products.length
+                ? "אפשר לשנות קטגוריה, להסיר את סינון הספק או להזין שירות ידנית."
+                : "בחרו מוצר להצגת מחיר לפי ההרכב. בדקו מה כלול לפני שמוסיפים הסעות, הדרכה או מסלול מורחב."}
           </small>
         </>
       )}
@@ -211,9 +301,14 @@ export function Items({
             <h4>
               {i + 1}. <bdi>{item.label}</bdi>
             </h4>
+            {item.cost == null && (
+              <span className="tw-phase is-draft">
+                {item.source === "לא זמין" ? "לא זמין להרכב שנבחר" : "ממתין למחיר"}
+              </span>
+            )}
             {!chosen && (
               <button onClick={() => patch({ items: d.items.filter((_, j) => i !== j) })}>
-                הסרה
+                הסרת שירות
               </button>
             )}
           </div>
@@ -226,10 +321,14 @@ export function Items({
                     value={item.supplier}
                     onChange={(e) => {
                       const next = e.target.value,
-                        u =
-                          cat.rates.find((x) => x.product === item.product && x.supplier === next)
-                            ?.unit ?? item.unit;
-                      changeItem(i, reprice({ ...item, supplier: next, unit: u }, cat, d.pax));
+                        available = cat.rates.filter(
+                          (x) => x.product === item.product && x.supplier === next,
+                        ),
+                        u = available.some((x) => x.unit === item.unit)
+                          ? item.unit
+                          : (available[0]?.unit ?? item.unit);
+                      const updated = u === item.unit ? item : resetQuantity(item, u);
+                      changeItem(i, reprice({ ...updated, supplier: next }, cat, d.pax));
                     }}
                   >
                     <option value="">ממתינים להצעות</option>
@@ -243,7 +342,7 @@ export function Items({
                     onChange={(e) =>
                       changeItem(
                         i,
-                        reprice({ ...item, unit: e.target.value as Unit, qty: 1 }, cat, d.pax),
+                        reprice(resetQuantity(item, e.target.value as Unit), cat, d.pax),
                       )
                     }
                   >
@@ -254,24 +353,50 @@ export function Items({
                     ))}
                   </select>
                 </label>
-                <label>
-                  כמות
-                  <input
-                    type="number"
-                    step={1}
-                    min={1}
-                    max={100000}
-                    disabled={item.unit === "person"}
-                    value={item.qty || ""}
-                    onChange={(e) =>
-                      changeItem(i, {
-                        ...item,
-                        qty: Math.min(100000, Math.max(0, Math.floor(Number(e.target.value)))),
-                        sale: null,
-                      })
-                    }
-                  />
-                </label>
+                {item.unit === "roomNight" ? (
+                  (["rooms", "nights"] as const).map((k) => (
+                    <label key={k}>
+                      {k === "rooms" ? "מספר חדרים" : "מספר לילות"}
+                      <input
+                        type="number"
+                        min={1}
+                        max={1000}
+                        step={1}
+                        value={
+                          (k === "rooms" ? (item.rooms ?? 1) : (item.nights ?? item.qty)) || ""
+                        }
+                        onChange={(e) =>
+                          changeItem(i, changeRoomCount(item, k, Number(e.target.value)))
+                        }
+                      />
+                    </label>
+                  ))
+                ) : (
+                  <label>
+                    {item.unit === "person"
+                      ? "מספר מטיילים"
+                      : item.unit === "vehicle"
+                        ? "מספר רכבים"
+                        : item.unit === "day" || item.unit === "guideDay"
+                          ? "מספר ימים"
+                          : "כמות"}
+                    <input
+                      type="number"
+                      step={1}
+                      min={1}
+                      max={100000}
+                      disabled={item.unit === "person"}
+                      value={item.qty || ""}
+                      onChange={(e) =>
+                        changeItem(i, {
+                          ...item,
+                          qty: Math.min(100000, Math.max(0, Math.floor(Number(e.target.value)))),
+                          sale: null,
+                        })
+                      }
+                    />
+                  </label>
+                )}
                 <label>
                   עלות ליחידה ($)
                   <input
@@ -302,7 +427,11 @@ export function Items({
                   type="number"
                   min="0"
                   step=".01"
-                  placeholder={String((amount({ ...item, sale: null }, d.margin) ?? 0) / 100)}
+                  placeholder={
+                    d.margin === null
+                      ? "יש לקבוע יעד רווחיות"
+                      : String((amount({ ...item, sale: null }, d.margin) ?? 0) / 100)
+                  }
                   defaultValue={item.sale === null ? "" : item.sale / 100}
                   onChange={(e) => changeItem(i, { ...item, sale: cents(e.target.value) })}
                 />
@@ -311,15 +440,22 @@ export function Items({
           </div>
           <div className="tw-row">
             <small>
-              {chosen || item.source === "bid" ? "הצעת הספק" : item.source} · {item.qty} ×{" "}
-              <bdi>{usd(item.cost)}</bdi> ליחידת חיוב · {units[item.unit]}
+              {chosen || item.source === "bid" ? "הצעת הספק" : <bdi>{item.source}</bdi>} ·{" "}
+              {units[item.unit]} ·{" "}
+              <bdi dir="ltr">
+                {item.qty} × {usd(item.cost)} ={" "}
+                {usd(item.cost === null || !item.qty ? null : item.cost * item.qty)}
+              </bdi>
             </small>
             <strong>
-              מכירה <bdi>{usd(amount(item, d.margin))}</bdi>
+              {item.sale != null ? "מחיר ידני" : "מכירה"} <bdi>{usd(amount(item, d.margin))}</bdi>
             </strong>
-            {item.supplier && item.cost != null && d.pax && (
-              <button onClick={() => void store(item, i)}>שמירה במחירון</button>
-            )}
+            {item.supplier &&
+              item.cost != null &&
+              d.pax &&
+              rateFor(cat, item, d.pax)?.cost !== item.cost && (
+                <button onClick={() => void store(item, i)}>שמירה במחירון</button>
+              )}
           </div>
           {!chosen && item.source !== "הזנה ידנית" && rateFor(cat, item, d.pax)?.note && (
             <small className="tw-review tw-note">{rateFor(cat, item, d.pax)?.note}</small>

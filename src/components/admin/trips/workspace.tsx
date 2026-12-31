@@ -1,6 +1,20 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useBlocker } from "@tanstack/react-router";
-import { ArrowLeft, Check, RefreshCw } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  RefreshCw,
+  Save,
+  Send,
+  Copy,
+  ExternalLink,
+  CircleAlert,
+  Route,
+  NotebookPen,
+  UsersRound,
+  Calculator,
+} from "lucide-react";
 import {
   phases,
   quoteTotal,
@@ -13,6 +27,7 @@ import {
   type TripFile,
   type Share,
 } from "@/lib/trips";
+import { checkSections, nextStep, sections } from "@/lib/trip-flow";
 import { dateLabel } from "@/lib/cms";
 import { TripDocument } from "@/components/trip-document";
 import { Items } from "./items";
@@ -43,7 +58,7 @@ function ShareBox({ link, run, phase }: { link: Share; run: Run; phase: Deal["ph
     <div>
       <div className="tw-flex">
         <a className="tw-link" href={url} target="_blank" rel="noreferrer">
-          פתיחת הקישור האישי
+          <ExternalLink size={16} /> פתיחת הקישור האישי
         </a>
         <button
           onClick={async () => {
@@ -55,7 +70,7 @@ function ShareBox({ link, run, phase }: { link: Share; run: Run; phase: Deal["ph
             }
           }}
         >
-          העתקת קישור
+          <Copy size={16} /> העתקת קישור
         </button>
         {link.recipient && (
           <button
@@ -64,12 +79,12 @@ function ShareBox({ link, run, phase }: { link: Share; run: Run; phase: Deal["ph
                 void run("mail", { link: link.id });
             }}
           >
-            שליחה במייל
+            <Send size={16} /> שליחה במייל
           </button>
         )}
       </div>
       <small role="status">
-        {msg} {link.recipient}{" "}
+        {msg} <bdi>{link.recipient || "אין כתובת מייל. אפשר להעתיק את הקישור."}</bdi>{" "}
         {link.delivery &&
           link.mail_phase === phase &&
           (link.delivery === "accepted"
@@ -90,11 +105,41 @@ function Responses({ deal: t, cat, run }: { deal: Deal; cat: Catalog; run: Run }
   const chosen = t.links.find((a) => a.id === t.chosen);
   const list = t.phase === "request" ? active : chosen ? [chosen] : [];
   const client = active.find((l) => !l.supplier);
+  const clientBox = client && (
+    <section className="tw-panel">
+      <h3>{t.phase === "won" ? "אישור ההזמנה למטיילים" : "הקישור למטיילים"}</h3>
+      <p>
+        {client.response?.action === "changes"
+          ? "המטיילים ביקשו שינוי. חזרו לעריכה כדי לעדכן את ההצעה."
+          : client.response
+            ? "המטיילים אישרו את ההצעה"
+            : "העבירו את הקישור למטיילים במייל או בהודעה אישית."}{" "}
+        {client.response?.note}
+      </p>
+      <ShareBox link={client} phase={t.phase} run={run} />
+      {t.phase === "ready" && client.token && (
+        <div>
+          <p>
+            אחרי שהעברתם את הקישור בהודעה אישית, סמנו שההצעה נשלחה. שליחה במייל מכאן תעדכן את הליד
+            אוטומטית.
+          </p>
+          <button onClick={() => void run("shared")}>סימון ההצעה כנשלחה</button>
+        </div>
+      )}
+    </section>
+  );
   return (
     <>
+      {(t.phase === "ready" || t.phase === "offered") && clientBox}
       {list.length > 0 && (
         <section className="tw-panel">
-          <h3>{t.phase === "request" ? "השוואת הצעות ספקים" : "הספק שנבחר"}</h3>
+          <h3>
+            {t.phase === "request"
+              ? "השוואת הצעות ספקים"
+              : t.phase === "won"
+                ? "אישור ההזמנה לספק"
+                : "הספק שנבחר"}
+          </h3>
           <div className={list.length > 1 ? "tw-compare" : ""}>
             {list.map((l) => (
               <div key={l.id} className="tw-item">
@@ -116,8 +161,9 @@ function Responses({ deal: t, cat, run }: { deal: Deal; cat: Catalog; run: Run }
                     {l.response.costs.map((x, i) => (
                       <div className="tw-row" key={i}>
                         <bdi>{l.view_data.lines[i]?.name}</bdi>
-                        <bdi>
-                          {l.view_data.lines[i]?.qty} × {usd(x)}
+                        <bdi dir="ltr">
+                          {l.view_data.lines[i]?.qty} × {usd(x)} ={" "}
+                          {usd(x * l.view_data.lines[i]!.qty)}
                         </bdi>
                       </div>
                     ))}
@@ -145,15 +191,19 @@ function Responses({ deal: t, cat, run }: { deal: Deal; cat: Catalog; run: Run }
                     בחירה בהצעה
                   </button>
                 )}
-                <ShareBox link={l} phase={t.phase} run={run} />
+                {t.phase === "booking" || t.phase === "won" || !l.response ? (
+                  <ShareBox link={l} phase={t.phase} run={run} />
+                ) : (
+                  !l.token && <small>פג תוקף ההצעה</small>
+                )}
               </div>
             ))}
           </div>
         </section>
       )}
       {t.phase === "request" && available.length > 0 && (
-        <section className="tw-panel">
-          <h3>פנייה לספק נוסף</h3>
+        <details className="tw-panel">
+          <summary>פנייה לספק נוסף</summary>
           {available.map((s) => (
             <label key={s.id} className="tw-ck">
               <input
@@ -172,31 +222,9 @@ function Responses({ deal: t, cat, run }: { deal: Deal; cat: Catalog; run: Run }
           >
             הפקת קישורים נוספים
           </button>
-        </section>
+        </details>
       )}
-      {client && (
-        <section className="tw-panel">
-          <h3>{t.phase === "won" ? "אישור ההזמנה למטיילים" : "הקישור למטיילים"}</h3>
-          <p>
-            {client.response?.action === "changes"
-              ? "המטיילים ביקשו שינוי. חזרו לעריכה כדי לעדכן את ההצעה."
-              : client.response
-                ? "המטיילים אישרו את ההצעה"
-                : "העבירו את הקישור למטיילים במייל או בהודעה אישית."}{" "}
-            {client.response?.note}
-          </p>
-          <ShareBox link={client} phase={t.phase} run={run} />
-          {t.phase === "ready" && (
-            <div>
-              <p>
-                אחרי שהעברתם את הקישור בהודעה אישית, סמנו שההצעה נשלחה. שליחה במייל מכאן תעדכן את
-                הליד אוטומטית.
-              </p>
-              <button onClick={() => void run("shared")}>סימון ההצעה כנשלחה</button>
-            </div>
-          )}
-        </section>
-      )}
+      {t.phase !== "ready" && t.phase !== "offered" && clientBox}
       {t.links.length > 0 && (
         <details className="tw-panel">
           <summary>עותקי המסמכים והצעות קודמות ({t.links.length})</summary>
@@ -231,7 +259,11 @@ export function Workspace({
   run,
   paths,
   refresh,
+  tab,
+  selectTab,
 }: {
+  tab: number;
+  selectTab: (index: number) => void;
   t: Deal;
   cat: Catalog;
   save: SaveBook;
@@ -245,7 +277,19 @@ export function Workspace({
     [preview, show] = useState(false),
     [hint, notify] = useState(""),
     [fetching, wait] = useState(false);
-  const dirty = JSON.stringify(d) !== JSON.stringify(t.doc);
+  const dirty =
+    JSON.stringify(d) !== JSON.stringify(t.doc) ||
+    JSON.stringify(picks) !== JSON.stringify(t.doc.picks ?? []) ||
+    days !== (t.doc.validity ?? 14);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  function go(index: number) {
+    selectTab(index);
+    requestAnimationFrame(() => {
+      const button = tabsRef.current?.querySelectorAll("button")[index];
+      button?.focus({ preventScroll: true });
+      tabsRef.current?.scrollIntoView({ block: "start" });
+    });
+  }
   useBlocker({
     shouldBlockFn: () => dirty && !window.confirm("לצאת בלי לשמור את השינויים בעסקה?"),
     enableBeforeUnload: dirty,
@@ -255,29 +299,11 @@ export function Workspace({
     editable = draft || chosen;
   const patch = (delta: Partial<Draft>) => setDoc((prev) => ({ ...prev, ...delta }));
   const { cost, sale, profit, margin } = totals(d);
-  const valid =
-    !!d.pax &&
-    d.pax <= 999 &&
-    d.hotels.every(
-      (h) =>
-        h.name.trim() &&
-        h.city.trim() &&
-        Number(h.nights) > 0 &&
-        h.stars.trim() &&
-        (!h.url || /^https?:\/\//i.test(h.url)),
-    ) &&
-    d.dates.trim() &&
-    d.request.trim() &&
-    d.items.length > 0 &&
-    d.items.every((i) => i.qty > 0 && i.qty <= 100000 && i.source !== "לא זמין");
-  const offerOk =
-    sale !== null &&
-    sale > 0 &&
-    d.itinerary.trim() &&
-    d.title.trim() &&
-    d.terms.trim() &&
-    days >= 1 &&
-    days <= 90;
+  const titles = draft ? sections : [...sections.slice(0, 3), "הצעה למטיילים"];
+  const icons = [UsersRound, Route, Calculator, draft ? Send : NotebookPen];
+  const missing = checkSections(d, draft, picks, days);
+  const firstGap = missing.findIndex((g) => g.length > 0);
+  const offerOk = firstGap === -1;
   const file: TripFile = {
     id: t.id,
     kind: "client",
@@ -333,14 +359,15 @@ export function Workspace({
   }
   return (
     <>
-      <div className="tw-banner">
+      <div className="tw-banner" tabIndex={-1}>
         <div>
           <small>
             עסקה #{t.id} · גרסה {t.rev}
           </small>
-          <h3>{d.name}</h3>
+          <h3>{d.name || "טיול חדש"}</h3>
           <p>
-            {d.dates} · {d.pax || "?"} מטיילים
+            {d.dates || "מועד טרם נקבע"} ·{" "}
+            {d.pax === 1 ? "מטייל אחד" : d.pax ? d.pax + " מטיילים" : "מספר מטיילים לא ידוע"}
           </p>
         </div>
         <div>
@@ -351,179 +378,207 @@ export function Workspace({
           </button>
         </div>
       </div>
-      <ol className="tw-steps">
-        {(Object.keys(phases) as Deal["phase"][])
-          .filter((k) => k !== "closed")
-          .map((k) => (
-            <li key={k} aria-current={t.phase === k ? "step" : undefined}>
-              {phases[k]}
-            </li>
-          ))}
-      </ol>
-      {t.phase === "booking" && !t.links.find((l) => l.id === t.chosen)?.response?.booking && (
-        <div className="tw-panel">
-          <h3>המטיילים אישרו. עכשיו מעבירים לספק לאישור סופי</h3>שלחו לספק את הקישור האישי שלו.
-          אישורו יפיק את שני אישורי ההזמנה.
+      {editable && (
+        <div ref={tabsRef} className="tw-switch" role="group" aria-label="חלקי העסקה">
+          {titles.map((title, i) => {
+            const Icon = icons[i]!;
+            return (
+              <button key={i} aria-pressed={tab === i} onClick={() => go(i)}>
+                <Icon size={18} />
+                {title}
+                {missing[i]?.length ? (
+                  <CircleAlert aria-label="יש פרטים להשלמה" size={15} className="tw-warn" />
+                ) : (
+                  <Check aria-label="מוכן" size={16} className="tw-good" />
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
-      {t.phase === "won" && (
-        <div className="tw-panel">
-          <h3>
-            <Check /> ההזמנה אושרה
-          </h3>
-          שני הקישורים מציגים כעת אישורי הזמנה. שלחו לכל צד את הקישור שלו בלבד.
+      {!editable && (
+        <div className="tw-next">
+          <Check size={19} />
+          <span>{nextStep(t)}</span>
         </div>
       )}
       {editable && (
-        <section className="tw-panel">
-          <h3>פרטי הפנייה והמסלול</h3>
-          <div className="tw-grid">
-            {(
-              [
-                ["name", "שם המטיילים"],
-                ["phone", "טלפון"],
-                ["email", "מייל"],
-                ["dates", "תאריכי הנסיעה"],
-                ["vendorDates", "מועדים באנגלית לספק (אם שונים)"],
-              ] as const
-            ).map(([k, title]) => (
-              <label key={k}>
-                {title}
+        <>
+          <section hidden={tab !== 0} className="tw-panel">
+            <h3>מי נוסע ומתי?</h3>
+            <small>הפרטים הועתקו מהפנייה. שינוי בעסקה ישפיע רק על הטיול הזה.</small>
+            <div className="tw-grid tw-people">
+              {(
+                [
+                  ["name", "שם המטיילים"],
+                  ["phone", "טלפון"],
+                  ["email", "מייל"],
+                  ["dates", "תאריכי הנסיעה"],
+                ] as const
+              ).map(([k, title]) => (
+                <label key={k}>
+                  {title}
+                  <input
+                    value={d[k] ?? ""}
+                    type={k === "email" ? "email" : k === "phone" ? "tel" : "text"}
+                    dir={k === "phone" || k === "email" ? "ltr" : "auto"}
+                    disabled={chosen && k === "dates"}
+                    onChange={(e) => patch({ [k]: e.target.value })}
+                  />
+                </label>
+              ))}
+              <label>
+                מספר מטיילים
                 <input
-                  value={d[k] ?? ""}
-                  disabled={chosen && (k === "dates" || k === "vendorDates")}
-                  onChange={(e) => patch({ [k]: e.target.value })}
+                  type="number"
+                  min={1}
+                  max={999}
+                  disabled={chosen}
+                  value={d.pax ?? ""}
+                  onChange={(e) => {
+                    const pax =
+                      Math.min(999, Math.max(0, Math.trunc(Number(e.target.value)))) || null;
+                    if (pax === d.pax) return;
+                    if (
+                      d.items.some((i) => i.source === "הזנה ידנית" || i.source === "bid") &&
+                      !confirm(
+                        "שינוי מספר המטיילים יחליף את המחירים הידניים בתעריפים מהמחירון. להמשיך?",
+                      )
+                    )
+                      return;
+                    patch({ pax, items: d.items.map((i) => reprice(i, cat, pax)) });
+                  }}
                 />
               </label>
-            ))}
+            </div>
+            {draft && d.items.length > 0 && (
+              <small>
+                שינוי מספר המטיילים יעדכן את המחירים לפי ההרכב החדש. שירות ללא תעריף מתאים יחכה
+                להצעת הספק.
+              </small>
+            )}
             <label>
-              מספר מטיילים
-              <input
-                type="number"
-                min={1}
-                max={999}
-                disabled={chosen}
-                value={d.pax ?? ""}
-                onChange={(e) => {
-                  const pax =
-                    Math.min(999, Math.max(0, Math.trunc(Number(e.target.value)))) || null;
-                  patch({ pax, items: d.items.map((i) => reprice(i, cat, pax)) });
-                }}
+              פרטי הפנייה והערות פנימיות
+              <textarea
+                rows={2}
+                value={d.notes}
+                onChange={(e) => patch({ notes: e.target.value })}
               />
             </label>
-          </div>
-          <label>
-            פרטי הפנייה והערות פנימיות
-            <textarea rows={2} value={d.notes} onChange={(e) => patch({ notes: e.target.value })} />
-          </label>
-          {!chosen && (
-            <div className="tw-grid">
-              <label>
-                העתקת ימי טיול מהאתר
-                <select
-                  value=""
-                  disabled={fetching}
-                  onChange={(e) => {
-                    const p = paths.find((x) => x.path === e.target.value);
-                    if (p) void load(p);
-                  }}
-                >
-                  <option value="">בחירת מסלול</option>
-                  {paths.map((p) => (
-                    <option key={p.path} value={p.path}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
-          {hint && <p role="alert">{hint}</p>}
-          <label>
-            כותרת למטיילים
-            <input value={d.title} onChange={(e) => patch({ title: e.target.value })} />
-          </label>
-          <label>
-            מסלול הטיול למטיילים
-            <textarea
-              rows={5}
-              value={d.itinerary}
-              onChange={(e) => patch({ itinerary: e.target.value })}
-            />
-          </label>
-          <label>
-            מסלול ובקשה לספק באנגלית
-            <textarea
-              dir="ltr"
-              rows={4}
-              disabled={chosen}
-              placeholder="Itinerary, dates, inclusions and special requests"
-              value={d.request}
-              onChange={(e) => patch({ request: e.target.value })}
-            />
-          </label>
-          <small>
-            כתבו את הבקשה ואת פרטי המלונות באנגלית. אלה יוצגו לספקים יחד עם המועדים, מספר המטיילים
-            והשירותים.
-          </small>
-          <details>
-            <summary>מלונות ולינה ({d.hotels.length})</summary>
-            {d.hotels.map((h, i) => (
-              <div key={i} className="tw-grid">
-                {(
-                  [
-                    ["name", "שם המלון"],
-                    ["city", "עיר"],
-                    ["nights", "לילות"],
-                    ["stars", "רמת המלון"],
-                    ["url", "כתובת האתר"],
-                    ["rating", "דירוג אורחים (רשות)"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <label key={key}>
-                    {label}
-                    <input
-                      disabled={chosen}
-                      value={h[key]}
-                      onChange={(e) =>
-                        patch({
-                          hotels: d.hotels.map((x, j) =>
-                            j === i ? { ...h, [key]: e.target.value } : x,
-                          ),
-                        })
-                      }
-                    />
-                  </label>
-                ))}
-                {!chosen && (
-                  <button onClick={() => patch({ hotels: d.hotels.filter((_, j) => i !== j) })}>
-                    הסרת מלון
-                  </button>
-                )}
-              </div>
-            ))}
-            {!chosen && (
-              <button
-                onClick={() =>
-                  patch({
-                    hotels: [
-                      ...d.hotels,
-                      { name: "", city: "", nights: "", stars: "", url: "", rating: "" },
-                    ],
-                  })
-                }
-              >
-                הוספת מלון
-              </button>
+            <small>ההערות הפנימיות גלויות רק לצוות.</small>
+          </section>
+          <section hidden={tab !== 1} className="tw-panel">
+            <h3>התוכנית למטיילים</h3>
+            {draft ? (
+              <small>אפשר להשלים את התוכנית אחרי בחירת הספק. המסלול כאן יופיע בהצעה בעברית.</small>
+            ) : (
+              <small>המלונות והמועדים כבר סוכמו עם הספק. לשינוי שלהם חזרו לעריכת הבקשה.</small>
             )}
-          </details>
-        </section>
+            {!chosen && (
+              <div className="tw-grid">
+                <label>
+                  העתקת ימי טיול מהאתר
+                  <select
+                    value=""
+                    disabled={fetching}
+                    onChange={(e) => {
+                      const p = paths.find((x) => x.path === e.target.value);
+                      if (p) void load(p);
+                    }}
+                  >
+                    <option value="">בחירת מסלול</option>
+                    {paths.map((p) => (
+                      <option key={p.path} value={p.path}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+            {hint && <p role="alert">{hint}</p>}
+            <label>
+              כותרת למטיילים
+              <input value={d.title} onChange={(e) => patch({ title: e.target.value })} />
+            </label>
+            <label>
+              מסלול הטיול למטיילים
+              <textarea
+                rows={8}
+                placeholder="אפשר לבחור מסלול מהאתר או לכתוב כאן את התוכנית לפי ימים"
+                value={d.itinerary}
+                onChange={(e) => patch({ itinerary: e.target.value })}
+              />
+            </label>
+            <details className="tw-fold" key={d.hotels.length} open={d.hotels.length > 0}>
+              <summary>מלונות ולינה ({d.hotels.length})</summary>
+              <small>
+                הפרטים מוצגים גם לספק. כתבו אותם באנגלית. את עלות הלינה הוסיפו ב״שירותים ותמחור״.
+              </small>
+              {d.hotels.map((h, i) => (
+                <div key={i} className="tw-grid">
+                  {(
+                    [
+                      ["name", "שם המלון"],
+                      ["city", "עיר"],
+                      ["nights", "לילות"],
+                      ["stars", "רמת המלון"],
+                      ["url", "כתובת האתר"],
+                      ["rating", "דירוג אורחים (רשות)"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <label key={key}>
+                      {label}
+                      <input
+                        disabled={chosen}
+                        dir="auto"
+                        inputMode={key === "nights" ? "numeric" : "text"}
+                        value={h[key]}
+                        onChange={(e) =>
+                          patch({
+                            hotels: d.hotels.map((x, j) =>
+                              j === i ? { ...h, [key]: e.target.value } : x,
+                            ),
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                  {!chosen && (
+                    <button onClick={() => patch({ hotels: d.hotels.filter((_, j) => i !== j) })}>
+                      הסרת מלון
+                    </button>
+                  )}
+                </div>
+              ))}
+              {!chosen && (
+                <button
+                  onClick={() =>
+                    patch({
+                      hotels: [
+                        ...d.hotels,
+                        { name: "", city: "", nights: "", stars: "", url: "", rating: "" },
+                      ],
+                    })
+                  }
+                >
+                  הוספת מלון
+                </button>
+              )}
+            </details>
+          </section>
+          <div hidden={tab !== 2} className="tw-stack">
+            <Items d={d} patch={patch} cat={cat} save={save} chosen={chosen} />
+          </div>
+        </>
       )}
-      {editable && <Items d={d} patch={patch} cat={cat} save={save} chosen={chosen} />}
-      {t.phase !== "draft" && <Responses deal={t} cat={cat} run={run} />}
-      <section className="tw-panel">
-        <h3>תמחור פנימי</h3>
-        {editable && (
+      {!editable && <Responses deal={t} cat={cat} run={run} />}
+      <section hidden={editable && tab !== 2 && !(chosen && tab === 3)} className="tw-panel">
+        <div className="tw-row">
+          <h3>{t.phase === "request" ? "אומדן לפני בחירת ספק" : "תמחור פנימי"}</h3>
+          <small>גלוי לצוות בלבד · כל המחירים בדולרים</small>
+        </div>
+        {editable && tab === 2 && (
           <div className="tw-grid">
             <label>
               יעד רווחיות (%)
@@ -561,16 +616,25 @@ export function Workspace({
           <p role="alert">המחיר נמוך מהעלות. בדקו את מחירי המכירה הידניים.</p>
         )}
       </section>
+      {chosen && tab === 2 && (
+        <details className="tw-panel">
+          <summary>הצעת הספק שנבחרה ומסמכים קודמים</summary>
+          <Responses deal={t} cat={cat} run={run} />
+        </details>
+      )}
       {chosen && (
-        <section className="tw-panel">
+        <section hidden={tab !== 3} className="tw-panel">
           <h3>הכנת הצעה למטיילים</h3>
+          <small>
+            המטיילים יראו את הסכום הכולל. תוכלו לבחור להציג גם את מחירי המכירה של כל שירות.
+          </small>
           <label>
             תנאי תשלום, ביטול ומה כלול
             <textarea value={d.terms} rows={5} onChange={(e) => patch({ terms: e.target.value })} />
           </label>
           <div className="tw-flex">
             <label>
-              תוקף בימים
+              תוקף בימים (1 עד 90)
               <input
                 type="number"
                 min={1}
@@ -588,15 +652,41 @@ export function Workspace({
               הצגת מחיר לכל סעיף
             </label>
             <button disabled={!offerOk} onClick={() => show(!preview)}>
-              תצוגה מקדימה
+              {preview ? "סגירת התצוגה" : "תצוגה מקדימה"}
             </button>
           </div>
           {preview && offerOk && <TripDocument data={file} />}
         </section>
       )}
       {draft && (
-        <section className="tw-panel">
-          <h3>בחירת ספקים לבקשת מחיר</h3>
+        <section hidden={tab !== 3} className="tw-panel">
+          <h3>מה לשלוח לספקים?</h3>
+          <label>
+            מועדים באנגלית לספק (רשות)
+            <input
+              dir="ltr"
+              value={d.vendorDates ?? ""}
+              placeholder={d.dates || "October 2027"}
+              onChange={(e) => patch({ vendorDates: e.target.value })}
+            />
+          </label>
+          <label>
+            מסלול ובקשה לספק באנגלית
+            <textarea
+              dir="ltr"
+              rows={4}
+              disabled={chosen}
+              placeholder="Itinerary, dates, inclusions and special requests"
+              value={d.request}
+              onChange={(e) => patch({ request: e.target.value })}
+            />
+          </label>
+          <small>
+            כתבו את הבקשה ואת פרטי המלונות באנגלית. אלה יוצגו לספקים יחד עם המועדים, מספר המטיילים
+            והשירותים.
+          </small>
+
+          <h4>בחירת ספקים לבקשת מחיר</h4>
           {!cat.suppliers.length && <p>הוסיפו ספק בלשונית ״מוצרים ומחירונים״.</p>}
           <div className="tw-flex">
             {cat.suppliers.map((s) => (
@@ -613,61 +703,98 @@ export function Workspace({
             ))}
           </div>
           <p>
-            כל ספק יקבל קישור לכל שירותי הטיול. יוצגו בו רק מחירים ששייכים לו. הפקת הקישורים נפרדת
-            משליחת המייל.
+            כל ספק יקבל בקשה לכל השירותים ויראה רק את המחירים שלו. בשלב הזה מכינים קישורים בלבד. אחר
+            כך בוחרים איך לשלוח אותם.
           </p>
         </section>
       )}
       {editable && (
-        <div className="tw-bar">
-          <small role="status">
-            {dirty
-              ? "יש שינויים לשמירה"
-              : draft
-                ? !valid
-                  ? "השלימו מועדים, מטיילים, בקשה, שירותים ופרטי מלונות"
-                  : !picks.length
-                    ? "סמנו ספק אחד או יותר"
-                    : "מוכן לבקשת מחיר"
-                : !offerOk
-                  ? "השלימו מסלול, מחיר ותנאים"
-                  : "מוכן להפקה"}
-          </small>
-          <button
-            disabled={!dirty || fetching}
-            onClick={() => void run("save", { doc: { ...d, picks, validity: days } })}
-          >
-            שמירת עסקה
-          </button>
-          {draft ? (
-            <button
-              className="tw-main"
-              disabled={dirty || !valid || !picks.length}
-              onClick={() => void run("request", { suppliers: picks })}
-            >
-              הפקת קישורים לספקים
-              <ArrowLeft size={15} />
-            </button>
-          ) : (
-            <button
-              className="tw-main"
-              disabled={dirty || !offerOk}
-              onClick={() => {
-                if (
-                  confirm(
-                    "להפיק קישור אישי למטיילים? אחרי ההפקה תוכלו לשלוח את הקישור במייל או בהודעה.",
-                  )
-                )
-                  void run("offer", { days });
-              }}
-            >
-              הפקת הצעה למטיילים
-            </button>
+        <>
+          {tab === 3 && (
+            <section className="tw-panel tw-summary">
+              <h3>{offerOk ? "הכול מוכן לבדיקה" : "מה נשאר להשלים?"}</h3>
+              {missing.map(
+                (g, i) =>
+                  g.length > 0 && (
+                    <button key={i} onClick={() => go(i)}>
+                      <strong>{titles[i]}</strong> {g.join(" · ")} <ArrowLeft size={16} />
+                    </button>
+                  ),
+              )}
+              {offerOk && (
+                <p>
+                  {draft ? (
+                    <>
+                      {d.items.length === 1 ? "שירות אחד" : d.items.length + " שירותים"} ·{" "}
+                      {d.pax === 1 ? "מטייל אחד" : d.pax + " מטיילים"} ·{" "}
+                      {picks.length === 1
+                        ? "קישור אישי לספק אחד"
+                        : "קישור אישי לכל אחד מ־" + picks.length + " הספקים"}
+                    </>
+                  ) : (
+                    "לפני השיתוף בדקו את ההצעה בתצוגה המקדימה. הפקת הקישור לא שולחת הודעה."
+                  )}
+                </p>
+              )}
+            </section>
           )}
-        </div>
+          <div className="tw-bar">
+            <small role="status">
+              {dirty ? "שינויים שטרם נשמרו" : fetching ? "טוענים מסלול…" : "כל השינויים נשמרו"}
+            </small>
+            <button
+              disabled={!dirty || fetching}
+              onClick={() => void run("save", { doc: { ...d, picks, validity: days } })}
+            >
+              <Save size={16} />
+              שמירת עסקה
+            </button>
+            {tab > 0 && (
+              <button onClick={() => go(tab - 1)}>
+                <ArrowRight size={16} />
+                הקודם
+              </button>
+            )}
+            {tab < 3 ? (
+              <button className="tw-main" onClick={() => go(tab + 1)}>
+                {titles[tab + 1]} <ArrowLeft size={16} />
+              </button>
+            ) : !offerOk ? (
+              <button className="tw-main" onClick={() => go(firstGap)}>
+                השלמת פרטים
+                <ArrowLeft size={16} />
+              </button>
+            ) : dirty ? (
+              <small>שמרו את העסקה כדי להפיק קישור.</small>
+            ) : draft ? (
+              <button
+                className="tw-main"
+                disabled={fetching}
+                onClick={() => void run("request", { suppliers: picks })}
+              >
+                הפקת קישורים לספקים
+                <ArrowLeft size={16} />
+              </button>
+            ) : (
+              <button
+                className="tw-main"
+                onClick={() => {
+                  if (
+                    confirm(
+                      "להפיק קישור אישי למטיילים? אחרי ההפקה תוכלו לשלוח את הקישור במייל או בהודעה.",
+                    )
+                  )
+                    void run("offer", { days });
+                }}
+              >
+                הפקת הצעה למטיילים
+              </button>
+            )}
+          </div>
+        </>
       )}
       {t.phase !== "won" && (
-        <div className="tw-flex">
+        <div className="tw-row tw-secondary">
           {!draft && (
             <button
               disabled={dirty}
@@ -676,7 +803,7 @@ export function Workspace({
                   void run("revise");
               }}
             >
-              חזרה לעריכה
+              {t.phase === "closed" ? "פתיחה מחדש" : "חזרה לעריכה"}
             </button>
           )}
           {t.phase !== "closed" && (

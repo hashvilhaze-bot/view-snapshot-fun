@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ManualLead } from "@/components/admin/manual-lead";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   dateLabel,
   editCms,
@@ -76,7 +76,15 @@ function Leads() {
     [message, setMessage] = useState(""),
     [due, setDue] = useState(initialDue === "today"),
     [page, setPage] = useState(0);
+  const [search, searchFor] = useState("");
+  const [term, setTerm] = useState("");
+  const searching = search.trim() !== term;
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTerm(search.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
   const filters = {
+    search: term,
     status: filter,
     assignee,
     form,
@@ -87,6 +95,17 @@ function Leads() {
     ...(report && { days: report.days, report_by: report.by, report_value: report.value }),
   };
   const query = useSection("leads", leadsSchema, { ...filters, offset: page * 30 });
+  // Older preview databases may ignore the search argument until migrated.
+  function matches(row: Pick<Lead, "payload">) {
+    const { name, email, phone } = row.payload;
+    if (!term || [name, email].some((v) => v?.toLowerCase().includes(term.toLowerCase())))
+      return true;
+    const digits = term.replace(/\D/g, "");
+    return !!digits && /^[+\d(). -]+$/.test(term) && !!phone?.replace(/\D/g, "").includes(digits);
+  }
+  const shown = query.data?.rows.slice(0, 30).filter(matches) ?? [];
+  const outdated = query.data?.rows.some((l) => !matches(l));
+  const activeFilters = [assignee, form, origin, channel].filter(Boolean).length;
   function selectFilter(
     label: string,
     current: string,
@@ -155,122 +174,176 @@ function Leads() {
           </div>
         </div>
       )}
-      <div className="ops-controls">
-        {admin && !report && (
+      <div className="ops-panel lead-find">
+        <div className="ops-controls">
           <label>
-            תיקייה
-            <select
-              value={trash ? "trash" : "open"}
+            חיפוש פנייה
+            <input
+              type="search"
+              value={search}
+              placeholder="שם, טלפון או מייל"
+              maxLength={160}
               onChange={(e) => {
-                setTrash(e.target.value === "trash");
+                searchFor(e.target.value);
                 setPage(0);
+              }}
+            />
+          </label>
+          {admin && !report && (
+            <label>
+              תיקייה
+              <select
+                value={trash ? "trash" : "open"}
+                onChange={(e) => {
+                  setTrash(e.target.value === "trash");
+                  setPage(0);
+                  setOrigin("");
+                  setChannel("");
+                  setDue(false);
+                }}
+              >
+                <option value="open">פניות פעילות</option>
+                <option value="trash">סל המיחזור</option>
+              </select>
+            </label>
+          )}
+          <label>
+            סטטוס
+            <select
+              aria-label="סטטוס"
+              value={filter}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                setPage(0);
+              }}
+            >
+              <option value="">כל הסטטוסים</option>
+              {Object.entries(statuses).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="ops-check">
+            <input
+              type="checkbox"
+              checked={due}
+              onChange={(e) => {
+                setDue(e.target.checked);
+                setPage(0);
+              }}
+            />
+            למעקב עד היום
+          </label>
+        </div>
+        <details className="lead-more">
+          <summary>
+            סינון לפי מטפל, טופס ומקור פנייה {activeFilters > 0 && "(" + activeFilters + ")"}
+          </summary>
+          <div className="ops-controls">
+            {selectFilter(
+              "מטפל",
+              assignee,
+              [
+                ["unassigned", "טרם שויך"],
+                ...(query.data?.staff ?? []).map((v): [string, string] => [v, v]),
+              ],
+              setAssignee,
+            )}
+            {report?.by !== "form" &&
+              selectFilter("סוג הטופס", form, Object.entries(formNames), setForm)}
+            {report?.by !== "channel" &&
+              selectFilter(
+                "ערוץ הגעה",
+                channel,
+                (query.data?.channels ?? []).map((v) => [v, v === "direct" ? "ישיר" : v]),
+                setChannel,
+              )}
+            {report?.by !== "origin_page" &&
+              selectFilter(
+                "עמוד מפנה",
+                origin,
+                (query.data?.origins ?? []).map((v) => [v, pageName(v, library)]),
+                setOrigin,
+              )}
+          </div>
+        </details>
+        <div className="ops-controls">
+          {(activeFilters > 0 || due || filter || search) && (
+            <button
+              onClick={() => {
+                setPage(0);
+                searchFor("");
+                setAssignee("");
+                setForm("");
                 setOrigin("");
                 setChannel("");
                 setDue(false);
+                setFilter("");
               }}
             >
-              <option value="open">פניות פעילות</option>
-              <option value="trash">סל המיחזור</option>
-            </select>
-          </label>
-        )}
-        <label>
-          סטטוס
-          <select
-            aria-label="סטטוס"
-            value={filter}
-            onChange={(e) => {
-              setFilter(e.target.value);
-              setPage(0);
-            }}
-          >
-            <option value="">כל הסטטוסים</option>
-            {Object.entries(statuses).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
-        {selectFilter(
-          "מטפל",
-          assignee,
-          [
-            ["unassigned", "טרם שויך"],
-            ...(query.data?.staff ?? []).map((v): [string, string] => [v, v]),
-          ],
-          setAssignee,
-        )}
-        {report?.by !== "form" &&
-          selectFilter("סוג הטופס", form, Object.entries(formNames), setForm)}
-        {report?.by !== "channel" &&
-          selectFilter(
-            "ערוץ הגעה",
-            channel,
-            (query.data?.channels ?? []).map((v) => [v, v === "direct" ? "ישיר" : v]),
-            setChannel,
+              ניקוי סינון
+            </button>
           )}
-        {report?.by !== "origin_page" &&
-          selectFilter(
-            "עמוד מפנה",
-            origin,
-            (query.data?.origins ?? []).map((v) => [v, pageName(v, library)]),
-            setOrigin,
-          )}
-        <label className="ops-check">
-          <input
-            type="checkbox"
-            checked={due}
-            onChange={(e) => {
-              setDue(e.target.checked);
-              setPage(0);
-            }}
-          />
-          מעקב להיום ולתאריכים שעברו
-        </label>
-        <button
-          onClick={() => {
-            void query.refetch();
-            if (admin) void trips.refetch();
-          }}
-        >
-          רענון
-        </button>
-        {admin && (
           <button
-            disabled={exporting || !query.data?.rows.length}
-            onClick={async () => {
-              if (!window.confirm("להוריד קובץ עם פרטי הפניות שתואמות לסינון?")) return;
-              setExporting(true);
-              setMessage("");
-              try {
-                downloadLeads(await readCms("lead_export", exportSchema, filters));
-                setMessage("קובץ הפניות מוכן להורדה.");
-              } catch (e) {
-                setMessage(friendlyError(e));
-              } finally {
-                setExporting(false);
-              }
+            onClick={() => {
+              void query.refetch();
+              if (admin) void trips.refetch();
             }}
           >
-            ייצוא הפניות המסוננות ל־CSV
+            רענון
           </button>
-        )}
+          {admin && (
+            <button
+              disabled={exporting || !shown.length || searching || outdated}
+              onClick={async () => {
+                if (!window.confirm("להוריד קובץ עם פרטי הפניות שתואמות לסינון?")) return;
+                setExporting(true);
+                setMessage("");
+                try {
+                  const rows = await readCms("lead_export", exportSchema, filters);
+                  if (!rows.every(matches)) {
+                    setMessage("לא ניתן לייצא את תוצאות החיפוש כרגע. הפניות לא הורדו.");
+                    return;
+                  }
+                  downloadLeads(rows);
+                  setMessage("קובץ הפניות מוכן להורדה.");
+                } catch (e) {
+                  setMessage(friendlyError(e));
+                } finally {
+                  setExporting(false);
+                }
+              }}
+            >
+              ייצוא הפניות המסוננות ל־CSV
+            </button>
+          )}
+        </div>
       </div>
+      {searching && <small role="status">מחפשים פניות…</small>}
+      {outdated && (
+        <small role="status">
+          גרסת הנתונים כאן מאפשרת חיפוש בעמוד הנוכחי בלבד. לייצוא יש לנקות את החיפוש.
+        </small>
+      )}
       {message && <p role="status">{message}</p>}
       <FetchState query={query} />
-      {query.data && (
+      {!searching && query.data && (
         <>
           {!query.data.rows.length && (
             <p className="ops-empty">
               {trash
                 ? "אין פניות בסל שתואמות לסינון."
-                : report || filter || due || assignee || form || origin || channel
+                : term || report || filter || due || assignee || form || origin || channel
                   ? "אין פניות שתואמות לסינון."
                   : "פניות מטופס צור קשר ומבקשות הצעה יופיעו כאן לאחר השליחה הראשונה."}
             </p>
           )}
-          {query.data.rows.slice(0, 30).map((l) => (
+          {query.data.rows.length > 0 && !shown.length && (
+            <p className="ops-empty">לא נמצאו פניות שתואמות לחיפוש.</p>
+          )}
+          {shown.map((l) => (
             <LeadEditor
               key={l.id + ":" + l.version + ":" + l.delivery}
               linked={trips.data?.find((t) => t.lead === l.id)}
@@ -318,6 +391,11 @@ function LeadEditor({
           {dateLabel(row.created_at)}
         </span>
         <span className="ops-status">{linked ? phases[linked.phase] : statuses[row.status]}</span>
+        {!row.archived_at &&
+          canArchive &&
+          (linked || !["won", "irrelevant"].includes(row.status)) && (
+            <b className="lead-intent">{linked ? "עסקה #" + linked.id : "אפשר לפתוח עסקה"}</b>
+          )}
         {row.follow_up && <span>מעקב {dateLabel(row.follow_up)}</span>}
       </summary>
       <div className="ops-detail">
@@ -325,13 +403,14 @@ function LeadEditor({
         {!row.archived_at && canArchive && (
           <div className="ops-controls">
             {linked ? (
-              <Link className="p-link" to="/admin/trips" search={{ id: linked.id }}>
+              <Link className="p-btn p-btn-primary" to="/admin/trips" search={{ id: linked.id }}>
                 לעסקה #{linked.id} · {phases[linked.phase]}
               </Link>
             ) : (
               !["won", "irrelevant"].includes(row.status) && (
                 <button
                   type="button"
+                  className="p-btn p-btn-primary"
                   disabled={starting}
                   onClick={async () => {
                     start(true);
@@ -357,6 +436,7 @@ function LeadEditor({
             {issue && <span role="alert">{issue}</span>}
           </div>
         )}
+        {linked && <small>סטטוס הפנייה מתעדכן אוטומטית לפי השלב בעסקה.</small>}
         <dl className="ops-dl">
           {row.form !== "manual" && (
             <>

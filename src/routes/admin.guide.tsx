@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { adminSections } from "@/components/admin/sections";
-import { contentTasks, instructions } from "@/lib/admin-guide";
+import { contentTasks, instructions, tripTasks } from "@/lib/admin-guide";
 import { canOpen, usePermissions } from "@/lib/team";
 import { Module } from "@/components/admin/operations";
 
@@ -33,7 +33,12 @@ function Guide() {
   const topics = adminSections.flatMap((section) => {
     if (section.to === "/admin/guide" || !canOpen(section.to, access)) return [];
     const steps = instructions[section.to];
-    const tasks = section.to === "/admin/content" ? contentTasks : [];
+    const tasks =
+      section.to === "/admin/content"
+        ? contentTasks
+        : section.to === "/admin/trips"
+          ? tripTasks
+          : [];
     const topicMatch = matches(section.name + " " + steps.join(" "));
     const matchingTasks = tasks.filter((task) => matches(task.title + " " + task.steps.join(" ")));
     if (!topicMatch && !matchingTasks.length) return [];

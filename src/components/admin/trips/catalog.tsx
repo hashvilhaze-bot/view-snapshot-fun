@@ -11,6 +11,7 @@ import {
   type Unit,
   type Rate,
 } from "@/lib/trips";
+import { FileSpreadsheet, Plus, Search, SlidersHorizontal, Pencil, Check } from "lucide-react";
 import type { ImportRow } from "@/lib/trip-xlsx";
 export type SaveBook = (doc: Catalog) => Promise<boolean>;
 type Panel = { cat: Catalog; save: SaveBook };
@@ -19,17 +20,68 @@ export function PriceBook({ cat, save }: Panel) {
   const [margin, setMargin] = useState(String(cat.margin ?? ""));
   const supplier = cat.suppliers.find((s) => s.id === current);
   const [search, find] = useState("");
+  const [category, filter] = useState("");
+  const [panel, open] = useState(cat.suppliers.length ? "" : "supplier");
+  function toggle(name: string) {
+    open(panel === name ? (cat.suppliers.length ? "" : "supplier") : name);
+  }
+  function switchTo(id: string) {
+    select(id);
+    find("");
+    filter("");
+    open(id ? "" : "supplier");
+  }
   const rates = cat.rates.filter((r) => r.supplier === current);
   const products = cat.products.filter((p) => rates.some((r) => r.product === p.code));
   return (
     <>
-      <div className="tw-panel">
+      <div className="tw-panel tw-book-head">
+        <div className="tw-flex">
+          <label>
+            בחירת ספק
+            <select value={current} onChange={(e) => switchTo(e.target.value)}>
+              <option value="">הוספת ספק</option>
+              {cat.suppliers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {supplier && (
+            <button aria-expanded={panel === "supplier"} onClick={() => toggle("supplier")}>
+              <Pencil size={16} />
+              פרטי הספק
+            </button>
+          )}
+          <button onClick={() => switchTo("")}>
+            <Plus size={17} />
+            הוספת ספק
+          </button>
+          <button aria-expanded={panel === "margin"} onClick={() => toggle("margin")}>
+            <SlidersHorizontal size={16} />
+            יעד רווחיות {cat.margin != null ? cat.margin + "%" : ""}
+          </button>
+          {supplier && (
+            <button
+              className="tw-main"
+              aria-expanded={panel === "excel"}
+              onClick={() => toggle("excel")}
+            >
+              <FileSpreadsheet size={17} />
+              ייבוא וייצוא באקסל
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="tw-panel" hidden={panel !== "margin"}>
         <h3>הגדרות תמחור</h3>
         <form
           className="tw-flex"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            void save({ ...cat, margin: Number(margin) });
+            if (await save({ ...cat, margin: Number(margin) }))
+              open(cat.suppliers.length ? "" : "supplier");
           }}
         >
           <label>
@@ -48,35 +100,15 @@ export function PriceBook({ cat, save }: Panel) {
         </form>
         <small>יחול על עסקאות חדשות. כל המחירים בדולר ארה״ב.</small>
       </div>
-      <div className="tw-panel">
-        <h3>ספקים ומחירונים</h3>
-        <div className="tw-flex">
-          <label>
-            בחירת ספק
-            <select
-              value={current}
-              onChange={(e) => {
-                select(e.target.value);
-                find("");
-              }}
-            >
-              <option value="">הוספת ספק</option>
-              {cat.suppliers.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            onClick={() => {
-              select("");
-              find("");
-            }}
-          >
-            הוספת ספק
-          </button>
+
+      <div hidden={panel !== "supplier"} className="tw-panel">
+        <div className="tw-row">
+          <h3>{supplier ? "עריכת פרטי הספק" : "הוספת ספק למחירון"}</h3>
+          {!supplier && cat.suppliers.length > 0 && (
+            <button onClick={() => switchTo(cat.suppliers[0]!.id)}>ביטול</button>
+          )}
         </div>
+        <small>אפשר להתחיל בשם בלבד. כדי לשלוח בקשה במייל, הוסיפו כתובת לפני הפקת הקישור.</small>
         <form
           className="tw-flex"
           key={current}
@@ -104,7 +136,7 @@ export function PriceBook({ cat, save }: Panel) {
                   : [...cat.suppliers, s],
               })
             )
-              select(s.id);
+              switchTo(s.id);
           }}
         >
           <label>
@@ -112,7 +144,7 @@ export function PriceBook({ cat, save }: Panel) {
             <input required name="name" defaultValue={supplier?.name} maxLength={120} />
           </label>
           <label>
-            מייל הספק
+            מייל הספק (לשליחה מהמערכת)
             <input dir="ltr" name="email" type="email" defaultValue={supplier?.email} />
           </label>
           <button className="tw-main">שמירת ספק</button>
@@ -120,7 +152,9 @@ export function PriceBook({ cat, save }: Panel) {
       </div>
       {supplier && (
         <div key={current} className="tw-supplier">
-          <Upload cat={cat} supplier={current} save={save} />
+          <div hidden={panel !== "excel"}>
+            <Upload cat={cat} supplier={current} save={save} />
+          </div>
           <div className="tw-panel">
             <div className="tw-row">
               <h3>
@@ -160,24 +194,55 @@ export function PriceBook({ cat, save }: Panel) {
                   )}
                 </details>
               )}
-            <label>
-              חיפוש מוצר
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => find(e.target.value)}
-                placeholder="שם הטרק, המלון או השירות"
-              />
-            </label>
+            <div className="tw-flex tw-filters-row">
+              <label className="tw-search">
+                <Search size={16} />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => find(e.target.value)}
+                  aria-label="חיפוש מוצר"
+                  placeholder="חיפוש טרק, מלון או שירות"
+                />
+              </label>
+              <label>
+                <select
+                  aria-label="סינון לפי קטגוריה"
+                  value={category}
+                  onChange={(e) => filter(e.target.value)}
+                >
+                  <option value="">כל הקטגוריות</option>
+                  {Object.entries(categories)
+                    .filter(([id]) => products.some((p) => p.category === id))
+                    .map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              {(search || category) && (
+                <button
+                  onClick={() => {
+                    filter("");
+                    find("");
+                  }}
+                >
+                  ניקוי סינון
+                </button>
+              )}
+            </div>
+            <RateForm cat={cat} supplier={current} save={save} />
             <RateMatrix
               rates={rates}
-              products={products.filter((p) =>
-                (p.label + " " + categories[p.category])
-                  .toLowerCase()
-                  .includes(search.trim().toLowerCase()),
+              products={products.filter(
+                (p) =>
+                  (!category || p.category === category) &&
+                  (p.label + " " + categories[p.category])
+                    .toLowerCase()
+                    .includes(search.trim().toLowerCase()),
               )}
             />
-            <RateForm cat={cat} supplier={current} save={save} />
           </div>
         </div>
       )}
@@ -291,7 +356,7 @@ function RateForm({ supplier, cat, save }: Panel & { supplier: string }) {
   const [product, set] = useState(""),
     [mode, change] = useState<Rate["state"]>("fixed");
   return (
-    <details>
+    <details className="tw-fold">
       <summary>הוספה או עדכון של תעריף</summary>
       <form
         className="tw-grid"
@@ -414,8 +479,17 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
     [error, warn] = useState(""),
     [busy, wait] = useState(false),
     [name, fileName] = useState("");
+  const [view, show] = useState("changed");
   const chosen = rows.filter((r) => r.chosen),
     available = rows.filter((r) => r.rate);
+  const changed = rows.filter((r) => r.reason !== "ללא שינוי");
+  const views = [
+    ["changed", "חדשים ועדכונים", changed],
+    ["check", "לבדיקה אישית", changed.filter((r) => r.manual || !r.rate)],
+    ["selected", "נבחרו לשמירה", chosen],
+    ["all", "כל התעריפים", rows],
+  ] as const;
+  const visible = views.find(([id]) => id === view)![2];
   return (
     <section className="tw-panel">
       <h3>עדכון מחירים באקסל</h3>
@@ -433,6 +507,7 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
               e.target.value = "";
               set([]);
               setNotes([]);
+              show("changed");
               setMissing(null);
               warn("");
               wait(true);
@@ -440,6 +515,7 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
               try {
                 const r = await (await import("@/lib/trip-xlsx")).readRates(f, cat, supplier);
                 set(r.rows);
+                if (r.rows.every((row) => row.reason === "ללא שינוי")) show("all");
                 setNotes(r.details);
                 setMissing(r.missing);
                 if (!r.rows.length) warn("לא נמצאו מחירים בקובץ.");
@@ -487,10 +563,7 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
           <h4>
             {name} · {available.length} תעריפים לבחירה
           </h4>
-          <p>
-            כדאי לבדוק כל שינוי לפני העדכון. שורות שאינן ניתנות לסימון לא ייקלטו. אפשר להוסיף תעריף
-            ידנית אחרי בירור עם הספק.
-          </p>
+          <p>הסינון משנה את התצוגה בלבד. בחירה מרוכזת חלה על כל הקובץ. רק שורות מסומנות יישמרו.</p>
           {notes.length > 0 && (
             <details>
               <summary>פירוט מהספק לעיון בלבד</summary>
@@ -526,17 +599,33 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
               ניקוי בחירה
             </button>
           </div>
-          <div className="tw-scroll">
+          <div className="tw-filters" role="group" aria-label="סינון שורות הייבוא">
+            {views.map(([id, label, entries]) => (
+              <button key={id} aria-pressed={view === id} onClick={() => show(id)}>
+                {label} <span>{entries.length}</span>
+              </button>
+            ))}
+          </div>
+          {!visible.length && <small>אין תעריפים בתצוגה הזאת. אפשר לעבור ל״כל התעריפים״.</small>}
+          <div
+            className="tw-scroll tw-import"
+            tabIndex={0}
+            role="region"
+            aria-label="השוואת תעריפי הייבוא"
+            hidden={!visible.length}
+          >
             <table>
               <thead>
                 <tr>
                   {["אישור", "מוצר", "מטיילים", "יחידה", "קודם", "חדש", "הערה"].map((c) => (
-                    <th key={c}>{c}</th>
+                    <th scope="col" key={c}>
+                      {c}
+                    </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r, i) => (
+                {visible.map((r) => (
                   <tr key={r.key}>
                     <td>
                       <input
@@ -545,17 +634,35 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
                         checked={r.chosen}
                         disabled={!r.rate}
                         onChange={() =>
-                          set(rows.map((x, j) => (j === i ? { ...x, chosen: !x.chosen } : x)))
+                          set(rows.map((x) => (x.key === r.key ? { ...x, chosen: !x.chosen } : x)))
                         }
                       />
                     </td>
                     <td>
                       <bdi>{r.product.label}</bdi>
                     </td>
-                    <td>{r.candidate.pax || "כל הרכב"}</td>
-                    <td>{units[r.candidate.unit] || "—"}</td>
-                    <td>{usd(r.old?.cost)}</td>
                     <td>
+                      <span className="tw-mobile-label" aria-hidden="true">
+                        מטיילים
+                      </span>
+                      {r.candidate.pax || "כל הרכב"}
+                    </td>
+                    <td>
+                      <span className="tw-mobile-label" aria-hidden="true">
+                        יחידה
+                      </span>
+                      {units[r.candidate.unit] || "—"}
+                    </td>
+                    <td>
+                      <span className="tw-mobile-label" aria-hidden="true">
+                        מחיר קודם
+                      </span>
+                      <bdi>{usd(r.old?.cost)}</bdi>
+                    </td>
+                    <td>
+                      <span className="tw-mobile-label" aria-hidden="true">
+                        מחיר חדש
+                      </span>
                       {r.candidate.state !== "fixed"
                         ? r.candidate.state === "na"
                           ? "לא זמין"
@@ -600,7 +707,7 @@ function Upload({ cat, supplier, save }: Panel & { supplier: string }) {
               }
             }}
           >
-            שמירת {chosen.length} תעריפים
+            <Check size={17} /> שמירת {chosen.length} תעריפים
           </button>
         </>
       )}

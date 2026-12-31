@@ -81,6 +81,16 @@
 .ops > *, .ops-panel, .ops-detail, .ops form, .ops label { min-inline-size: 0; }
 .ops-lead summary { overflow-wrap: anywhere; }
 .ops-lead summary > span { display: inline-block; }
+.ops .lead-find { display:grid; gap:.75rem; }
+.ops .lead-find .ops-controls { display:flex; flex-wrap:wrap; align-items:end; gap:.8rem; }
+.ops .lead-find .ops-controls > label { flex:1 1 10rem; min-width:0; }
+.ops .lead-find .ops-controls > label:has(input[type=search]) { flex-grow:2; }
+.ops .lead-find .ops-controls .ops-check { align-self:center; }
+.ops .lead-find .lead-more { background:none; border-width:1px 0; border-radius:0; padding:0; }
+.ops .lead-find .lead-more summary { padding:.5rem 0; font-weight:600; cursor:pointer; }
+.ops .lead-find .lead-more > .ops-controls { padding-bottom:.85rem; }
+.ops .lead-intent { color:var(--site-cta); font-size:.91rem; }
+@media(max-width:42rem){.ops-lead .lead-intent { grid-column:1; } }
 .ops p,
 .ops small {
   line-height: 1.55;

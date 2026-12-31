@@ -29,10 +29,15 @@ begin
   perform public.trip_reply(bid2,'{"action":"quote","costs":[11200]}');
   perform public.trip_admin('choose',jsonb_build_object('id',k,'rev',5,'link',
     (select id from site_content_private.trip_links where secret=bid1)));
+  assert public.trip_reply(bid2) is null, 'Other supplier still has access';
+  assert public.trip_reply(repeat('0',64)) is null, 'Missing link must not return data';
   begin
-    perform public.trip_reply(bid2);
-    raise exception 'Other supplier still has access';
-  exception when no_data_found then null;end;
+    perform public.trip_reply(bid2,'{"action":"decline"}');
+    raise exception 'Revoked recipient could write';
+  exception when invalid_parameter_value then null;end;
+  update site_content_private.trip_links set expires=now()-interval '1 minute' where secret=bid1;
+  assert public.trip_reply(bid1) is null, 'Expired link returned data';
+  update site_content_private.trip_links set expires=now()+interval '1 day' where secret=bid1;
   perform public.trip_admin('offer',jsonb_build_object('id',k,'rev',6));
   assert (select status='working' from site_content_private.leads where id=sample);
   perform public.trip_admin('shared',jsonb_build_object('id',k,'rev',7));
